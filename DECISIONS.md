@@ -226,3 +226,39 @@ Non-obvious calls made while building this repo, with the date, written by the A
 
 - Still to record here: the listing after the oracle step, the copy-back command, the commit hash and the
   disagreement log.
+
+### O2. The oracle step returned no files (2026-11-26)
+
+- The separate agent's run ended with an empty report: no account of its work and no list of what it left undone.
+  This entry was written with no Java run.
+- Listing after the oracle step, from the same `ls -A1`, `wc -c` and `sha256sum` in the folder:
+
+  ```
+  ASSUMPTIONS.md                                              8435  f1208066cfffa58fe720376ff33c6f6f23756317c9756d43f85c73efe5d00dbc
+  BRIEF.md                                                   14385  345d3bfe2b7b1c0d8db5917e7e9615aae992eb9af3bc07278dd811710eb58298
+  FORMAT.md                                                  12463  41830c17f44b83fb5fcd96a1969fab7828490896fcf4cbacb6f4df57bf3c8fbd
+  MODEL.md                                                    7896  b6c3c74f2a5b6e0ae70b9c4a9b68d5cbcac6d09e9789804fd672d571dc173936
+  ecfr-31cfr356-treasury-auction-rules-incl-appendix-b.txt  173587  4bd00613685ddaa56f325ced89332c66606daf7f00a1f7af7cb99c4ac70f4bae
+  ```
+
+  These are the same five files, sizes and SHA-256 as the listing before, in O1. `find . -mindepth 1` in the folder
+  lists only these five files: no case folder and no `NOTES.md`. No other scratch folder of this build holds a file
+  written after `BRIEF.md`.
+- Copy-back command: none was run, because there was nothing to copy. This repo has no `cases/` folder.
+- Commit hash: none. The commit `test: worked examples and tables transcribed by the oracle step` was not made. With
+  no files it would be an empty commit: it would record a transcription that did not happen, and it would not add
+  `cases/II.D/expected.txt`, so it could not show the cases committed before `PriceFormula`.
+- The cases were not written in this step either. They must come from an author other than the agents that build
+  the code, worked by hand from the regulation's text and the three model documents only.
+- Disagreement log: empty, as no case exists yet.
+- What the build does instead:
+  1. The oracle step is run again as its own step, by a new separate agent, in the same folder. The folder is
+     unchanged, and `docs/MODEL.md`, `docs/FORMAT.md` and `docs/ASSUMPTIONS.md` still have the SHA-256 listed above
+     (no change since `fd7bc94`), so the same five files can be given again as they are.
+  2. Until its cases are committed, no module that uses them starts: the golden case reader with `AccruedInterest`,
+     `PriceFormula` with `PriceTrace`, the classes with `Classifier`, the printers and the command line. `Fraction`,
+     `CouponSchedule` and the reader use no case and are done.
+  3. When a run returns files, they are copied back and checked, the commit above is made, and a new entry here
+     records the listing after, the copy-back command and the commit hash.
+  4. If the next run also returns nothing, the build waits at this point. No case file is written by an agent that
+     builds the code, and no golden test is skipped or weakened to go on.
