@@ -46,3 +46,22 @@ Non-obvious calls made while building this repo, with the date, written by the A
      those limits.
   11. No planning file, brief or reference to notes kept outside this repo was added.
 - `mvnw` and `demo.sh` are marked executable with `git update-index --chmod=+x`.
+
+### B2. Skeleton checks and the data file (2026-11-26)
+
+- Free memory was read before every Maven and demo run below and was above the memory floor each time.
+- `.\mvnw.cmd -B verify`: BUILD SUCCESS, 14 tests run, 0 failures, 0 errors, 0 skipped, `StructureTest` among them.
+- `.\demo.cmd`: exit 0. The first run compiled into `target/demo-classes` and printed the skeleton line. A second
+  run printed it again without compiling: `target\demo-classes\auctions\Main.class` kept its modification time.
+- `.\demo.cmd counts`: "376 in 8 files (cap 3000)", "Drill headroom: 200", "Size slack: 150",
+  "Build limit: 2800" and "Stop line: 2650".
+- `.\mvnw.cmd -o -B validate` prints "Building Bond Auction Recompute 1.0.0".
+- `git ls-files --eol demo.cmd` after the first commit: `i/lf w/crlf`, so no fresh checkout of it was needed.
+- The CI file: the diff against route-reconcile's `ci.yml` at `57cb35e` prints nothing; 3 `uses:` lines, all 3
+  pinned to a commit id with a version comment; `persist-credentials: false`, `contents: read` and
+  `timeout-minutes: 30` once each.
+- The wording, company-name and dash searches of the build spec printed nothing on the tracked files and the
+  commit messages.
+- `data/auctions-fixed-rate.csv` was copied with `cp` from the converted file made outside this repo and committed
+  on its own. `sha256sum` prints `bb2af6e7245650122e71ed330d8fb58c3effe2b75b259b3bf2ab8ce557c62b40`, equal to the
+  output SHA-256 printed by the conversion. `git ls-files --eol data` shows `i/lf w/lf`.
