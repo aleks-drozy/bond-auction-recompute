@@ -111,6 +111,25 @@ Non-obvious calls made while building this repo, with the date, written by the A
   - The 2 MB size limit is 2,097,152 bytes. `FORMAT.md` section 2 sets the refusal line for an empty file, a last
     line with no line feed, too many rows and a repeated key.
 
+### B4. Fraction and the exact-number scan (2026-11-26)
+
+- `auctions.exact.Fraction` holds a `BigInteger` numerator over a positive `BigInteger` denominator. Every result
+  goes through one private constructor, which reduces it to lowest terms and moves any minus sign to the numerator.
+  `pow` takes exponents 0 to 200, and `roundHalfUp` and `isTieAt` take 0 to 200 places, so no value grows without
+  limit.
+- `parseDecimal` reads the decimal shape of `docs/FORMAT.md` only: one or more ASCII digits, then optionally a point
+  and one or more digits, at most 20 characters. A bare point (`.5` or `5.`), a sign, an exponent, a space or a digit
+  outside ASCII is refused.
+- `Fraction` has no public getters for its parts. `toString` prints them as `n/d`, or `n` when the denominator is 1,
+  and `FractionTest` reads the lowest-terms form from it.
+- `ExactNumbersRuleTest` reports a `setScale(` call unless it has one argument holding no comma or bracket, or that
+  argument and `RoundingMode.HALF_UP`. So a call split over two lines, or one whose first argument is itself a call,
+  is reported too; the fix is to work the argument out first. The format check also covers `%a`, `%E` and `%G`,
+  the other floating-point conversions.
+- Known gap: the scan matches names, so a floating-point literal such as `0.1` held without a written type (for
+  example through `var`) is not caught. The banned forms of the build spec, kept outside this repo, list no literals.
+- `.\demo.cmd counts` after this step: 681 Java lines in 11 files, stop line 2650.
+
 ## Oracle step
 
 ### O1. The folder given to the oracle step (2026-11-26)
