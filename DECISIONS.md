@@ -130,6 +130,28 @@ Non-obvious calls made while building this repo, with the date, written by the A
   example through `var`) is not caught. The banned forms of the build spec, kept outside this repo, list no literals.
 - `.\demo.cmd counts` after this step: 681 Java lines in 11 files, stop line 2650.
 
+### B5. The coupon schedule (2026-11-26)
+
+- `auctions.dates.CouponSchedule` works out the coupon date k half-years back straight from the maturity date, with
+  `minusMonths(6 * k)`, never by stepping from the coupon date before it. So a day moved back in a short month, such
+  as February 28 for a maturity on August 30, never carries into later months. `minusMonths` already moves a day the
+  month lacks to the month's last day; with a month-end maturity the date is then moved to its month's last day
+  (`docs/ASSUMPTIONS.md` A4).
+- A maturity on February 28 is month-end only in a common year. In a leap year it is not the last day of its month,
+  so its coupon dates stay on the 28th, as A4 reads.
+- The search back from maturity stops after 63 half-years: the 31-year limit of `docs/FORMAT.md` for the issue date,
+  and one more half-year for prev. A date further back is refused with an exception. Known gap: the reader rules do
+  not bound how far the dated date is before the issue date, so an accrual period that starts further back than that
+  would be refused by the schedule rather than at its line. A Git Bash `awk` pass over the dates in the data file
+  found at most 366 months from a dated date to its maturity, inside the limit.
+- `after` refuses a date on or after maturity, `halfYearsAfter` refuses a date off the schedule, and `days` refuses an
+  end before its start. No method recurses.
+- The class is final with a private constructor, so the schedule without the end-of-month rule, wanted later as a
+  contrast, is a separate test class with the same method names.
+- `CouponScheduleTest` holds 8 tests worked by hand from A4 and A5: month-end maturities on February 28, February 29
+  and November 30, a 15th maturity, a 30th maturity, an issue date on a coupon date, the day count and the refusals.
+- `.\demo.cmd counts` after this step: 826 Java lines in 13 files, stop line 2650.
+
 ## Oracle step
 
 ### O1. The folder given to the oracle step (2026-11-26)
