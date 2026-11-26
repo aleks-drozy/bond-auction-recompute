@@ -152,6 +152,48 @@ Non-obvious calls made while building this repo, with the date, written by the A
   and November 30, a 15th maturity, a 30th maturity, an issue date on a coupon date, the day count and the refusals.
 - `.\demo.cmd counts` after this step: 826 Java lines in 13 files, stop line 2650.
 
+### B6. The reader, Auction and InputException (2026-11-26)
+
+- `auctions.data.AuctionCsvReader.read(Path)` checks the whole file first and refuses it at line 0. The order is: a
+  symbolic link (`Files.isSymbolicLink`); a path that is not a regular file (`Files.isRegularFile` with
+  `LinkOption.NOFOLLOW_LINKS`; a missing path says "no such file"); a size above 2,097,152 bytes, from `Files.size`
+  before any byte is read; then a byte order mark, a carriage return or a byte above 127. The file is opened with
+  `NOFOLLOW_LINKS` and read to at most one byte past the limit, so a file that grows after the size check is still
+  refused. The bytes are decoded as UTF-8, stated in the call; for ASCII bytes that changes nothing.
+- A carriage return or a byte above 127 is reported with its position, counted from the file's first byte as byte 1.
+  Only the UTF-8 byte order mark is named as one; a UTF-16 mark is refused as a byte above 127.
+- Line refusals follow `docs/FORMAT.md` section 2. For each line the checks run in this order: the missing line feed
+  of a last line; the header (line 1) or the row limit (line 5002); the field count; each field from left to right
+  (empty, longer than 32 characters, `null` where it is not allowed, then the column's own rule); the three order
+  checks; the key. The first problem found is reported. A message quotes the value it refuses, with any character
+  outside printable ASCII shown as `?`.
+- The order check "at least 6 months and at most 31 years" compares the maturity date with `issue.plusMonths(6)` and
+  `issue.plusYears(31)`. Both ends are allowed.
+- `InputException.refusalLine()` builds the line `<file name> line <n>: <message>`, so the command line and the tests
+  print a refusal the same way.
+- `Auction` keeps the 19 strings exactly as published. A record component already has an accessor of its own name, so
+  where a typed accessor uses a column's plain name (`auctionDate()`, `issueDate()`, `maturityDate()`, `datedDate()`,
+  `highYield()`), the string component's name ends in `Text`. The other typed accessors are `coupon()`, `price()`,
+  `accruedPer1000()`, `isReopening()`, `normalFirstPeriod()` and `key()`. A typed accessor parses its string on each
+  call, because a record holds only its components.
+- `price()` and `accruedPer1000()` hold the published string in a `BigDecimal` through its string constructor, which
+  neither divides nor rounds, so the value and its places stay as published.
+- `key()` is the auction date, the security term and the issue date, separated by single spaces. The key check keeps
+  the first line of each key in a `TreeMap` and refuses the later line, naming the earlier one.
+- `AuctionCsvReaderTest`: four accepted shapes (a new issue with every typed value; a reopening with no published
+  yield or price; values at each limit, and a file holding only the header; 5,000 rows read and one more refused at
+  line 5002) and the six whole-file refusals, made under `target/`. On this machine a symbolic link could be made, so
+  the link case itself ran; where none can be made, the test checks a folder instead and never skips.
+- A table of 20 made-up line refusals was run green against the reader while it was built, then left out of the
+  commit: it went beyond the minimum unit tests for the reader, and `RefusalCaseTest` with its folders under
+  `src/test/resources/bad/`, a later step, checks the same rules as data at no cost in Java lines. Until those folders
+  are added, no committed test checks the line refusals.
+- `DataFileTest`: the SHA-256 and the row count of the CSV equal the figures in `docs/SOURCES.md`, and the reader reads
+  every row; the header equals the one in `docs/FORMAT.md`, and no column name contains `cusip`; no whole field
+  matches the 9-character identifier shape, tested with `matches()`. Its self-test shows that `find()` would hit the
+  digits inside a ten-place decimal.
+- `.\demo.cmd counts` after this step: 1285 Java lines in 19 files, stop line 2650.
+
 ## Oracle step
 
 ### O1. The folder given to the oracle step (2026-11-26)
