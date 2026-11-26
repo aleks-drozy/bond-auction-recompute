@@ -110,3 +110,36 @@ Non-obvious calls made while building this repo, with the date, written by the A
   - In the trace, i is printed as the published high yield with its decimal point moved two places to the left.
   - The 2 MB size limit is 2,097,152 bytes. `FORMAT.md` section 2 sets the refusal line for an empty file, a last
     line with no line feed, too many rows and a repeated key.
+
+## Oracle step
+
+### O1. The folder given to the oracle step (2026-11-26)
+
+- Made in Git Bash from this repo's root after the model documents were committed in `fd7bc94`, with no Java run.
+  `ls /c/scratch/bond-auction-recompute-oracle` first reported no such folder, so nothing was renamed. Then:
+
+  ```
+  mkdir /c/scratch/bond-auction-recompute-oracle
+  cp docs/MODEL.md docs/FORMAT.md docs/ASSUMPTIONS.md /c/scratch/bond-auction-recompute-oracle/
+  cp <saved copy>/ecfr-31cfr356-treasury-auction-rules-incl-appendix-b.txt /c/scratch/bond-auction-recompute-oracle/
+  ```
+
+  The saved copy is named by its file name only; `docs/SOURCES.md` gives its URL and read date.
+- `BRIEF.md` was then written into the folder with an editor. It holds the required cases, the trace layout with its
+  `example` form, the rule for printed figures that the regulation computed from rounded figures (the method only),
+  the rule for the two figures the regulation does not print, the ASCII rule, the ending of `cases/NOTES.md` and the
+  wording lists. It is never copied into this repo.
+- Files given: `MODEL.md`, `FORMAT.md` and `ASSUMPTIONS.md`, byte for byte as committed in `fd7bc94`; the saved
+  regulation text; and `BRIEF.md`. No source code, no tests and no data file.
+- Listing before the oracle step, from `ls -A1`, `wc -c` and `sha256sum` in the folder:
+
+  ```
+  ASSUMPTIONS.md                                              8435  f1208066cfffa58fe720376ff33c6f6f23756317c9756d43f85c73efe5d00dbc
+  BRIEF.md                                                   14385  345d3bfe2b7b1c0d8db5917e7e9615aae992eb9af3bc07278dd811710eb58298
+  FORMAT.md                                                  12463  41830c17f44b83fb5fcd96a1969fab7828490896fcf4cbacb6f4df57bf3c8fbd
+  MODEL.md                                                    7896  b6c3c74f2a5b6e0ae70b9c4a9b68d5cbcac6d09e9789804fd672d571dc173936
+  ecfr-31cfr356-treasury-auction-rules-incl-appendix-b.txt  173587  4bd00613685ddaa56f325ced89332c66606daf7f00a1f7af7cb99c4ac70f4bae
+  ```
+
+- Still to record here: the listing after the oracle step, the copy-back command, the commit hash and the
+  disagreement log.
