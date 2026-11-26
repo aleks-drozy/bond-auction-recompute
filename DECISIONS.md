@@ -2,6 +2,31 @@
 
 Non-obvious calls made while building this repo, with the date, written by the AI agents that built it.
 
+## Preparation record
+
+### P1. The data file was converted outside this repo (2026-11-26)
+
+- Before this repo's first commit, the saved copy of the auction records was converted to CSV with this command, the
+  saved input named by file name only:
+
+  ```
+  python -I convert.py fiscaldata-auctions-notes-bonds-1998-2026.json.txt auctions-fixed-rate.csv
+  ```
+
+- It printed these three lines:
+
+  ```
+  input sha256 f3a5001576e9886e3e21cb399cada715f2ae79bd79594dc585c2dd3576ccf06b
+  rows 1693
+  output sha256 bb2af6e7245650122e71ed330d8fb58c3effe2b75b259b3bf2ab8ce557c62b40
+  ```
+
+- The converter's source is kept outside this repo. The conversion keeps the fixed-rate records, drops the `cusip`
+  column and keeps every other string as published (`docs/SOURCES.md`).
+- Checked again in this repo on 2026-11-26, with no Java run: `sha256sum data/auctions-fixed-rate.csv` prints the
+  output SHA-256 above, `tail -n +2 data/auctions-fixed-rate.csv | wc -l` prints 1693, and `sha256sum` of the saved
+  input file prints the input SHA-256 above. The same three lines are in `docs/SOURCES.md`.
+
 ## Build and toolchain log
 
 ### B1. Skeleton copied from a sibling project's skeleton-green tag, with the listed edits (2026-11-26)
@@ -65,3 +90,23 @@ Non-obvious calls made while building this repo, with the date, written by the A
 - `data/auctions-fixed-rate.csv` was copied with `cp` from the converted file made outside this repo and committed
   on its own. `sha256sum` prints `bb2af6e7245650122e71ed330d8fb58c3effe2b75b259b3bf2ab8ce557c62b40`, equal to the
   output SHA-256 printed by the conversion. `git ls-files --eol data` shows `i/lf w/lf`.
+
+### B3. The four model documents, written before any code that reads the data (2026-11-26)
+
+- `docs/MODEL.md`, `docs/FORMAT.md`, `docs/ASSUMPTIONS.md` and `docs/SOURCES.md` were written from the build spec,
+  kept outside this repo, and committed before the oracle step and before any code that reads the data. No Java was
+  run for this step.
+- Clarifications made while writing them, where the build spec left a choice open:
+  - The case-file key list in `FORMAT.md` also holds `rate`, `prev`, `next`, `v` and `agree`: the Table 2 lines are
+    `rate <percent> days <d> decimal <9 places>`, the month-end cases expect prev and next, example II.C prints v,
+    and `agree <k>` ends a line asserted at fewer places than printed.
+  - A case-file line may hold several `key value` pairs, as the Table 1 lines do, so a value holds no space, and a
+    rate printed as a fraction of a percent is written as its exact decimal.
+  - A decimal in the data file has at most 20 characters in all, the longest that `Fraction.parseDecimal` reads, so
+    a longer one is refused at its line rather than thrown as an exception.
+  - The accrual period runs from the dated date to the issue date (A3). A record outside the model still gets an
+    interest class from it.
+  - The last tie-break of the headline rule (A11) is the security term that comes first in text order.
+  - In the trace, i is printed as the published high yield with its decimal point moved two places to the left.
+  - The 2 MB size limit is 2,097,152 bytes. `FORMAT.md` section 2 sets the refusal line for an empty file, a last
+    line with no line feed, too many rows and a repeated key.
