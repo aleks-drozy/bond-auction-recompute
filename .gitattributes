@@ -1,0 +1,8 @@
+* text=auto
+mvnw text eol=lf
+*.sh text eol=lf
+*.cmd text eol=crlf
+*.csv text eol=lf
+*.txt text eol=lf
+data/** text eol=lf
+cases/** text eol=lf
