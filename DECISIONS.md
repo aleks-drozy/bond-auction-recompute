@@ -429,3 +429,106 @@ Non-obvious calls made while building this repo, with the date, written by the A
 - This entry was written with no Java run. The company-name, publish wording, dash and non-ASCII searches of the
   build spec, kept outside this repo, were typed on the command line in Git Bash and run on this file with this
   entry in it, and on the message of the commit that adds this entry. They printed nothing.
+
+### O6. The program-based run returned files, and one check made before copy-back did not pass (2026-11-29)
+
+- The third run of the oracle step was made on 2026-11-29 on this machine by a separate agent, with the method of
+  O4 and the folder of O5. It ended with a report and left files in `/c/scratch/bond-auction-recompute-oracle`.
+  The report names two things the run did not do: it did not ask the interpreter for its version, and it ran
+  searches of its own but not the checks that follow the run. This entry was written with no Java run.
+- Listing after the run, from `ls -A1`, `wc -c` and `sha256sum` in the folder, with the files under its `cases`
+  folder listed by path:
+
+  ```
+  ASSUMPTIONS.md                                              8435  f1208066cfffa58fe720376ff33c6f6f23756317c9756d43f85c73efe5d00dbc
+  BRIEF.md                                                   36501  210f8c25f591204e15f615f6823018a7d8bccfcba120a86fd86a3d07d9587f0f
+  FORMAT.md                                                  12864  74569d08207cd4396125d5b80f65625a80703d218b77e21bf96e015aad42ae83
+  MODEL.md                                                    7896  b6c3c74f2a5b6e0ae70b9c4a9b68d5cbcac6d09e9789804fd672d571dc173936
+  cases/I.D-1/expected.txt                                     427  4ba33e1c3aa078c3f67a4c3151623b9d55c9ff9f7329cfc393b5be2f368c0fdf
+  cases/I.D-1/inputs.txt                                       357  9a6966471db0630ce62646578b2f8fcb98c9f0b8d46d3550d212780ec603974f
+  cases/I.D-2/expected.txt                                     648  244b75d6f850d6d2e5707cdf8b9f5dd11c8130d7712ac133d951785a9fc2f9f3
+  cases/I.D-2/inputs.txt                                       425  be7ce5f13f5c8b39db9c18c154eec53fc15c9bbf38eebc98a5e78877512daf1a
+  cases/II.A/expected.txt                                      224  c091dbdd8286902d003c7fb2bf21292b4d15fc1d4245f48b5c54e1b4dea3972f
+  cases/II.A/inputs.txt                                        221  92e34023c1b797e28ecf619b86a26fad4cd767e8b1d12f409c642b48c995448d
+  cases/II.B/expected.txt                                      300  df1997bb0e6f046156894e8603e8a816ae9166437dee1f03729e14e42b5712ce
+  cases/II.B/inputs.txt                                        140  eec747c489ed561db7aa1d2af5c5ab38b8c13ec572766f4ee118bd399a3f7b70
+  cases/II.C/expected.txt                                      411  87884b913cb8efb5a6e936f9ae2bea2d34f6724393b9105ae4f3b424907b1106
+  cases/II.C/inputs.txt                                        140  1c625e52b0ed58abaebea16d65eb0edbb1cf2a1c24e38f6e198a3770fbc2c7cb
+  cases/II.D/expected.txt                                      266  842fd67e40e3841204b44b899fb2be8652b06cdf575949365749155250731344
+  cases/II.D/inputs.txt                                        115  56f40a86445237bed19be932bcbbb9c553d6114edccb9bd0d459d331263434dd
+  cases/II.D/trace.txt                                        1123  1b4ea05358edee9327ffb8a96dbb08b40e0618cba6a613d397d8d3dc20cf99bf
+  cases/NOTES.md                                             15833  a07c85dff95320b55092323a9bef9836eaed53a864fdb870eff10607c9633a35
+  cases/i-zero/expected.txt                                    330  738d483bed785cc4cba480a4d1aa869478d73314051bb3360b14f8153ed4bf4d
+  cases/i-zero/inputs.txt                                      255  9a7c2035cb7723515b122ee6076e033e8edb29c82c452a9fc57deaf00c6039b6
+  cases/month-end/expected.txt                                3107  c987498592ebfd647ea5ed3c5d80220ec63c3b15d34c95afbad4e6a98c193b12
+  cases/month-end/inputs.txt                                   184  e354b6b01bdf7fd9f6c9be3ee93fe1ffa6909bc4c4d4ad191da40e006cf8777d
+  cases/table1/expected.txt                                   2480  182fc806bd34184782c679251260e02e8e9f476d2e5be30bb63c766c4c28a568
+  cases/table1/inputs.txt                                      130  6402553889efbfb5029a1fc1db16cec0be38069b9791ee7258171e7f53b97d10
+  cases/table2/expected.txt                                   1202  be9a5835e08b775d6551503c851b4922adac43c7e7f2f52bc90de6a333227cf5
+  cases/table2/inputs.txt                                      128  b727c0372fe842f5cc3f6baff0e1ecb11be908cfc6acfa1203a5bff48174602c
+  ecfr-31cfr356-treasury-auction-rules-incl-appendix-b.txt  173587  4bd00613685ddaa56f325ced89332c66606daf7f00a1f7af7cb99c4ac70f4bae
+  oracle-output.txt                                          14701  db786e79b73f1175c2acf09035e97f963b1ab7663091d7773f1f226ac41b366b
+  oracle.py                                                  17783  1f090fad723bf3ec7e64dda97b3b5ae565372c9eeedd0d4b556085527f8d29c9
+  ```
+
+  The five files given are unchanged: the same sizes and SHA-256 as in O5. The run added 24 files: `oracle.py`,
+  `oracle-output.txt`, `cases/NOTES.md` and the 21 files of the ten case folders. `find . -mindepth 1` in the
+  folder lists these 29 files and 11 folders and nothing else. `wc -l` prints 334 for `oracle.py` and 248 for
+  `oracle-output.txt`.
+- Four checks were made in Git Bash before anything was copied back. Three passed and one did not.
+  1. **The rerun: passed.** The folder was copied with `cp -r` to `/c/scratch/bond-auction-recompute-oracle-check`,
+     which did not exist before. In the copy, `oracle-output.txt` was removed and `python -I oracle.py` was run. It
+     exited 0, printed nothing and wrote the file again. `cmp` of the new file against the oracle folder's
+     `oracle-output.txt` printed nothing. `grep -U -c` for a carriage return printed 0 for `oracle.py` and 0 for
+     `oracle-output.txt`.
+  2. **The files: passed.** The ten case folders are present (`table1`, `table2`, `I.D-1`, `I.D-2`, `II.A`,
+     `II.D`, `month-end`, `i-zero`, `II.B` and `II.C`). Each holds `inputs.txt` and `expected.txt` and nothing
+     else, except `II.D`, which also holds `trace.txt`. `NOTES.md`, `oracle.py` and `oracle-output.txt` are
+     present.
+  3. **The separate agent's recorded tool calls: not passed.** They were read with a script kept outside this
+     repo, which lists every call and ends with PASS, REVIEW or FAIL.
+     - The script: `audit-oracle.mjs`, SHA-256
+       `191b2e2321b58a9fd2beeb586a9f11db80f72812392885c3c9b2b4e8a9ed1633`.
+     - Tool calls read: 63. One read of the brief with a file tool, one call to a task list, 60 calls in Git Bash
+       and the final report.
+     - Paths outside the oracle folder: none. Each of the 60 Git Bash calls starts with `cd` into the folder.
+     - Commands run: `python` three times, each time as `python -I oracle.py`; the text tools `cat`, `grep`,
+       `sed`, `head`, `tail`, `od`, `tr`, `sort`, `find`, `ls`, `mkdir`, `printf` and `echo`; and the shell's own
+       `for`, `while`, `case`, `if`, `read` and `[`. No other interpreter, no package install and no network
+       command.
+     - How the files were written: with those shell commands, not with the agent's file tools as O5 set out.
+       `oracle.py`, the `inputs.txt` files, `NOTES.md` and the `expected.txt` of `II.B` and `II.C` were written
+       with `cat` and here-documents, and `oracle.py` was then changed twice with `sed -i`. The `expected.txt` of
+       the other eight cases were made with `printf` for the comment lines and `sed` over the lines of
+       `oracle-output.txt`. `II.D/trace.txt` was written with `printf`. The script counts none of this as a
+       finding.
+     - The script's result: `RESULT: FAIL (1 findings, 20 to review)`.
+     - The one finding: call 48 uses the shell's own arithmetic, `$(( ))`, twice. Both are counters in a loop
+       over the `expected.txt` of eight case folders: one counts the expected lines, the other those with no
+       equal line in `oracle-output.txt`. The call printed the counts and wrote no file. The script counts any
+       shell arithmetic as a computation made outside the program and ends with FAIL for it.
+     - The 20 items the script left for reading are pieces of shell text it could not sort: the closing brace of
+       nine grouped commands whose output went into a case file (calls 44 and 45), a command substitution in each
+       of five calls (46, 47, 48, 60 and 62), four words of `case` statements (calls 48 and 62) and two pieces of
+       a quoted pattern cut at a bar (calls 47 and 48). Read against the recorded commands, none of them names a
+       path outside the folder or runs a program other than those listed above.
+  4. **The searches on `oracle.py` and `oracle-output.txt`: passed.** They were run in the oracle folder with the
+     patterns of the build spec, kept outside this repo.
+     - On `oracle.py`: the import search printed nothing, and the file has two import lines; the two searches
+       for barred number forms printed nothing; `grep -c 'open('` printed 1; `wc -l` printed 334; and
+       `awk 'length > 100'` printed nothing.
+     - On both files: the dash search, the two company-name searches, the three wording searches and the two
+       publish wording searches printed nothing. The search for a byte that is neither printable ASCII nor a tab
+       printed 0 for each file.
+- What was done: nothing was copied back, as O4 set out for a run that fails a check made before copy-back. This
+  repo has no `cases/` folder, and `git ls-files cases` prints nothing. The oracle folder is as the run left it.
+  The copy made for the rerun is kept beside it, and `diff -r` of the two folders prints nothing.
+- The build waits at this point for the person who commissioned this repo. No rerun is made, no other model is
+  used and the method is not changed without him. What is done with the files of this run is for him to settle.
+  Until then no module that uses the cases starts, no case file is written by an agent that builds the code, and
+  no check is weakened or skipped to go on.
+- Python commands of this step: `python -I oracle.py`, once, in the copy, for check 1; and `python -I --version`,
+  which printed `Python 3.12.10`. `command -v python` printed the path recorded in O5.
+- The company-name, publish wording, dash and non-ASCII searches of the build spec were typed on the command line
+  in Git Bash and run on this file with this entry in it, and on the message of the commit that adds this entry.
+  They printed nothing.
