@@ -26,7 +26,9 @@ This repo has no link to the US Treasury or its Fiscal Data service.
   - II.D, a reopening during a regular interest period and a new issue accruing interest from the coupon frequency
     date before its issue date;
   - II.B and II.C, transcribed into `cases/` for practice only; this repo implements neither formula.
-- **Transcribed:** the worked examples and tables are transcribed into `cases/`, each file citing its section.
+- **Transcribed and computed:** the worked examples and tables are transcribed into `cases/`, each file citing its
+  section. Figures the regulation does not print are computed by the oracle step's own program, a Python file kept
+  with its output under `cases/oracle/` as evidence; nothing in the build, the tests or the demo runs it.
 
 ## 2. Fiscal Data auction records
 

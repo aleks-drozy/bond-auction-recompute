@@ -321,3 +321,58 @@ Non-obvious calls made while building this repo, with the date, written by the A
   5. When a run returns files, they are copied back to `cases/` and `cases/NOTES.md` and checked, and the commit
      named above is made before any module in item 1 is added. A new entry here then records the listing after, the
      copy-back command and the commit hash.
+
+### O4. The oracle step's method changed to a program of its own (2026-11-29)
+
+- The first two runs of the oracle step returned no files (O2, O3). What is known: each run was ended by the model
+  provider's automated safeguards before a file was written.
+- The build's own inference, not a known cause: the first method asked for every figure to be worked by hand with all
+  the arithmetic written out, and that long written working may be what was stopped.
+- The person who commissioned this repo then chose a program-based method from three options the build put to him.
+  The method was designed by AI agents, and the program is written by a separate AI agent.
+- This replaces the sentence in O2 that the cases must be worked by hand from the regulation's text and the three
+  model documents only. O1 to O3 stay as written.
+- What changed in the method:
+  - The author is still a separate agent that works only in the oracle folder and is given none of this repo's code,
+    tests or data. Its inputs are still five files: `MODEL.md`, `FORMAT.md` and `ASSUMPTIONS.md`, the saved
+    regulation text and a brief. `FORMAT.md` is copied again after this commit and the brief is rewritten for the
+    new method; the next entry records both.
+  - It no longer works the arithmetic by hand. It writes one small program of its own, `oracle.py`, from the
+    regulation's text and the model documents only, and runs it in its folder with `python -I oracle.py`. The
+    program is Python, standard library only, and holds every number as a whole number or an exact fraction.
+  - Figures the regulation prints are transcribed as printed, as before, the 48 day counts of Table 1 among them.
+    The program computes the figures the regulation does not print: the exact-order interest values of `I.D-1` and
+    `I.D-2`, two lines of `cases/II.D/trace.txt`, the `month-end` schedules and the `i-zero` case. It also compares
+    each printed figure of the required cases with its own value. Where the two differ, the printed figure stays
+    the expected line and the difference is logged in this file.
+  - k on an `agree <k>` line comes from a bound on the rounded figures the regulation used, which the program
+    computes and prints beside the observed gap. It never comes from the observed gap.
+  - `cases/NOTES.md` says where each expected line comes from, `printed` or `computed`. It holds no hand working.
+  - `II.B` and `II.C` are transcribed only. The program computes nothing for them.
+- Documents edited in the commit that adds this entry, because they described the first method:
+  - `docs/FORMAT.md` section 3, first paragraph: the figures of the case files are transcribed from the regulation's
+    printed examples and tables or, where it prints none, computed by the oracle step's own program;
+    `cases/NOTES.md` says where each expected line comes from; and `cases/oracle/` is not a case folder.
+  - `docs/FORMAT.md` section 4, the last sentence of "The `example` form": every figure in `cases/II.D/trace.txt` is
+    either printed in the regulation or computed by the oracle step's program.
+  - `docs/SOURCES.md` section 1: the "Transcribed" line is now "Transcribed and computed", and it names the program
+    as a Python file kept with its output under `cases/oracle/`.
+  - No model rule, key or layout changed. `docs/MODEL.md` and `docs/ASSUMPTIONS.md` are as committed in `fd7bc94`.
+- Not in that commit: the class comment of `src/test/java/auctions/dates/CouponScheduleTest.java` still says that its
+  unit cases were worked by hand. They are the schedule's own unit cases, not figures of the oracle step. The comment
+  is to read "Unit cases written from". A Java file is changed only with a full build run before its commit, and
+  this step ran no Java, so that change is left for a later commit.
+- Where the program and its output will live, and when each is committed:
+  - `cases/oracle/oracle.py` and `cases/oracle/oracle-output.txt`, kept as evidence. `cases/oracle/` is not a case
+    folder, and every listing of case folders skips the one folder named `oracle`. Nothing in the build, the tests,
+    the demo or the workflow file runs the program, and none of them needs Python.
+  - `oracle-output.txt` is committed with the case files. The SHA-256 of `oracle.py` and of `oracle-output.txt` are
+    recorded in this file in that same commit.
+  - `oracle.py` is committed later: only after the price and accrued-interest code is committed with its golden
+    tests passing. Until then the agents that write that code are told not to open the oracle folder or any copy of
+    the program. That is an instruction to agents, not an enforced barrier.
+- If the run returns no files, stops part way or fails the checks made before anything is copied back, nothing is
+  copied back, a dated entry here records it, and the build waits for the person who commissioned this repo.
+- This entry was written with no Java run. The company-name, publish wording, dash and non-ASCII searches of the
+  build spec, kept outside this repo, were typed on the command line in Git Bash and run on the three edited files
+  and on the message of the commit that adds this entry. They printed nothing.

@@ -86,9 +86,13 @@ names the line it found:
 
 ## 3. Case files, `cases/<name>/`
 
-Each case folder holds `inputs.txt` and `expected.txt`; `cases/II.D/` also holds `trace.txt` (section 4). They are
-transcribed from the regulation's printed examples and tables, and every file cites its section in a `#` comment.
-`cases/NOTES.md` holds the working for every expected line and defines, for each case, which keys it uses.
+Each case folder holds `inputs.txt` and `expected.txt`; `cases/II.D/` also holds `trace.txt` (section 4). Their
+figures are transcribed from the regulation's printed examples and tables or, where the regulation prints none,
+computed by the oracle step's own program; every file cites its section in a `#` comment. `cases/NOTES.md` says where
+each expected line comes from, `printed` or `computed`, and defines, for each case, which keys it uses.
+`cases/oracle/` is not a case folder: it holds that program, `oracle.py`, and its output, `oracle-output.txt`, kept as
+evidence. Nothing in the build, the tests or the demo runs the program, and every listing of case folders skips the
+folder named `oracle`.
 
 - ASCII, LF line endings, a final LF.
 - A line holds one or more `key value` pairs, separated by single spaces. A value holds no space. A line starting with
@@ -194,5 +198,6 @@ Rules:
   "rounded to 6 places" lines repeat the six-place value.
 - II.D prints no accrued interest per $1,000, so the last line shows the computed value and `printed none`.
 
-So every figure in `cases/II.D/trace.txt` is either printed in the regulation or worked by hand in `cases/NOTES.md`,
-and the output of `example II.D` equals that file byte for byte once carriage returns are removed.
+So every figure in `cases/II.D/trace.txt` is either printed in the regulation or computed by the oracle step's program
+(`cases/NOTES.md` says which), and the output of `example II.D` equals that file byte for byte once carriage returns
+are removed.
