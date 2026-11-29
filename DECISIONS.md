@@ -376,3 +376,56 @@ Non-obvious calls made while building this repo, with the date, written by the A
 - This entry was written with no Java run. The company-name, publish wording, dash and non-ASCII searches of the
   build spec, kept outside this repo, were typed on the command line in Git Bash and run on the three edited files
   and on the message of the commit that adds this entry. They printed nothing.
+
+### O5. The folder given to the oracle step for the program-based run (2026-11-29)
+
+- Made in Git Bash from this repo's root after the documents were edited in `d6c52da` (O4), with no Java run. The
+  folder is `/c/scratch/bond-auction-recompute-oracle`, the one of O1. Its copy of `FORMAT.md` was replaced with:
+
+  ```
+  cp docs/FORMAT.md /c/scratch/bond-auction-recompute-oracle/FORMAT.md
+  ```
+
+  `cmp` of the new copy against `git show HEAD:docs/FORMAT.md`, with `d6c52da` as HEAD, prints nothing.
+- `BRIEF.md` was then rewritten in the folder with an editor, for the new method. It holds the required cases and
+  the case-file rules; the method; the rules of the program (its header words, its two imports, the barred number
+  forms, the one rounding function with its start-up checks, the one output function, the one file it writes, the
+  size limits and what to do at them); the line format of the output file; the rule for `agree <k>` and the rule
+  for the two figures the regulation does not print (the method only); the trace layout with its `example` form;
+  the ASCII rule; what `cases/NOTES.md` holds and how it ends; and the wording lists. It is never copied into this
+  repo.
+- Files given: `MODEL.md` and `ASSUMPTIONS.md`, byte for byte as committed in `fd7bc94`; `FORMAT.md`, byte for byte
+  as committed in `d6c52da`; the saved regulation text; and `BRIEF.md`. No source code, no tests and no data file.
+- Listing before the run, from `ls -A1`, `wc -c` and `sha256sum` in the folder:
+
+  ```
+  ASSUMPTIONS.md                                              8435  f1208066cfffa58fe720376ff33c6f6f23756317c9756d43f85c73efe5d00dbc
+  BRIEF.md                                                   36501  210f8c25f591204e15f615f6823018a7d8bccfcba120a86fd86a3d07d9587f0f
+  FORMAT.md                                                  12864  74569d08207cd4396125d5b80f65625a80703d218b77e21bf96e015aad42ae83
+  MODEL.md                                                    7896  b6c3c74f2a5b6e0ae70b9c4a9b68d5cbcac6d09e9789804fd672d571dc173936
+  ecfr-31cfr356-treasury-auction-rules-incl-appendix-b.txt  173587  4bd00613685ddaa56f325ced89332c66606daf7f00a1f7af7cb99c4ac70f4bae
+  ```
+
+  `ASSUMPTIONS.md`, `MODEL.md` and the saved regulation text are unchanged: the same sizes and SHA-256 as in O1.
+  The size and SHA-256 of `FORMAT.md` and of `BRIEF.md` are new. `find . -mindepth 1` in the folder lists only
+  these five files.
+- The interpreter, recorded in Git Bash before the run with `command -v python` and `python -I --version`:
+
+  ```
+  /c/Users/aleks/AppData/Local/Programs/Python/Python312/python
+  Python 3.12.10
+  ```
+
+  The command is always `python`. These two were the only Python commands of this step.
+- The one command the separate agent may run: `python -I oracle.py`, in its folder, in Git Bash, as often as it
+  needs. It runs nothing else: no other interpreter, no package install, no network and no command outside its
+  folder. It writes its files with its file tools, inside the folder only.
+- What the run is to leave in the folder: `oracle.py` and the `oracle-output.txt` that the program writes, at the
+  folder's top level; and under `cases/` there, the ten case folders (`table1`, `table2`, `I.D-1`, `I.D-2`, `II.A`,
+  `II.D`, `month-end`, `i-zero`, `II.B` and `II.C`) and `NOTES.md`.
+- Still to record here: the listing after the run, the results of the checks made before anything is copied back,
+  the copy-back commands, the SHA-256 of `oracle.py` and of `oracle-output.txt`, the commit hash and the
+  disagreement log.
+- This entry was written with no Java run. The company-name, publish wording, dash and non-ASCII searches of the
+  build spec, kept outside this repo, were typed on the command line in Git Bash and run on this file with this
+  entry in it, and on the message of the commit that adds this entry. They printed nothing.
