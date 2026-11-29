@@ -262,3 +262,62 @@ Non-obvious calls made while building this repo, with the date, written by the A
      records the listing after, the copy-back command and the commit hash.
   4. If the next run also returns nothing, the build waits at this point. No case file is written by an agent that
      builds the code, and no golden test is skipped or weakened to go on.
+
+### O3. The second run of the oracle step returned no files (2026-11-29)
+
+- How the build got here: it started on 2026-11-26 on another machine, and the first run of the oracle step
+  returned no files (O2). The person who commissioned this repo then approved a second run of that step by a
+  separate agent. That run was made on 2026-11-29 on this machine, a different PC, with a different model. Commits
+  from 2026-11-29 on carry that model's co-author line, and the earlier commits keep theirs. This entry was written
+  with no Java run.
+- The second run ended as the first did. Its report reads "agent returned nothing", and its list of work left undone
+  holds the one word "unknown": no account of its work and no file.
+- Listing before the second run: the listing in O2, taken on 2026-11-26 after the first run. This step started after
+  the second run had ended, so it could take no new listing before it. On this machine the folder
+  `/c/scratch/bond-auction-recompute-oracle` and its five files have modification times from 21:20:28 to 21:21:37
+  on 2026-11-26 (`ls -lA --time-style=full-iso`, and `stat` on the folder), all earlier than the second run.
+- Listing after the second run, taken on 2026-11-29 with the same `ls -A1`, `wc -c` and `sha256sum` in the folder:
+
+  ```
+  ASSUMPTIONS.md                                              8435  f1208066cfffa58fe720376ff33c6f6f23756317c9756d43f85c73efe5d00dbc
+  BRIEF.md                                                   14385  345d3bfe2b7b1c0d8db5917e7e9615aae992eb9af3bc07278dd811710eb58298
+  FORMAT.md                                                  12463  41830c17f44b83fb5fcd96a1969fab7828490896fcf4cbacb6f4df57bf3c8fbd
+  MODEL.md                                                    7896  b6c3c74f2a5b6e0ae70b9c4a9b68d5cbcac6d09e9789804fd672d571dc173936
+  ecfr-31cfr356-treasury-auction-rules-incl-appendix-b.txt  173587  4bd00613685ddaa56f325ced89332c66606daf7f00a1f7af7cb99c4ac70f4bae
+  ```
+
+  These are the same five files, sizes and SHA-256 as in O1 and O2. `find . -mindepth 1` in the folder lists only
+  these five files: no case folder and no `NOTES.md`.
+- The other scratch folders of this build: a `find` over all of them for a file named `NOTES.md`, `inputs.txt`,
+  `expected.txt` or `trace.txt`, and for a folder named `cases` or after one of the required cases, prints nothing.
+  Four files there are newer than `BRIEF.md`: the memory log, and three files of the tooling that restarted the
+  build on this machine. None of them is a case file.
+- Copy-back command: none was run, because there was nothing to copy. This repo still has no `cases/` folder, and
+  `git ls-files cases` prints nothing.
+- Checks before a commit of copied files: none could be made, as no case file and no notes file came back. The
+  company-name, publish wording, dash and non-ASCII searches of the build spec, kept outside this repo, were typed
+  on the command line in Git Bash and run on this file with this entry in it, and on the message of the commit
+  that adds this entry. They printed nothing.
+- Commit hash: none. The commit `test: worked examples and tables transcribed by the oracle step` was not made, for
+  the reason given in O2: with no files it would be an empty commit, it would record a transcription that did not
+  happen, and it would not add `cases/II.D/expected.txt`.
+- The cases were not written in this step either. As O2 says, they must come from an author other than the agents
+  that build the code.
+- Disagreement log: empty, as no case exists yet.
+- State of this repo when this entry was written: `git status --porcelain` and `git remote -v` print nothing, and
+  the last commit is `0befd04`, the one that added O2. `sha256sum` of `docs/MODEL.md`, `docs/FORMAT.md` and
+  `docs/ASSUMPTIONS.md` prints the SHA-256 listed above, and `git diff --stat fd7bc94 HEAD` on those three files
+  prints nothing.
+- What the build does instead, as item 4 of O2 set out:
+  1. The build waits at this point. No module that uses the cases starts: the golden case reader with
+     `AccruedInterest`, `PriceFormula` with `PriceTrace`, the classes with `Classifier`, the printers and the
+     command line. `Fraction`, `CouponSchedule` and the reader use no case and stay as committed.
+  2. No case file is written by this step or by any agent that builds the code. No golden test is written against
+     made-up expected values, and none is skipped or weakened to go on.
+  3. Two runs by a separate agent have now returned nothing. Whether the oracle step is run a third time, by which
+     separate author and with what change, is for the person who commissioned this repo to settle. This step cannot
+     start another agent and does not settle it.
+  4. A further run can use the same folder as it is: its five files are unchanged since O1.
+  5. When a run returns files, they are copied back to `cases/` and `cases/NOTES.md` and checked, and the commit
+     named above is made before any module in item 1 is added. A new entry here then records the listing after, the
+     copy-back command and the commit hash.
