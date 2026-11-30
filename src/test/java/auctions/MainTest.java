@@ -17,7 +17,7 @@ import org.junit.jupiter.api.Test;
 class MainTest {
 
     private static final Path REPO = Path.of("");
-    private static final List<String> USAGE = List.of("usage: [demo] | check [csv] | counts");
+    private static final List<String> USAGE = List.of("usage: [demo] | check [csv] | example II.D | sample | counts");
 
     /** The exit code, then each printed line. */
     private static List<Object> run(Path root, String... args) {
@@ -37,19 +37,34 @@ class MainTest {
     }
 
     @Test
-    void demoWithOrWithoutItsNamePrintsTheResultSentenceTheDisclaimerAndTheHint() {
+    void demoPrintsTheSampleThenTheDisclaimerAndTheHintAndSampleStopsAfterTheResultSentence() {
         List<String> demo = lines(REPO, "demo");
         assertEquals(demo, lines(REPO));
-        assertTrue(demo.get(0).startsWith("Of ") && demo.get(0).contains(" auctions priced from "), demo.get(0));
+        assertEquals(20, demo.size(), String.join("\n", demo));
+        assertTrue(demo.get(0).startsWith("29-Year 10-Month bond, reopening, auctioned 2026-10-08, "), demo.get(0));
+        assertEquals(List.of("  P     ", "  P     ", ""), List.of(demo.get(12).substring(0, 8),
+                demo.get(13).substring(0, 8), demo.get(15)));
+        assertTrue(demo.get(16).startsWith("Of ") && demo.get(16).contains(" auctions priced from "), demo.get(16));
         assertEquals(List.of("", "No link to the US Treasury or its Fiscal Data service, and no investment advice. It"
-                + " reads a dated copy of public auction results, not a live feed.", "more: check, counts"),
-                demo.subList(1, demo.size()));
+                + " reads a dated copy of public auction results, not a live feed.", "more: example II.D, check"),
+                demo.subList(17, 20));
+        assertEquals(demo.subList(0, 17), lines(REPO, "sample"));
+    }
+
+    @Test
+    void exampleIIDPrintsTheWorkedExampleAndAnyOtherNameIsBadUsage() {
+        List<String> example = lines(REPO, "example", "II.D");
+        assertEquals(List.of(15, "Worked example II.D: 9.50% note, interest from 1985-11-15, issued 1985-11-29, due"
+                + " 1995-11-15"), List.of(example.size(), example.get(0)));
+        for (String name : List.of("II.Z", "oracle", "../data")) {
+            assertEquals(List.of(2, USAGE), run(REPO, "example", name));
+        }
     }
 
     @Test
     void checkPrintsTheClassTotalsAndTheResultSentenceAndARefusedFileExitsTwo() {
         List<String> check = lines(REPO, "check");
-        assertEquals(List.of(18, "Price per 100:", "Accrued interest per $1,000:", lines(REPO).get(0)),
+        assertEquals(List.of(18, "Price per 100:", "Accrued interest per $1,000:", lines(REPO).get(16)),
                 List.of(check.size(), check.get(0), check.get(9), check.get(17)));
         assertEquals(check, lines(REPO, "check", "data/auctions-fixed-rate.csv"));
         assertEquals(List.of(2, List.of("auctions.csv line 1: line 1 is not the header of the 19 column names in"
@@ -82,8 +97,8 @@ class MainTest {
         assertEquals(2, got.get(0));
         assertTrue(line.startsWith("counts: cannot read Java sources under "), line);
         assertTrue(line.endsWith("/tools (run it from the repo root)"), line);
-        for (String[] args : List.of(new String[] {"nonsense"}, new String[] {"example", "II.D"}, new String[] {"demo",
-                "x"})) {
+        for (String[] args : List.of(new String[] {"nonsense"}, new String[] {"example"}, new String[] {"demo", "x"},
+                new String[] {"sample", "x"})) {
             assertEquals(List.of(2, USAGE), run(REPO, args));
         }
     }

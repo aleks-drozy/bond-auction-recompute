@@ -2,7 +2,25 @@
 
 Rebuilds the published prices of fixed-rate US Treasury note and bond auctions from their yields with the regulation's formulas, in a copy dated 2026-11-26.
 
-This repo is not finished. The worked calculation of one auction, which is to head this page, is not built yet, and nor are the `example` and `sample` commands that print it. They do not fit inside the size limit set for this build, and only the person who commissioned this repo can change that limit. `DECISIONS.md` (Final review fix round) has the detail.
+<!-- sample:start -->
+```text
+29-Year 10-Month bond, reopening, auctioned 2026-10-08, issued 2026-10-15, due 2056-08-15
+  C     coupon per 100, a year                      5.125000
+  i     high yield, as a decimal                    0.056180
+  r     days, issue date to next coupon             123   2026-10-15 to 2027-02-15
+  s     days in that half-year                      184   2026-08-15 to 2027-02-15
+  n     full half-years after the next coupon       59
+  v^n   1 / (1 + i/2)^n                             0.1950576743   (10 places)
+  a_n   (1 - v^n) / (i/2)                           28.6558321715   (10 places)
+  A     interest accrued per 100, ((s - r)/s)(C/2)  0.8495244565   (10 places)
+        rounded to 6 places                         0.849524
+  P+A   (C/2 + (C/2)a_n + 100v^n)/(1 + (r/s)(i/2))  93.7386546868   (10 places)
+        rounded to 6 places                         93.738655
+  P     price, rounded once: (P+A) - A, 6 places    92.889130    published 92.889131    differs
+  P     price, (P+A) and A rounded first            92.889131    published 92.889131    same
+        accrued interest per $1,000, exact          8.49524      published 8.49524      same
+```
+<!-- sample:end -->
 
 Of 1521 auctions priced from 2004-09-29 on, 1346 match the price rounded once, 174 more match only when the price with interest and the interest are each rounded to six places first, and 1 more only with the published interest figure.
 
@@ -67,10 +85,11 @@ Accrued interest per $1,000:
 
 ## Commands
 
-- `demo` (or no argument): the result sentence for the data file, the disclaimer and a hint.
+- `demo` (or no argument): the worked calculation of the headline record and the result sentence, as at the top of this page, then the disclaimer and a hint.
 - `check [csv]`: the class totals for price and accrued interest, one line each with its words and count, then the result sentence. It reads `data/auctions-fixed-rate.csv`, or the file named, and writes no file.
+- `example II.D`: the regulation's worked example II.D in the same layout, with the figures it prints, from `cases/II.D/inputs.txt`. `TraceGoldenTest` checks that its output equals `cases/II.D/trace.txt`.
+- `sample`: the worked calculation and the result sentence at the top of this page.
 - `counts`: the text of `docs/NUMBERS.md`.
-- Not built yet: `example II.D`, `sample`, and the worked calculation that `demo` is to print first.
 
 Exit codes: 0 on success, whatever the classes; 2 for bad usage or a refused file, with one line naming the file, the line and the problem; 3 from the demo scripts when the JDK check or the compile fails.
 
@@ -93,7 +112,6 @@ Timings, from `docs/evidence/timings.txt` (section 8): the median of three demo 
 
 ## Next step (not built)
 
-- The worked calculation of one auction with a label on every line, the `example II.D` and `sample` commands, and the tests that guard them.
 - Solving the yield from a price.
 - Long and short first periods.
 

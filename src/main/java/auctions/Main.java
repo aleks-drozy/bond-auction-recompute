@@ -1,11 +1,13 @@
 package auctions;
 
 import auctions.check.Classifier;
+import auctions.check.Headline;
 import auctions.check.Outcome;
 import auctions.data.AuctionCsvReader;
 import auctions.data.InputException;
 import auctions.report.Numbers;
 import auctions.report.SampleOutput;
+import auctions.report.TracePrinter;
 import java.io.PrintStream;
 import java.io.UncheckedIOException;
 import java.nio.file.InvalidPathException;
@@ -14,13 +16,13 @@ import java.util.List;
 
 /**
  * Command line entry point. The demo scripts compile it once into target/demo-classes and name the repo root in the
- * property auctions.root, so the data file is found from any folder, while a file given to check is found from the
- * folder the user is in. No command writes a file. Exit codes: 0 success, whatever the classes; 2 bad usage or an
- * input that is refused. The trace printer and the example and sample commands are not built (DECISIONS.md).
+ * property auctions.root, so the data file and the case are found from any folder, while a file given to check is
+ * found from the folder the user is in. No command writes a file. Exit codes: 0 success, whatever the classes; 2 bad
+ * usage or an input that is refused.
  */
 public final class Main {
 
-    static final String USAGE = "usage: [demo] | check [csv] | counts";
+    static final String USAGE = "usage: [demo] | check [csv] | example II.D | sample | counts";
     static final String DISCLAIMER = "No link to the US Treasury or its Fiscal Data service, and no investment advice."
             + " It reads a dated copy of public auction results, not a live feed.";
 
@@ -39,15 +41,22 @@ public final class Main {
     static int run(String[] args, Path root, PrintStream out) {
         String command = args.length == 0 ? "demo" : args[0];
         try {
-            if (command.equals("demo") && args.length <= 1) {
-                String result = SampleOutput.result(SampleOutput.outcomes(root));
-                out.print(result + "\n\n" + DISCLAIMER + "\nmore: check, counts\n");
+            if ((command.equals("demo") || command.equals("sample")) && args.length <= 1) {
+                // one read of the data file gives the block and the sentence, as SampleOutput.block() and result() do
+                List<Outcome> all = SampleOutput.outcomes(root);
+                out.print(TracePrinter.auction(Headline.pick(all)) + "\n" + SampleOutput.result(all) + "\n");
+                out.print(command.equals("demo") ? "\n" + DISCLAIMER + "\nmore: example II.D, check\n" : "");
                 return 0;
             }
             if (command.equals("check") && args.length <= 2) {
                 Path csv = args.length == 2 ? Path.of(args[1]) : root.resolve("data/auctions-fixed-rate.csv");
                 List<Outcome> all = Classifier.classify(AuctionCsvReader.read(csv));
                 out.print(Numbers.totals(all) + SampleOutput.result(all) + "\n");
+                return 0;
+            }
+            // the one example is named here, so no path is ever made from the argument
+            if (command.equals("example") && args.length == 2 && args[1].equals("II.D")) {
+                out.print(TracePrinter.example("II.D", root.resolve("cases/II.D")));
                 return 0;
             }
             if (command.equals("counts") && args.length == 1) {

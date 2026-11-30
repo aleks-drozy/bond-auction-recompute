@@ -11,18 +11,21 @@ import java.nio.file.Path;
 import org.junit.jupiter.api.Test;
 
 /**
- * The result sentence in the README is the one the demo prints now, on a line of its own, and docs/NUMBERS.md is what
- * counts prints now, so a figure that drifts fails the build. Carriage returns and path separators are normalised.
- * Above the first "## " heading the README keeps the disclaimer and the role line. The README's sample block and the
- * rest of its first-screen checks wait for the trace printer (DECISIONS.md).
+ * The README's sample block, between its sample:start and sample:end markers, and the result sentence under it are
+ * what sample prints now, and docs/NUMBERS.md is what counts prints now, so a figure that drifts fails the build.
+ * Carriage returns and path separators are normalised. Above the first "## " heading the README keeps the disclaimer
+ * and the role line.
  */
 class ReadmeBlocksTest {
 
     @Test
-    void theReadmeResultSentenceAndDocsNumbersAreWhatTheCommandsPrintNow() throws IOException {
-        String result = MainTest.lines(Path.of("")).get(0);
+    void theReadmeSampleAndDocsNumbersAreWhatTheCommandsPrintNow() throws IOException {
+        String sample = String.join("\n", MainTest.lines(Path.of(""), "sample"));
+        // the blank line between the block and the result sentence is where the fence and the end marker go
+        String end = "\n```\n<!-- sample:end -->\n\n";
+        String block = "<!-- sample:start -->\n```text\n" + sample.replaceFirst("\n\n", end);
         String readme = normal(Files.readString(Path.of("README.md"), UTF_8));
-        assertTrue(readme.contains("\n\n" + result + "\n\n"), "not in the README:\n" + result);
+        assertTrue(readme.contains("\n\n" + block + "\n\n"), "no block:\n" + block);
         String screen = readme.split("\n## ", 2)[0];
         assertTrue(screen.contains("not a live feed.") && screen.contains("\n\nCommissioned by "), screen);
         assertEquals(normal(Numbers.page(Path.of(""))), normal(Files.readString(Path.of("docs", "NUMBERS.md"),

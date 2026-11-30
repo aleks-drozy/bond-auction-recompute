@@ -1,6 +1,7 @@
 package auctions.report;
 
 import auctions.check.Classifier;
+import auctions.check.Headline;
 import auctions.check.Outcome;
 import auctions.check.PriceClass;
 import auctions.data.AuctionCsvReader;
@@ -8,10 +9,7 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * The result sentence under the README's sample. The sample's block, the trace of the headline record
- * (docs/ASSUMPTIONS.md A11), waits for the trace printer, which is not built (DECISIONS.md).
- */
+/** The README's sample: the trace of the headline record (docs/ASSUMPTIONS.md A11), and the result sentence. */
 public final class SampleOutput {
 
     /** The repo root: the folder the demo scripts name in the property auctions.root, or else the current folder. */
@@ -27,7 +25,12 @@ public final class SampleOutput {
         return Classifier.classify(AuctionCsvReader.read(root.resolve("data/auctions-fixed-rate.csv")));
     }
 
-    /** The result sentence for the data file under the repo root. */
+    /** The README code block: the trace of the headline record. */
+    public static String block() {
+        return TracePrinter.auction(Headline.pick(outcomes(ROOT)));
+    }
+
+    /** The result sentence printed under the block. */
     public static String result() {
         return result(outcomes(ROOT));
     }
