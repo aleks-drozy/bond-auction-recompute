@@ -8,7 +8,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.time.LocalDate;
 import org.junit.jupiter.api.Test;
 
-/** Unit cases worked by hand from docs/ASSUMPTIONS.md A4 and A5. The regulation's tables are golden cases. */
+/** Unit cases written from docs/ASSUMPTIONS.md A4 and A5. The regulation's tables are golden cases. */
 class CouponScheduleTest {
 
     private static LocalDate d(String iso) {

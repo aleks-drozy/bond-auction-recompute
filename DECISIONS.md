@@ -710,3 +710,9 @@ Non-obvious calls made while building this repo, with the date, written by the A
   the commit after it. `git log --diff-filter=A` names `94d6517` as the commit that added `cases/II.D/expected.txt`
   and `cases/oracle/oracle-output.txt`. In that commit, `sha256sum` of each of the 23 files, read with `git show`,
   equals its line in O6, and `DECISIONS.md` holds both SHA-256 above.
+
+### O9. The class comment of CouponScheduleTest (2026-11-30)
+
+- Done: the class comment of `src/test/java/auctions/dates/CouponScheduleTest.java` now reads "Unit cases written
+  from", the change O4 left for a later commit, made with Claude Opus 5.5 after `.\mvnw.cmd -B verify` ran green under
+  the memory guard (46 tests, 0 failures, 0 errors, 0 skipped). B5 keeps its words.
