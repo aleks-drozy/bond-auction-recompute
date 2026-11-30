@@ -631,6 +631,24 @@ Non-obvious calls made while building this repo, with the date, written by the A
   to O10, S1). O8 names `d6c52da`, `245d1fd` and `cc895a9` as commits of the run of 2026-11-29; `77c11b5`, of the
   same day, carries the same line. The earlier commits keep their lines, and O3 and O8 stay as written.
 
+### B13. The clean-clone pass and the demo timing (2026-11-30)
+
+- Written with Claude Opus 5.5, in the DevOps step. This step did not open the oracle step's folder, the copy made
+  for its checks or any copy of its program, and changed no file under `src`, `cases`, `data` or `tools`.
+- In a fresh `git clone` of `f62e669` in a scratch folder, with JDK 26.0.2.1: `bash ./mvnw -B verify` in Git Bash, a
+  cold-cache build with an empty local repository folder, five runs of `.\mvnw.cmd -B verify` in a row, the demo
+  timing against a `java Hello.java` baseline, `bash ./demo.sh` against `.\demo.cmd`, `git status --porcelain` and
+  the `git ls-files -s` and `--eol` checks. Every build was green with 227 tests, 0 failures, 0 errors and 1 skipped
+  (the drill); the demo median was 0.110 s against a baseline median of 0.238 s, a PASS. The figures and commands
+  are in `docs/evidence/timings.txt`.
+- Nothing broke on the clean clone, so no file was changed to make it pass. No code was changed for a timing figure.
+- The demo timed is the skeleton's command line, which is all `Main` holds at this commit (B10, F1). The timing is to
+  be taken again once the command line with its printers is committed.
+- The workflow file has not been run. Its committed blob is the same as route-reconcile's at `57cb35e`.
+- Free memory was read before every Maven, demo and java run of this step and was above the floor each time. Other
+  programs were open during the runs, as `timings.txt` says, and none was closed. The scratch folders were deleted
+  after the pass.
+
 ## Size checkpoint
 
 ### C1. 1749 counted lines at core green, over 1,650: the cut order applies (2026-11-30)
