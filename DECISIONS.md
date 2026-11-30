@@ -241,6 +241,97 @@ Non-obvious calls made while building this repo, with the date, written by the A
 - `.\demo.cmd counts` after this step: 1619 Java lines in 25 files, stop line 2650. That is 334 counted lines more
   than after the reader (B6).
 
+### B8. The price formula and its trace (2026-11-30)
+
+- Written with Claude Opus 5.5, after the cases of the oracle step were committed in `94d6517`. This step did not open
+  the oracle step's folder, the copy made for its checks or any copy of its program: the files under `cases/` were
+  its only view of that step.
+- `auctions.formula.PriceFormula.trace` takes the coupon per 100 a year, the high yield in percent a year, the issue
+  date and the coupon schedule. It works out prev, next, r, s and n from the schedule (`docs/MODEL.md` section 3),
+  then v^n, a_n, A and (P + A) of section 4, every figure exact. With i = 0, a_n is n (A7): v is 1 there, so the sum
+  v + v^2 + ... + v^n is n, and (1 - v^n)/(i/2) would divide by zero. The schedule refuses an issue date on or after
+  maturity.
+- `PriceTrace` holds the twelve figures of the build spec, kept outside this repo. Its `yield` is i, the yield as a
+  decimal: the percent figure divided by 100. It also gives v, the factor 1 + (r/s)(i/2) and the right side
+  C/2 + (C/2)a_n + 100v^n, worked out from its own figures by the methods `PriceFormula` uses, so each formula is
+  written once.
+- The three price orders of A2:
+  - `roundedOnce()`: ((P + A) - A), exact, rounded half up to six places.
+  - `workedOrder()`: (P + A) and A each rounded half up to six places, read back as whole numbers of millionths, and
+    subtracted. The difference already has six places.
+  - `withPublishedInterest(aiPer1000)`: (P + A) rounded half up to six places, less the published accrued interest
+    per $1,000 divided by 10, read exactly from its string. The difference is not rounded: A2(c) names no rounding
+    after the subtraction, and `docs/MODEL.md` rounds a value only where an order says so. It is given at six places,
+    or at one place more than the published figure shows where that is more, so it is exact and is compared by
+    value. A published figure with no digit past the fifth place gives a difference of six places.
+- `PriceGoldenTest`: `II.A`, 8 lines; `II.D`, 10 lines; `i-zero`, 9 lines; one dynamic test per expected line through
+  `GoldenCases.inOrder`, so a tool line past the last expected line fails too. The tool's lines follow the order of
+  the Resolution: r, s, n, v^n, a_n, A, the factor, the right side, (P + A) and P.
+  - A and (P + A) are II.D's figures, so they are lines only where r is less than s. Where the issue date is a coupon
+    date, A is 0 and the formula is II.A's, which prints neither.
+  - v is a line only where i is 0, where a_n is the sum of the powers of v.
+  - P is the worked-example order, as II.D's Resolution gets it; with A = 0 it equals P rounded once, as II.A gets it.
+  - Each case's dated date must equal prev, so the case fits the model (A6).
+- Every expected line matched. The four lines with `agree 8` (a_n and the right side of `II.A` and of `II.D`) matched
+  at 8 places, every other line at its printed places, and the final P of each case exactly as printed: 99.057893,
+  99.730918 and 108.500000. Disagreement log: nothing to add.
+- One unit test, on made-up figures: (P + A) is 100.0000001 and A is 0.0000016, so (P + A) - A is 99.9999985, a tie
+  at six places. Rounded once gives 99.999999 (half up; half to even would give 99.999998), the worked order gives
+  99.999998 (100.000000 less 0.000002), and with a published figure of 0.0000150000 the stand-in gives
+  99.99999850000, not rounded. No golden case reaches the stand-in order or tells the first two orders apart: they
+  agree on all three cases.
+- The tests were seen to fail for the right reasons with two temporary changes, run once together and not committed:
+  A worked out as (r/s)(C/2) in place of ((s - r)/s)(C/2), and the stand-in rounded to six places. They failed 5 of
+  the 28 tests: the A line of `II.D`, the P line of each of the three cases, and the unit test.
+- The class comment of `GoldenCasesTest` now names `PriceGoldenTest` among the readers of the cases. No code there
+  changed.
+- `.\mvnw.cmd -B "-Dtest=PriceGoldenTest" test`: 28 tests, 0 failures, 0 errors. The first `.\mvnw.cmd -B verify`
+  failed in `StructureTest` on a comment line of 121 characters in `PriceFormula`, which was rewrapped. The next
+  `.\mvnw.cmd -B verify`: 190 tests, 0 failures, 0 errors, 0 skipped. Free memory was read before every Maven and
+  demo run of this step and was above the floor each time.
+- Counted lines of the new files, by an awk copy of the `LineCounter` rule: `PriceFormula` 33 and `PriceTrace` 31
+  (64 main), `PriceGoldenTest` 66.
+- `.\demo.cmd counts` after this step: 1749 Java lines in 28 files, stop line 2650. That is 130 counted lines more
+  than after the accrued interest step (B7). It is the size checkpoint: C1 below.
+
+## Size checkpoint
+
+### C1. 1749 counted lines at core green, over 1,650: the cut order applies (2026-11-30)
+
+- Run in the price formula step (B8), on the files of its commit, after `.\mvnw.cmd -B verify` was green: `Fraction`,
+  `CouponSchedule`, the reader, `AccruedInterest` and `PriceFormula` are built and green, with their golden tests.
+  Free memory was read first and was above the floor. `.\demo.cmd counts` printed:
+
+  ```
+  Java lines (non-blank, non-comment, src/main, src/test and tools): 1749 in 28 files (cap 3000)
+  Drill headroom: 200 lines held back for practice drills
+  Size slack: 150 lines kept unused for later fixes
+  Build limit: 2800 lines (cap less drill headroom)
+  Stop line: 2650 lines (build limit less size slack)
+  Longest line: 120 characters at src/main/java/auctions/formula/PriceTrace.java:46 (limit 120)
+  Largest class: 126 lines in src/test/java/auctions/data/AuctionCsvReaderTest.java (limit 200)
+  ```
+
+- Section 17 of the build spec, kept outside this repo, puts this figure at about 1,630, applies its cut order when
+  the figure is over 1,650, and stops the build when it is over the stop line of 2,650. 1749 is over 1,650 and under
+  2,650, so the cut order is applied now, in its order:
+  1. The `trace <auction-date> <term>` command, and acceptance criterion 34, which runs it: not built. The command
+     line builds `demo`, `check`, `example II.D`, `sample` and `counts`. `demo` and `example II.D` stay.
+  2. Unit tests beyond the minimums of the test plan in section 11 of the build spec: later steps write none. This
+     item also reaches tests already committed: `CouponScheduleTest`, `GoldenCasesTest`, the period test of
+     `AccruedInterestGoldenTest` and the orders test of `PriceGoldenTest` are not among those minimums. Which of them
+     go is left to the manager; this step removed none.
+  3. `MainTest` cases beyond one per command and exit code: the command line step writes one test per command and
+     exit code.
+  4. The `month-end` golden cases beyond the eight required: not applied. They are lines of a case file written by
+     the oracle step, which no agent that has seen the Java code edits, and `ScheduleGoldenTest` reads them with no
+     Java line of their own, so removing them would free no counted line. The Table 1 test stays.
+  5. Because item 1 is cut, `TracePrinterTest` checks four fixed cases in place of a loop over every committed
+     record: the headline record, example II.D, one record before the six-place boundary, and one made-up record
+     with the longest term and 10-character prices.
+- 901 lines remain under the stop line (2650 less 1749) and 1051 under the build limit (2800 less 1749). Nothing on
+  the never-cut list of section 17 of the build spec is cut.
+
 ## Oracle step
 
 ### O1. The folder given to the oracle step (2026-11-26)

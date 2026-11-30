@@ -18,7 +18,8 @@ class GoldenCasesTest {
 
     @Test
     void theCasesAreTheEightRequiredOnesAndAFolderWithoutExpectedFails(@TempDir Path root) throws IOException {
-        // ScheduleGoldenTest reads table1 and month-end, AccruedInterestGoldenTest table2 and both I.D examples
+        // ScheduleGoldenTest reads table1 and month-end, AccruedInterestGoldenTest table2 and both I.D examples,
+        // PriceGoldenTest II.A, II.D and i-zero
         assertEquals(List.of("I.D-1", "I.D-2", "II.A", "II.D", "i-zero", "month-end", "table1", "table2"),
                 GoldenCases.names(GoldenCases.ROOT));
         Files.createDirectories(root.resolve("oracle"));
