@@ -1934,3 +1934,4 @@ Non-obvious calls made while building this repo, with the date, written by the A
 - Free memory was read before every Maven, demo and java run of this step and was above the floor each time. Other
   programs were open during the runs, as `timings.txt` says, and none was closed. The scratch folders were deleted
   after the pass.
+- 2026-11-30: Final review: five reviewers, average 5.4, 0 of 5 approve; not approved.
