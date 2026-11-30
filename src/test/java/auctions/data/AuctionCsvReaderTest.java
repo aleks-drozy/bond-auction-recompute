@@ -138,6 +138,9 @@ class AuctionCsvReaderTest {
         assertEquals("auctions.csv line 0: not a regular file", refusal(folder));
         Path missing = Path.of("target", "reader-tests", "missing", "auctions.csv");
         assertEquals("auctions.csv line 0: no such file", refusal(missing));
+        // a name is shown in printable ASCII, as a field value is
+        Path named = missing.resolveSibling("n" + (char) 0xF6 + "te.csv");
+        assertEquals("n?te.csv line 0: no such file", refusal(named));
     }
 
     @Test

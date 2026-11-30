@@ -9,11 +9,6 @@ public final class Counts {
     private Counts() {
     }
 
-    /** The block for the repo in the current directory, so counts is run from the repo root. */
-    public static String block() {
-        return block(Path.of(""));
-    }
-
     /** The block for the repo at the given root. Lines end with a line feed on every operating system. */
     public static String block(Path repoRoot) {
         LineCounter.Totals t = LineCounter.count(repoRoot);

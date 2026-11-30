@@ -4,6 +4,7 @@ import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
+import java.nio.file.LinkOption;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -129,7 +130,8 @@ public final class LineCounter {
     private static void addJavaFiles(Path folder, List<String> names) throws IOException {
         try (Stream<Path> walk = Files.walk(folder)) {
             for (Path p : (Iterable<Path>) walk::iterator) {
-                if (Files.isRegularFile(p) && p.getFileName().toString().endsWith(".java")) {
+                // a linked file is not followed, so no file outside the tree is counted
+                if (Files.isRegularFile(p, LinkOption.NOFOLLOW_LINKS) && p.getFileName().toString().endsWith(".java")) {
                     names.add(p.toString().replace('\\', '/'));
                 }
             }

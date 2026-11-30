@@ -5,20 +5,18 @@ import auctions.exact.Fraction;
 import java.time.LocalDate;
 
 /**
- * One half-year of the coupon schedule that an accrual period touches, from start to end, and the part of the period
- * inside it, from one date to the other. Days are counted as in docs/ASSUMPTIONS.md A5.
+ * One half-year of the coupon schedule that an accrual period touches, from halfYearStart to halfYearEnd, and the part
+ * of the period inside it, from accruedFrom to accruedTo. Days are counted as in docs/ASSUMPTIONS.md A5.
  */
-public record HalfYearPart(Fraction coupon, LocalDate start, LocalDate end, LocalDate from, LocalDate to) {
-
-    /** The nine-place unit, 10^9. */
-    private static final long NINE_PLACES = 1_000_000_000L;
+public record HalfYearPart(Fraction coupon, LocalDate halfYearStart, LocalDate halfYearEnd, LocalDate accruedFrom,
+        LocalDate accruedTo) {
 
     public int halfYearDays() {
-        return CouponSchedule.days(start, end);
+        return CouponSchedule.days(halfYearStart, halfYearEnd);
     }
 
     public int accruedDays() {
-        return CouponSchedule.days(from, to);
+        return CouponSchedule.days(accruedFrom, accruedTo);
     }
 
     /** The interest on $1,000 for one day of this half-year, exact. */
@@ -28,9 +26,7 @@ public record HalfYearPart(Fraction coupon, LocalDate start, LocalDate end, Loca
 
     /** The daily decimal rounded half up to nine places, as Table 2 lists it (A3(b)). */
     public Fraction ninePlaceDecimal() {
-        // the rounded value is read back as a whole number of 10^-9 units, so no decimal arithmetic is done
-        long units = dailyDecimal().roundHalfUp(9).unscaledValue().longValueExact();
-        return Fraction.of(units, NINE_PLACES);
+        return dailyDecimal().roundedHalfUp(9);
     }
 
     /** The exact interest of this part (A3(a)): the daily decimal times the days accrued. */

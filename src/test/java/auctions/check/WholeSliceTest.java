@@ -2,11 +2,13 @@ package auctions.check;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import auctions.data.Auction;
 import auctions.data.AuctionCsvReader;
-import java.io.IOException;
+import auctions.dates.CouponSchedule;
 import java.nio.file.Path;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Set;
 import java.util.TreeSet;
@@ -15,7 +17,9 @@ import org.junit.jupiter.api.Test;
 /**
  * Every record of data/auctions-fixed-rate.csv through the classifier: one outcome for each record, the keys of the
  * rarer classes equal to those pinned after the first run (DECISIONS.md), and a headline record that follows
- * docs/ASSUMPTIONS.md A11. The class totals are checked against docs/NUMBERS.md in a later step.
+ * docs/ASSUMPTIONS.md A11. Two observations of the copy are checked as well: every price string before the six-place
+ * boundary has at most three places (A8), and every first interest payment date is a date of the coupon schedule (A4).
+ * The class totals are checked against docs/NUMBERS.md in a later step.
  */
 class WholeSliceTest {
 
@@ -33,26 +37,33 @@ class WholeSliceTest {
             "DAILY_DECIMAL_ONLY 2026-10-21 19-Year 10-Month 2026-10-23");
 
     @Test
-    void everyRecordHasOneClassOfEachKindTheRarerOnesHoldThePinnedKeysAndTheHeadlineFollowsTheRule()
-            throws IOException {
+    void everyRecordHasOneClassOfEachKindTheRarerOnesHoldThePinnedKeysAndTheHeadlineFollowsTheRule() {
         List<Auction> auctions = AuctionCsvReader.read(Path.of("data", "auctions-fixed-rate.csv"));
         List<Outcome> outcomes = Classifier.classify(auctions);
         assertEquals(auctions, outcomes.stream().map(Outcome::auction).toList());
         Outcome headline = Headline.pick(outcomes);
+        LocalDate boundary = Classifier.sixPlaceBoundary(auctions).orElseThrow();
         Set<String> rare = new TreeSet<>();
         for (Outcome o : outcomes) {
+            Auction a = o.auction();
             for (Enum<?> c : List.of(o.price(), o.interest())) {
                 if (!COMMON.contains(c.name())) {
-                    rare.add(c.name() + " " + o.auction().key());
+                    rare.add(c.name() + " " + a.key());
                 }
             }
             // A11: no record that could be the headline has a later auction date
-            boolean rival = o.price() == PriceClass.WORKED_ORDER && o.auction().accruedPer1000().isPresent()
-                    && o.interest() != InterestClass.TIE_LOWER_NEIGHBOUR;
-            boolean later = o.auction().auctionDate().isAfter(headline.auction().auctionDate());
-            assertFalse(rival && later, o.auction().key());
+            boolean later = a.auctionDate().isAfter(headline.auction().auctionDate());
+            assertFalse(o.price() == PriceClass.WORKED_ORDER && Headline.qualifies(o) && later, a.key());
+            // A8: a longer string before the boundary would be compared by value at three places and differ
+            assertTrue(!a.auctionDate().isBefore(boundary) || a.price().map(p -> p.scale() <= 3).orElse(true), a.key());
+            // A4: halfYearsAfter refuses a date off the schedule; a new issue's first payment is the coupon after dated
+            CouponSchedule schedule = CouponSchedule.fromMaturity(a.maturityDate());
+            LocalDate first = LocalDate.parse(a.firstIntPaymentDate());
+            schedule.halfYearsAfter(first);
+            assertTrue(a.isReopening() || first.equals(schedule.after(a.datedDate())), a.key());
         }
         assertEquals(new TreeSet<>(PINNED), rare);
+        assertTrue(Headline.qualifies(headline));
         assertEquals(List.of("2026-10-08 29-Year 10-Month 2026-10-15", PriceClass.WORKED_ORDER,
                 InterestClass.BOTH_ORDERS), List.of(headline.auction().key(), headline.price(), headline.interest()));
     }

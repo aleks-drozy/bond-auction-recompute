@@ -18,8 +18,9 @@ class DeterminismRulesTest {
      * Wall clock, default zone and locale, sleeps, threads, randomness and hash order. Main code has no randomness
      * at all, so Random is banned seeded or not, imported or written in full. printf and a PrintStream's format
      * (written out.format and err.format here), a Formatter, the java.text formatters and a DateTimeFormatter take the
-     * default locale, and any now( call reads the clock. Network and process calls are banned too (spec section 3.3):
-     * java.net, a host name lookup through InetAddress, and starting a process.
+     * default locale, and any now( call reads the clock. A GregorianCalendar made with no arguments reads the clock,
+     * zone and locale, and an ofLocalized formatter takes the default locale. Network and process calls are banned
+     * too (spec section 3.3): java.net, a host name lookup through InetAddress, and starting a process.
      */
     private static final List<String> BANNED = List.of("System.currentTimeMillis", "System.nanoTime", "Instant.now",
             "LocalDate.now", "LocalDateTime.now", "LocalTime.now", "ZonedDateTime.now", "OffsetDateTime.now",
@@ -28,7 +29,8 @@ class DeterminismRulesTest {
             "ThreadLocalRandom", "SecureRandom", "new HashMap", "new HashSet", "java.util.HashMap", "java.util.HashSet",
             ".formatted(", "printf(", "out.format(", "ofPattern(", "new Scanner(", "Locale.getDefault",
             "TimeZone.getDefault", ".toUpperCase()", ".toLowerCase()", ".now(", "java.text.", "Formatter",
-            "err.format(", "java.net.", "InetAddress", "ProcessBuilder", "Runtime.getRuntime");
+            "err.format(", "java.net.", "InetAddress", "ProcessBuilder", "Runtime.getRuntime", "GregorianCalendar",
+            "ofLocalized");
     private static final String FORMAT = "String.format(";
 
     @Test
@@ -46,10 +48,12 @@ class DeterminismRulesTest {
     void theScanReportsEachBannedCallWithItsLine() {
         List<String> lines = List.of("System.nanoTime()", "new HashMap<>(); new TreeMap<>()", "new Random(42)",
                 "new java.util.Random(7L)", "String.format(Locale.ROOT, s, n)", "String.format(s, Locale.ROOT)",
-                "String.format(Locale.ROOT, s, n) + String.format(s, m) + s.formatted(n)", "System.err.format(s)");
+                "String.format(Locale.ROOT, s, n) + String.format(s, m) + s.formatted(n)", "System.err.format(s)",
+                "new GregorianCalendar()", "ofLocalizedDate(style)");
         assertEquals(List.of("A.java:1 System.nanoTime", "A.java:2 new HashMap", "A.java:3 new Random(",
                 "A.java:4 new java.util.Random(", "A.java:6 String.format without Locale.ROOT", "A.java:7 .formatted(",
-                "A.java:7 String.format without Locale.ROOT", "A.java:8 err.format("), violations("A.java", lines));
+                "A.java:7 String.format without Locale.ROOT", "A.java:8 err.format(", "A.java:9 GregorianCalendar",
+                "A.java:10 ofLocalized"), violations("A.java", lines));
     }
 
     private static List<String> violations(String file, List<String> lines) {

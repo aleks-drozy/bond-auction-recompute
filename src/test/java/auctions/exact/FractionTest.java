@@ -27,8 +27,8 @@ class FractionTest {
      * Each run draws two fractions, the first a tie at a drawn number of places in one run of three, and an exponent
      * from 0 to 6. The first fraction and each result of plus, minus, times, dividedBy and pow must be in lowest
      * terms with a positive denominator, equal the BigDecimal result to within 10^-180 of the sizes involved, and,
-     * at 0 to 12 places, round half up and test as a tie as BigDecimal does from the same value. Every run draws
-     * from the seeded generator.
+     * at 0 to 12 places, round half up (as a BigDecimal and as a Fraction) and test as a tie as BigDecimal does from
+     * the same value. Every run draws from the seeded generator.
      */
     @Test
     void seededRunsFindNoDisagreementWithBigDecimalAt200Digits() {
@@ -45,14 +45,16 @@ class FractionTest {
             BigDecimal[] want = {x, x.add(y, DIGITS), x.subtract(y, DIGITS), x.multiply(y, DIGITS),
                 x.divide(y, DIGITS), x.pow(e, DIGITS)};
             for (int i = 0; i < got.length; i++) {
-                BigInteger[] parts = parts(got[i]);
-                assertTrue(parts[1].signum() > 0 && parts[0].gcd(parts[1]).equals(BigInteger.ONE), what);
+                BigInteger bottom = got[i].denominator();
+                assertTrue(bottom.signum() > 0 && got[i].numerator().gcd(bottom).equals(BigInteger.ONE), what);
                 BigDecimal exact = decimal(got[i]);
                 BigDecimal slack = exact.abs().add(x.abs()).add(y.abs()).add(BigDecimal.ONE).movePointLeft(180);
                 assertTrue(exact.subtract(want[i]).abs().compareTo(slack) <= 0, what + ", result " + i);
                 assertEquals(exact.signum(), got[i].signum(), what);
                 for (int places = 0; places <= 12; places++) {
-                    assertEquals(exact.setScale(places, RoundingMode.HALF_UP), got[i].roundHalfUp(places), what);
+                    BigDecimal rounded = exact.setScale(places, RoundingMode.HALF_UP);
+                    assertEquals(rounded, got[i].roundHalfUp(places), what);
+                    assertEquals(0, decimal(got[i].roundedHalfUp(places)).compareTo(rounded), what);
                     boolean tie = exact.movePointRight(places).remainder(BigDecimal.ONE).abs().compareTo(HALF) == 0;
                     assertEquals(tie, got[i].isTieAt(places), what + ", result " + i + ", places " + places);
                 }
@@ -75,16 +77,9 @@ class FractionTest {
         return Fraction.of(random.nextBoolean() ? odd : -odd, twiceScale);
     }
 
-    /** The stored numerator and denominator, read from toString. */
-    private static BigInteger[] parts(Fraction f) {
-        String[] s = f.toString().split("/");
-        return new BigInteger[] {new BigInteger(s[0]), s.length == 1 ? BigInteger.ONE : new BigInteger(s[1])};
-    }
-
     /** The value at 200 significant digits: exact when it ends within them. */
     private static BigDecimal decimal(Fraction f) {
-        BigInteger[] parts = parts(f);
-        return new BigDecimal(parts[0]).divide(new BigDecimal(parts[1]), DIGITS);
+        return new BigDecimal(f.numerator()).divide(new BigDecimal(f.denominator()), DIGITS);
     }
 
     @Test

@@ -36,7 +36,7 @@ class RefusalCaseTest {
                     String expected = Files.readString(folder.resolve("refusal.txt"), UTF_8).strip();
                     Path csv = folder.resolve("auctions.csv");
                     InputException e = assertThrows(InputException.class, () -> AuctionCsvReader.read(csv));
-                    assertEquals(expected, e.file() + " line " + e.line() + ": " + e.getMessage());
+                    assertEquals(expected, e.refusalLine());
                 }));
             }
         }

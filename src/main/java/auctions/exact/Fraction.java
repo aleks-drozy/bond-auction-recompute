@@ -100,6 +100,16 @@ public final class Fraction implements Comparable<Fraction> {
         return result;
     }
 
+    /** The numerator in lowest terms, for tests in this package. */
+    BigInteger numerator() {
+        return numerator;
+    }
+
+    /** The denominator in lowest terms, always positive, for tests in this package. */
+    BigInteger denominator() {
+        return denominator;
+    }
+
     /** -1, 0 or 1 as this fraction is below, at or above zero. */
     public int signum() {
         return numerator.signum();
@@ -117,15 +127,22 @@ public final class Fraction implements Comparable<Fraction> {
      * is 1.500000.
      */
     public BigDecimal roundHalfUp(int places) {
+        return new BigDecimal(roundedUnscaled(places), places);
+    }
+
+    /** The value of roundHalfUp(places) as a fraction, so exact work can go on from a rounded figure. */
+    public Fraction roundedHalfUp(int places) {
+        return new Fraction(roundedUnscaled(places), BigInteger.TEN.pow(places));
+    }
+
+    /** The rounded value as a whole number of units of 10^-places, with this fraction's sign. */
+    private BigInteger roundedUnscaled(int places) {
         BigInteger[] wholeAndRest = scaledParts(places);
         BigInteger unscaled = wholeAndRest[0];
         if (wholeAndRest[1].multiply(BigInteger.TWO).compareTo(denominator) >= 0) {
             unscaled = unscaled.add(BigInteger.ONE);
         }
-        if (numerator.signum() < 0) {
-            unscaled = unscaled.negate();
-        }
-        return new BigDecimal(unscaled, places);
+        return numerator.signum() < 0 ? unscaled.negate() : unscaled;
     }
 
     /** True when this value lies exactly halfway between two neighbouring multiples of 10^-places. */

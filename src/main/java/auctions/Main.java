@@ -19,34 +19,37 @@ public final class Main {
     }
 
     public static void main(String[] args) {
-        int code = run(args, System.out);
+        int code = run(args, ROOT, System.out);
         System.out.flush();
         if (code != 0) {
             System.exit(code);
         }
     }
 
-    /** Runs one command and returns the exit code: 0 success, 1 failed check, 2 bad usage. */
-    static int run(String[] args, PrintStream out) {
+    /**
+     * Runs one command on the repo at the given root and returns the exit code: 0 success, 2 bad usage or a source tree
+     * that cannot be read.
+     */
+    static int run(String[] args, Path root, PrintStream out) {
         String command = args.length == 0 ? "demo" : args[0];
         if (command.equals("demo") && args.length <= 1) {
             out.println(DEMO_LINE);
             return 0;
         }
         if (command.equals("counts") && args.length == 1) {
-            return counts(out);
+            return counts(root, out);
         }
         out.println(USAGE);
         return 2;
     }
 
-    private static int counts(PrintStream out) {
+    private static int counts(Path root, PrintStream out) {
         try {
-            out.print(Counts.block(ROOT));
+            out.print(Counts.block(root));
             return 0;
         } catch (UncheckedIOException e) {
             out.println("counts: " + e.getMessage().replace('\\', '/') + " (run it from the repo root)");
-            return 1;
+            return 2;
         }
     }
 }

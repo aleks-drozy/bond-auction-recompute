@@ -47,9 +47,9 @@ class AccruedInterestGoldenTest {
         List<Map<String, ?>> tool = new ArrayList<>();
         Fraction sum = Fraction.of(0);
         for (HalfYearPart part : parts) {
-            tool.add(Map.of("start", part.start(), "end", part.end(), "days", part.halfYearDays(),
+            tool.add(Map.of("start", part.halfYearStart(), "end", part.halfYearEnd(), "days", part.halfYearDays(),
                     "decimal", part.dailyDecimal()));
-            tool.add(Map.of("start", part.from(), "end", part.to(), "days", part.accruedDays(),
+            tool.add(Map.of("start", part.accruedFrom(), "end", part.accruedTo(), "days", part.accruedDays(),
                     "product", part.product()));
             sum = sum.plus(part.product());
         }

@@ -49,25 +49,26 @@ class ContrastTest {
                 found);
     }
 
-    /** With the rounded-once order only, every record decided at six places that is not ONCE goes to DIFFERS. */
+    /**
+     * With the rounded-once order only, every record decided at six places that is not ONCE goes to DIFFERS. The
+     * classifier gives ONCE exactly where the rounded-once price matches, so the pins are the count of each class
+     * among the records that would differ, as the first run found them, and the rounded-once value of two keys.
+     */
     @Test
     void aClassifierWithTheRoundedOnceOrderOnlyPutsEveryWorkedOrderAndPublishedInterestRecordIntoDiffers() {
-        Set<String> later = new TreeSet<>();
         Map<String, String> differs = new TreeMap<>();
+        Map<PriceClass, Integer> byClass = new TreeMap<>();
         for (Outcome o : OUTCOMES) {
             if (Set.of(PriceClass.ONCE, PriceClass.WORKED_ORDER, PriceClass.PUBLISHED_INTEREST, PriceClass.DIFFERS)
                     .contains(o.price())) {
                 BigDecimal once = o.trace().orElseThrow().roundedOnce();
                 if (once.compareTo(o.auction().price().orElseThrow()) != 0) {
                     differs.put(o.auction().key(), o.price() + " " + once.toPlainString());
-                }
-                if (o.price() != PriceClass.ONCE) {
-                    later.add(o.auction().key());
+                    byClass.merge(o.price(), 1, Integer::sum);
                 }
             }
         }
-        assertEquals(later, differs.keySet());
-        assertEquals(175, later.size());
+        assertEquals(Map.of(PriceClass.WORKED_ORDER, 174, PriceClass.PUBLISHED_INTEREST, 1), byClass);
         // the headline record, published 92.889131, and the published interest record, published 97.927845
         assertEquals("WORKED_ORDER 92.889130", differs.get("2026-10-08 29-Year 10-Month 2026-10-15"));
         assertEquals("PUBLISHED_INTEREST 97.927844", differs.get("2015-09-10 29-Year 11-Month 2015-09-15"));

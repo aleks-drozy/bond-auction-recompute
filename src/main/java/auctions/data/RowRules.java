@@ -26,18 +26,21 @@ final class RowRules {
 
     private static final Pattern DATE = Pattern.compile("[0-9]{4}-[0-9]{2}-[0-9]{2}");
     private static final Pattern DECIMAL = Pattern.compile("[0-9]+(\\.[0-9]{1," + MAX_PLACES + "})?");
-    private static final Pattern TERM = Pattern.compile("[0-9]{1,2}-Year( [0-9]{1,2}-Month)?");
+    /** A number of years or months has no leading zero, so one term has one spelling and one key (docs/FORMAT.md). */
+    private static final Pattern TERM = Pattern.compile("[1-9][0-9]?-Year( [1-9][0-9]?-Month)?");
 
     private RowRules() {
     }
 
     /** The auction on one data line, or a refusal naming the line. */
     static Auction auction(String file, int line, String text) {
+        // the commas are counted before the line is split, so a line of many commas makes no large array
+        long fields = text.chars().filter(c -> c == ',').count() + 1;
+        if (fields != COLUMNS.size()) {
+            throw new InputException(file, line, COLUMNS.size() + " fields expected, found " + fields);
+        }
         // the limit -1 keeps empty fields at the end of the line, so they are counted and refused
         String[] f = text.split(",", -1);
-        if (f.length != COLUMNS.size()) {
-            throw new InputException(file, line, COLUMNS.size() + " fields expected, found " + f.length);
-        }
         for (int i = 0; i < f.length; i++) {
             String problem = fieldProblem(COLUMNS.get(i), f[i]);
             if (problem != null) {
@@ -117,8 +120,8 @@ final class RowRules {
         return null;
     }
 
-    /** A value for a message, with any character outside printable ASCII shown as ?, so a message stays printable. */
-    private static String shown(String value) {
+    /** A value or file name for a message, with any character outside printable ASCII shown as ?, so it prints. */
+    static String shown(String value) {
         StringBuilder text = new StringBuilder();
         for (int i = 0; i < value.length(); i++) {
             char c = value.charAt(i);

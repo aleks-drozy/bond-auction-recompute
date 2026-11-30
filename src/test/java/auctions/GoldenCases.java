@@ -101,6 +101,8 @@ public final class GoldenCases {
      * Any other value reads as printed: a date, a whole number, or a final figure the tool has already rounded.
      */
     public static void assertLine(Line expected, Map<String, ?> tool) {
+        // where a line carries its own inputs, the tool echoes those keys back, so the two key sets can match; such a
+        // key compares a value with itself, and only the computed keys can fail
         assertEquals(expected.values().keySet(), tool.keySet(), "the keys of: " + expected.text());
         for (Map.Entry<String, ?> entry : tool.entrySet()) {
             String printed = expected.get(entry.getKey());

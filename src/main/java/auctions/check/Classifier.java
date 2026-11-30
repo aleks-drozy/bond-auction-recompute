@@ -10,12 +10,11 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
-import java.util.function.Supplier;
 
 /**
  * Puts each record into one price class and one interest class (docs/MODEL.md section 7), with the orders of
  * docs/ASSUMPTIONS.md A2 and A3, tried in the order of the classes. A published figure is compared by value, so
- * zero-padding it changes nothing (A8, A9). A record that an order cannot be worked out for still gets its two
+ * zero-padding it changes nothing (A8, A9). A record whose dated date the schedule cannot reach still gets its two
  * classes, and the run goes on (DECISIONS.md).
  */
 public final class Classifier {
@@ -52,13 +51,14 @@ public final class Classifier {
     private static PriceClass priceClass(Auction auction, PriceTrace trace, Optional<LocalDate> boundary) {
         BigDecimal price = auction.price().get();
         if (boundary.isEmpty() || auction.auctionDate().isBefore(boundary.get())) {
-            boolean three = matches(() -> trace.pPlusA().minus(trace.accrued()).roundHalfUp(3), price);
+            boolean three = trace.pPlusA().minus(trace.accrued()).roundHalfUp(3).compareTo(price) == 0;
             return three ? PriceClass.THREE_PLACE : PriceClass.THREE_PLACE_DIFFERS;
         }
         Optional<BigDecimal> aiPer1000 = auction.accruedPer1000();
-        return matches(trace::roundedOnce, price) ? PriceClass.ONCE
-                : matches(trace::workedOrder, price) ? PriceClass.WORKED_ORDER
-                : aiPer1000.isPresent() && matches(() -> trace.withPublishedInterest(aiPer1000.get()), price)
+        // tried in the order of the classes, the first that matches names the class
+        return trace.roundedOnce().compareTo(price) == 0 ? PriceClass.ONCE
+                : trace.workedOrder().compareTo(price) == 0 ? PriceClass.WORKED_ORDER
+                : aiPer1000.isPresent() && trace.withPublishedInterest(aiPer1000.get()).compareTo(price) == 0
                         ? PriceClass.PUBLISHED_INTEREST : PriceClass.DIFFERS;
     }
 
@@ -72,31 +72,25 @@ public final class Classifier {
             return none ? InterestClass.NOT_PUBLISHED_NONE_ACCRUED : InterestClass.NOT_PUBLISHED_BUT_ACCRUED;
         }
         BigDecimal figure = auction.accruedPer1000().get();
+        Fraction sum;
         try {
-            Fraction sum = AccruedInterest.exactPer1000(coupon, from, to, schedule);
-            boolean exact = sum.roundHalfUp(5).compareTo(figure) == 0;
-            boolean daily = matches(() -> AccruedInterest.dailyDecimalOrder(coupon, from, to, schedule), figure);
-            // a tie at five places lies half a unit of the fifth place, 1/200000, above its lower neighbour
-            boolean lower = sum.isTieAt(5) && sum.minus(Fraction.of(1, 200_000)).roundHalfUp(5).compareTo(figure) == 0;
-            return exact && daily ? InterestClass.BOTH_ORDERS
-                    : daily ? InterestClass.DAILY_DECIMAL_ONLY
-                    : exact ? InterestClass.EXACT_ONLY
-                    : lower ? InterestClass.TIE_LOWER_NEIGHBOUR : InterestClass.NEITHER;
+            sum = AccruedInterest.exactPer1000(coupon, from, to, schedule);
         } catch (IllegalArgumentException e) {
             // a dated date further back than the schedule reaches: neither order can be worked out (DECISIONS.md)
             return InterestClass.NEITHER;
         }
+        // the same period was split above, so the daily decimal order cannot fail here
+        boolean exact = sum.roundHalfUp(5).compareTo(figure) == 0;
+        boolean daily = AccruedInterest.dailyDecimalOrder(coupon, from, to, schedule).compareTo(figure) == 0;
+        return exact && daily ? InterestClass.BOTH_ORDERS
+                : daily ? InterestClass.DAILY_DECIMAL_ONLY
+                : exact ? InterestClass.EXACT_ONLY
+                : lowerNeighbourOfTie(sum, figure) ? InterestClass.TIE_LOWER_NEIGHBOUR : InterestClass.NEITHER;
     }
 
-    /**
-     * True when the order can be worked out and its value equals the published figure. An order with a figure too
-     * large for a long cannot be worked out (DECISIONS.md), so it does not match.
-     */
-    private static boolean matches(Supplier<BigDecimal> order, BigDecimal published) {
-        try {
-            return order.get().compareTo(published) == 0;
-        } catch (ArithmeticException e) {
-            return false;
-        }
+    /** True when the exact sum is a tie at five places and the published figure is the lower of its two neighbours. */
+    static boolean lowerNeighbourOfTie(Fraction sum, BigDecimal published) {
+        // a tie at five places lies half a unit of the fifth place, 1/200000, above its lower neighbour
+        return sum.isTieAt(5) && sum.minus(Fraction.of(1, 200_000)).roundHalfUp(5).compareTo(published) == 0;
     }
 }

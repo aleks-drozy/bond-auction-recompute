@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.nio.file.Path;
+import java.util.List;
 import org.junit.jupiter.api.Test;
 
 class CountsTest {
@@ -12,19 +13,17 @@ class CountsTest {
     @Test
     void blockHasSevenAsciiLinesWithTheCountedFigures() {
         LineCounter.Totals totals = LineCounter.count(Path.of("").toAbsolutePath());
-        String block = Counts.block();
+        String block = Counts.block(Path.of(""));
         String[] lines = block.split("\n");
         assertEquals(7, lines.length, block);
         assertTrue(lines[0].startsWith("Java lines (non-blank, non-comment, src/main, src/test and tools): "), block);
         assertTrue(lines[0].contains(": " + totals.codeLines() + " in " + totals.files() + " files"), block);
         assertTrue(lines[0].endsWith(" files (cap 3000)"), block);
-        int headroom = LineCounter.DRILL_HEADROOM;
-        assertEquals("Drill headroom: " + headroom + " lines held back for practice drills", lines[1]);
-        int slack = LineCounter.SIZE_SLACK;
-        assertEquals("Size slack: " + slack + " lines kept unused for later fixes", lines[2]);
-        int buildLimit = LineCounter.MAX_TOTAL_LINES - headroom;
-        assertEquals("Build limit: " + buildLimit + " lines (cap less drill headroom)", lines[3]);
-        assertEquals("Stop line: " + (buildLimit - slack) + " lines (build limit less size slack)", lines[4]);
+        // written out in full, so a changed limit fails here; a drill that sets the headroom to 0 changes these lines
+        assertEquals(List.of("Drill headroom: 200 lines held back for practice drills",
+                "Size slack: 150 lines kept unused for later fixes",
+                "Build limit: 2800 lines (cap less drill headroom)",
+                "Stop line: 2650 lines (build limit less size slack)"), List.of(lines).subList(1, 5));
         String longestAt = " characters at " + totals.longestLineAt() + " (limit";
         assertTrue(lines[5].startsWith("Longest line: " + totals.longestLine() + longestAt), block);
         String largestIn = " lines in " + totals.largestClassFile() + " (limit";

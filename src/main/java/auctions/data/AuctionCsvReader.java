@@ -29,7 +29,8 @@ public final class AuctionCsvReader {
 
     /** Every data line of the file as an Auction, in file order, or an InputException naming the file and line. */
     public static List<Auction> read(Path path) {
-        String file = String.valueOf(path.getFileName());
+        // the name is shown as the field values are, so a refusal line stays one line of printable ASCII
+        String file = RowRules.shown(String.valueOf(path.getFileName()));
         byte[] bytes = bytes(path, file);
         checkBytes(file, bytes);
         String text = new String(bytes, StandardCharsets.UTF_8);

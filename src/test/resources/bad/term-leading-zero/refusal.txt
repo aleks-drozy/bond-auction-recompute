@@ -1,0 +1,1 @@
+auctions.csv line 3: security_term is not a term such as 10-Year or 9-Year 10-Month: 02-Year

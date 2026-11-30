@@ -33,7 +33,7 @@ public final class CouponSchedule {
 
     /** The coupon date on or before the given date: prev, for an issue date. */
     public LocalDate onOrBefore(LocalDate date) {
-        return couponBefore(halfYearsBack(date));
+        return couponDate(halfYearsBack(date));
     }
 
     /** The first coupon date after the given date: next, for an issue date. The date must be before maturity. */
@@ -41,13 +41,13 @@ public final class CouponSchedule {
         if (!date.isBefore(maturity)) {
             throw new IllegalArgumentException("no coupon date after " + date + ", maturity " + maturity);
         }
-        return couponBefore(halfYearsBack(date) - 1);
+        return couponDate(halfYearsBack(date) - 1);
     }
 
     /** The full half-years from a coupon date to maturity: n, for next. A date off the schedule is refused. */
     public int halfYearsAfter(LocalDate coupon) {
         int k = halfYearsBack(coupon);
-        if (!couponBefore(k).equals(coupon)) {
+        if (!couponDate(k).equals(coupon)) {
             throw new IllegalArgumentException(coupon + " is not a coupon date for maturity " + maturity);
         }
         return k;
@@ -61,18 +61,18 @@ public final class CouponSchedule {
         return Math.toIntExact(ChronoUnit.DAYS.between(from, to));
     }
 
-    /** The coupon date k half-years before maturity. */
-    private LocalDate couponBefore(int k) {
+    /** The coupon date the given number of half-years before maturity. */
+    private LocalDate couponDate(int halfYearsBack) {
         // counted from maturity each time, so a day moved back in a short month never carries into later months;
         // minusMonths already moves a day the month lacks to the month's last day
-        LocalDate date = maturity.minusMonths(6L * k);
+        LocalDate date = maturity.minusMonths(6L * halfYearsBack);
         return endOfMonth ? date.withDayOfMonth(date.lengthOfMonth()) : date;
     }
 
     /** The fewest half-years back from maturity that reach a coupon date on or before the given date. */
     private int halfYearsBack(LocalDate date) {
         for (int k = 0; k <= MAX_HALF_YEARS; k++) {
-            if (!couponBefore(k).isAfter(date)) {
+            if (!couponDate(k).isAfter(date)) {
                 return k;
             }
         }

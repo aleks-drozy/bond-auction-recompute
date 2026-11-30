@@ -9,8 +9,8 @@ import java.util.Optional;
  * One row of data/auctions-fixed-rate.csv: one fixed-rate note or bond auction (docs/MODEL.md section 1). The 19
  * strings are kept exactly as published, each named after its column; where a typed accessor below has the plain
  * name, the string's name ends in Text, so issueDateText is the string and issueDate() the date. line is the row's
- * line number in the file. AuctionCsvReader has checked every string of a record it makes, so the typed accessors
- * cannot fail on one.
+ * line number in the file. For a record the reader made, the typed accessors cannot fail, as AuctionCsvReader has
+ * checked every string of it; the public constructor itself takes the strings unchecked.
  */
 public record Auction(String securityType, String securityTerm, String auctionDateText, String issueDateText,
         String maturityDateText, String datedDateText, String firstIntPaymentDate, String firstIntPeriod,

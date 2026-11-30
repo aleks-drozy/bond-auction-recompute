@@ -18,10 +18,14 @@ final class HalfEvenOrders {
     private HalfEvenOrders() {
     }
 
-    /** A value of zero or more rounded half to even: a tie rounded half up lands on the upper neighbour. */
-    static BigDecimal halfEven(Fraction value, int places) {
-        BigDecimal up = value.roundHalfUp(places);
-        return value.isTieAt(places) && up.unscaledValue().testBit(0) ? up.subtract(up.ulp()) : up;
+    /**
+     * A value of zero or more rounded half to even, as a fraction. Rounded half up, a tie lands on its upper neighbour;
+     * when that ends in an odd digit, the tie goes to the lower neighbour, one unit of the last place below it.
+     */
+    static Fraction halfEven(Fraction value, int places) {
+        boolean odd = value.roundHalfUp(places).unscaledValue().testBit(0);
+        Fraction up = value.roundedHalfUp(places);
+        return value.isTieAt(places) && odd ? up.minus(Fraction.of(1).dividedBy(Fraction.of(10).pow(places))) : up;
     }
 
     private static Fraction exactSum(Auction a) {
@@ -31,7 +35,8 @@ final class HalfEvenOrders {
 
     /** A3(a) rounded half to even. */
     static BigDecimal exactOrder(Auction a) {
-        return halfEven(exactSum(a), 5);
+        // a five-place value, so roundHalfUp only writes it out
+        return halfEven(exactSum(a), 5).roundHalfUp(5);
     }
 
     /** A3(b) with the nine-place daily decimal and the five-place sum each rounded half to even. */
@@ -39,10 +44,9 @@ final class HalfEvenOrders {
         CouponSchedule schedule = CouponSchedule.fromMaturity(a.maturityDate());
         Fraction sum = Fraction.of(0);
         for (HalfYearPart part : AccruedInterest.parts(a.coupon(), a.datedDate(), a.issueDate(), schedule)) {
-            Fraction decimal = Fraction.parseDecimal(halfEven(part.dailyDecimal(), 9).toPlainString());
-            sum = sum.plus(decimal.times(Fraction.of(part.accruedDays())));
+            sum = sum.plus(halfEven(part.dailyDecimal(), 9).times(Fraction.of(part.accruedDays())));
         }
-        return halfEven(sum, 5);
+        return halfEven(sum, 5).roundHalfUp(5);
     }
 
     /** The interest class of a record whose accrued interest is published, with the two orders above. */
