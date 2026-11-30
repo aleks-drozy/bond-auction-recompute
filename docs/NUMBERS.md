@@ -3,7 +3,7 @@
 Printed by the `counts` command. ReadmeBlocksTest fails the build when this file differs.
 
 ```text
-Java lines (non-blank, non-comment, src/main, src/test and tools): 2890 in 52 files (cap 3350)
+Java lines (non-blank, non-comment, src/main, src/test and tools): 2927 in 53 files (cap 3350)
 Drill headroom: 200 lines held back for practice drills
 Size slack: 150 lines kept unused for later fixes
 Build limit: 3150 lines (cap less drill headroom)
