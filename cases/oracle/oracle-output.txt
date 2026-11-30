@@ -1,0 +1,248 @@
+# Output of oracle.py, written by the program itself.
+table1 printed start 1990-01-15 end 1990-07-15 days 181
+table1 check days program 181 printed 181 same
+table1 printed start 1992-01-15 end 1992-07-15 days 182
+table1 check days program 182 printed 182 same
+table1 printed start 1990-01-31 end 1990-07-31 days 181
+table1 check days program 181 printed 181 same
+table1 printed start 1992-01-31 end 1992-07-31 days 182
+table1 check days program 182 printed 182 same
+table1 printed start 1990-02-15 end 1990-08-15 days 181
+table1 check days program 181 printed 181 same
+table1 printed start 1992-02-15 end 1992-08-15 days 182
+table1 check days program 182 printed 182 same
+table1 printed start 1990-02-28 end 1990-08-31 days 184
+table1 check days program 184 printed 184 same
+table1 printed start 1992-02-29 end 1992-08-31 days 184
+table1 check days program 184 printed 184 same
+table1 printed start 1990-03-15 end 1990-09-15 days 184
+table1 check days program 184 printed 184 same
+table1 printed start 1992-03-15 end 1992-09-15 days 184
+table1 check days program 184 printed 184 same
+table1 printed start 1990-03-31 end 1990-09-30 days 183
+table1 check days program 183 printed 183 same
+table1 printed start 1992-03-31 end 1992-09-30 days 183
+table1 check days program 183 printed 183 same
+table1 printed start 1990-04-15 end 1990-10-15 days 183
+table1 check days program 183 printed 183 same
+table1 printed start 1992-04-15 end 1992-10-15 days 183
+table1 check days program 183 printed 183 same
+table1 printed start 1990-04-30 end 1990-10-31 days 184
+table1 check days program 184 printed 184 same
+table1 printed start 1992-04-30 end 1992-10-31 days 184
+table1 check days program 184 printed 184 same
+table1 printed start 1990-05-15 end 1990-11-15 days 184
+table1 check days program 184 printed 184 same
+table1 printed start 1992-05-15 end 1992-11-15 days 184
+table1 check days program 184 printed 184 same
+table1 printed start 1990-05-31 end 1990-11-30 days 183
+table1 check days program 183 printed 183 same
+table1 printed start 1992-05-31 end 1992-11-30 days 183
+table1 check days program 183 printed 183 same
+table1 printed start 1990-06-15 end 1990-12-15 days 183
+table1 check days program 183 printed 183 same
+table1 printed start 1992-06-15 end 1992-12-15 days 183
+table1 check days program 183 printed 183 same
+table1 printed start 1990-06-30 end 1990-12-31 days 184
+table1 check days program 184 printed 184 same
+table1 printed start 1992-06-30 end 1992-12-31 days 184
+table1 check days program 184 printed 184 same
+table1 printed start 1989-07-15 end 1990-01-15 days 184
+table1 check days program 184 printed 184 same
+table1 printed start 1991-07-15 end 1992-01-15 days 184
+table1 check days program 184 printed 184 same
+table1 printed start 1989-07-31 end 1990-01-31 days 184
+table1 check days program 184 printed 184 same
+table1 printed start 1991-07-31 end 1992-01-31 days 184
+table1 check days program 184 printed 184 same
+table1 printed start 1989-08-15 end 1990-02-15 days 184
+table1 check days program 184 printed 184 same
+table1 printed start 1991-08-15 end 1992-02-15 days 184
+table1 check days program 184 printed 184 same
+table1 printed start 1989-08-31 end 1990-02-28 days 181
+table1 check days program 181 printed 181 same
+table1 printed start 1991-08-31 end 1992-02-29 days 182
+table1 check days program 182 printed 182 same
+table1 printed start 1989-09-15 end 1990-03-15 days 181
+table1 check days program 181 printed 181 same
+table1 printed start 1991-09-15 end 1992-03-15 days 182
+table1 check days program 182 printed 182 same
+table1 printed start 1989-09-30 end 1990-03-31 days 182
+table1 check days program 182 printed 182 same
+table1 printed start 1991-09-30 end 1992-03-31 days 183
+table1 check days program 183 printed 183 same
+table1 printed start 1989-10-15 end 1990-04-15 days 182
+table1 check days program 182 printed 182 same
+table1 printed start 1991-10-15 end 1992-04-15 days 183
+table1 check days program 183 printed 183 same
+table1 printed start 1989-10-31 end 1990-04-30 days 181
+table1 check days program 181 printed 181 same
+table1 printed start 1991-10-31 end 1992-04-30 days 182
+table1 check days program 182 printed 182 same
+table1 printed start 1989-11-15 end 1990-05-15 days 181
+table1 check days program 181 printed 181 same
+table1 printed start 1991-11-15 end 1992-05-15 days 182
+table1 check days program 182 printed 182 same
+table1 printed start 1989-11-30 end 1990-05-31 days 182
+table1 check days program 182 printed 182 same
+table1 printed start 1991-11-30 end 1992-05-31 days 183
+table1 check days program 183 printed 183 same
+table1 printed start 1989-12-15 end 1990-06-15 days 182
+table1 check days program 182 printed 182 same
+table1 printed start 1991-12-15 end 1992-06-15 days 183
+table1 check days program 183 printed 183 same
+table1 printed start 1989-12-31 end 1990-06-30 days 181
+table1 check days program 181 printed 181 same
+table1 printed start 1991-12-31 end 1992-06-30 days 182
+table1 check days program 182 printed 182 same
+table2 printed rate 0.125 days 184 decimal 0.003396739
+table2 check decimal program 0.003396739 printed 0.003396739 same
+table2 printed rate 0.125 days 183 decimal 0.003415301
+table2 check decimal program 0.003415301 printed 0.003415301 same
+table2 printed rate 0.125 days 182 decimal 0.003434066
+table2 check decimal program 0.003434066 printed 0.003434066 same
+table2 printed rate 0.125 days 181 decimal 0.003453039
+table2 check decimal program 0.003453039 printed 0.003453039 same
+table2 printed rate 6.75 days 184 decimal 0.183423913
+table2 check decimal program 0.183423913 printed 0.183423913 same
+table2 printed rate 6.75 days 183 decimal 0.184426230
+table2 check decimal program 0.184426230 printed 0.184426230 same
+table2 printed rate 6.75 days 182 decimal 0.185439560
+table2 check decimal program 0.185439560 printed 0.185439560 same
+table2 printed rate 6.75 days 181 decimal 0.186464088
+table2 check decimal program 0.186464088 printed 0.186464088 same
+table2 printed rate 7.875 days 184 decimal 0.213994565
+table2 check decimal program 0.213994565 printed 0.213994565 same
+table2 printed rate 7.875 days 183 decimal 0.215163934
+table2 check decimal program 0.215163934 printed 0.215163934 same
+table2 printed rate 7.875 days 182 decimal 0.216346154
+table2 check decimal program 0.216346154 printed 0.216346154 same
+table2 printed rate 7.875 days 181 decimal 0.217541436
+table2 check decimal program 0.217541436 printed 0.217541436 same
+table2 printed rate 8.375 days 184 decimal 0.227581522
+table2 check decimal program 0.227581522 printed 0.227581522 same
+table2 printed rate 8.375 days 183 decimal 0.228825137
+table2 check decimal program 0.228825137 printed 0.228825137 same
+table2 printed rate 8.375 days 182 decimal 0.230082418
+table2 check decimal program 0.230082418 printed 0.230082418 same
+table2 printed rate 8.375 days 181 decimal 0.231353591
+table2 check decimal program 0.231353591 printed 0.231353591 same
+table2 printed rate 10.75 days 184 decimal 0.292119565
+table2 check decimal program 0.292119565 printed 0.292119565 same
+table2 printed rate 10.75 days 183 decimal 0.293715847
+table2 check decimal program 0.293715847 printed 0.293715847 same
+table2 printed rate 10.75 days 182 decimal 0.295329670
+table2 check decimal program 0.295329670 printed 0.295329670 same
+table2 printed rate 10.75 days 181 decimal 0.296961326
+table2 check decimal program 0.296961326 printed 0.296961326 same
+table2 printed rate 20 days 184 decimal 0.543478261
+table2 check decimal program 0.543478261 printed 0.543478261 same
+table2 printed rate 20 days 183 decimal 0.546448087
+table2 check decimal program 0.546448087 printed 0.546448087 same
+table2 printed rate 20 days 182 decimal 0.549450549
+table2 check decimal program 0.549450549 printed 0.549450549 same
+table2 printed rate 20 days 181 decimal 0.552486188
+table2 check decimal program 0.552486188 printed 0.552486188 same
+I.D-1 printed start 2000-05-15 end 2000-11-15 days 184 decimal 0.183423913
+I.D-1 check days program 184 printed 184 same
+I.D-1 check decimal program 0.183423913 printed 0.183423913 same
+I.D-1 printed start 2000-05-15 end 2000-08-15 days 92 product 16.874999996
+I.D-1 check days program 92 printed 92 same
+I.D-1 check product program 16.874999996 printed 16.874999996 same
+I.D-1 printed ai_daily 16.87500
+I.D-1 check ai_daily program 16.87500 printed 16.87500 same
+I.D-1 computed ai_exact 16.87500
+I.D-2 printed start 1985-02-15 end 1985-08-15 days 181 decimal 0.296961326
+I.D-2 check days program 181 printed 181 same
+I.D-2 check decimal program 0.296961326 printed 0.296961326 same
+I.D-2 printed start 1985-07-02 end 1985-08-15 days 44 product 13.066298344
+I.D-2 check days program 44 printed 44 same
+I.D-2 check product program 13.066298344 printed 13.066298344 same
+I.D-2 printed start 1985-08-15 end 1986-02-15 days 184 decimal 0.292119565
+I.D-2 check days program 184 printed 184 same
+I.D-2 check decimal program 0.292119565 printed 0.292119565 same
+I.D-2 printed start 1985-08-15 end 1985-11-04 days 81 product 23.661684765
+I.D-2 check days program 81 printed 81 same
+I.D-2 check product program 23.661684765 printed 23.661684765 same
+I.D-2 printed sum 36.727983109
+I.D-2 check sum program 36.727983109 printed 36.727983109 same
+I.D-2 printed ai_daily 36.72798
+I.D-2 check ai_daily program 36.72798 printed 36.72798 same
+I.D-2 computed ai_exact 36.72798
+II.A printed r 184
+II.A check r program 184 printed 184 same
+II.A printed s 184
+II.A check s program 184 printed 184 same
+II.A printed n 59
+II.A check n program 59 printed 59 same
+II.A printed vn 0.0779403508
+II.A check vn program 0.0779403508 printed 0.0779403508 same
+II.A printed an 20.8610780353 agree 8
+II.A check an program 20.8610780353 printed 20.8610780353 gap 0.000000000000000 bound 0.000000001131222 agree 8 within
+II.A printed factor 1.0442
+II.A check factor program 1.0442 printed 1.0442 same
+II.A printed rhs 103.4362514884 agree 8
+II.A check rhs program 103.4362514884 printed 103.4362514884 gap 0.000000000000000 bound 0.000000005218750 agree 8 within
+II.A printed price 99.057893
+II.A check price program 99.057893 printed 99.057893 gap 0.000000000000000 bound 0.000000000047884 agree 6 within
+II.D printed r 167
+II.D check r program 167 printed 167 same
+II.D printed s 181
+II.D check s program 181 printed 181 same
+II.D printed n 19
+II.D check n program 19 printed 19 same
+II.D printed vn 0.4125703996
+II.D check vn program 0.4125703996 printed 0.4125703996 same
+II.D printed an 12.3150859630 agree 8
+II.D check an program 12.3150859630 printed 12.3150859630 gap 0.000000000000000 bound 0.000000001048218 agree 8 within
+II.D printed accrued 0.367403
+II.D check accrued program 0.367403 printed 0.367403 same
+II.D printed factor 1.044010497
+II.D check factor program 1.044010497 printed 1.044010497 same
+II.D printed rhs 104.5036982843 agree 8
+II.D check rhs program 104.5036982807 printed 104.5036982843 gap 0.000000003600000 bound 0.000000005237500 agree 8 within
+II.D printed p_plus_a 100.098321
+II.D check p_plus_a program 100.098321 printed 100.098321 gap 0.000000000000000 bound 0.000000047987219 agree 6 within
+II.D printed price 99.730918
+II.D check price program 99.730918 printed 99.730918 gap 0.000000000000000 bound 0.000001000000000 agree 5 within
+II.D trace price_once 99.730918 boundary 0.000000430932560
+II.D trace ai_exact 3.67403 boundary 0.000001850828729
+month-end computed issue 2028-07-31 maturity 2031-01-31 prev 2028-07-31 next 2029-01-31 r 184 s 184 n 4
+month-end computed issue 2028-08-01 maturity 2031-01-31 prev 2028-07-31 next 2029-01-31 r 183 s 184 n 4
+month-end computed issue 2028-07-30 maturity 2031-01-31 prev 2028-01-31 next 2028-07-31 r 1 s 182 n 5
+month-end computed issue 2028-02-29 maturity 2031-02-28 prev 2028-02-29 next 2028-08-31 r 184 s 184 n 5
+month-end computed issue 2028-03-01 maturity 2031-02-28 prev 2028-02-29 next 2028-08-31 r 183 s 184 n 5
+month-end computed issue 2028-02-28 maturity 2031-02-28 prev 2027-08-31 next 2028-02-29 r 1 s 182 n 6
+month-end computed issue 2030-02-28 maturity 2032-02-29 prev 2030-02-28 next 2030-08-31 r 184 s 184 n 3
+month-end computed issue 2030-03-01 maturity 2032-02-29 prev 2030-02-28 next 2030-08-31 r 183 s 184 n 3
+month-end computed issue 2030-02-27 maturity 2032-02-29 prev 2029-08-31 next 2030-02-28 r 1 s 181 n 4
+month-end computed issue 2027-10-31 maturity 2030-04-30 prev 2027-10-31 next 2028-04-30 r 182 s 182 n 4
+month-end computed issue 2027-11-01 maturity 2030-04-30 prev 2027-10-31 next 2028-04-30 r 181 s 182 n 4
+month-end computed issue 2027-10-30 maturity 2030-04-30 prev 2027-04-30 next 2027-10-31 r 1 s 184 n 5
+month-end computed issue 2027-11-30 maturity 2030-05-31 prev 2027-11-30 next 2028-05-31 r 183 s 183 n 4
+month-end computed issue 2027-12-01 maturity 2030-05-31 prev 2027-11-30 next 2028-05-31 r 182 s 183 n 4
+month-end computed issue 2027-11-29 maturity 2030-05-31 prev 2027-05-31 next 2027-11-30 r 1 s 183 n 5
+month-end computed issue 2027-08-31 maturity 2030-08-31 prev 2027-08-31 next 2028-02-29 r 182 s 182 n 5
+month-end computed issue 2027-09-01 maturity 2030-08-31 prev 2027-08-31 next 2028-02-29 r 181 s 182 n 5
+month-end computed issue 2027-08-30 maturity 2030-08-31 prev 2027-02-28 next 2027-08-31 r 1 s 184 n 6
+month-end computed issue 2028-05-31 maturity 2030-11-30 prev 2028-05-31 next 2028-11-30 r 183 s 183 n 4
+month-end computed issue 2028-06-01 maturity 2030-11-30 prev 2028-05-31 next 2028-11-30 r 182 s 183 n 4
+month-end computed issue 2028-05-30 maturity 2030-11-30 prev 2027-11-30 next 2028-05-31 r 1 s 183 n 5
+month-end computed issue 2027-05-15 maturity 2030-11-15 prev 2027-05-15 next 2027-11-15 r 184 s 184 n 6
+month-end computed issue 2027-05-16 maturity 2030-11-15 prev 2027-05-15 next 2027-11-15 r 183 s 184 n 6
+month-end computed issue 2027-05-14 maturity 2030-11-15 prev 2026-11-15 next 2027-05-15 r 1 s 181 n 7
+month-end computed issue 2028-02-29 maturity 2030-08-30 prev 2028-02-29 next 2028-08-30 r 183 s 183 n 4
+month-end computed issue 2028-03-01 maturity 2030-08-30 prev 2028-02-29 next 2028-08-30 r 182 s 183 n 4
+month-end computed issue 2028-02-28 maturity 2030-08-30 prev 2027-08-30 next 2028-02-29 r 1 s 183 n 5
+month-end computed issue 2029-08-28 maturity 2032-02-28 prev 2029-08-28 next 2030-02-28 r 184 s 184 n 4
+month-end computed issue 2029-08-29 maturity 2032-02-28 prev 2029-08-28 next 2030-02-28 r 183 s 184 n 4
+month-end computed issue 2029-08-27 maturity 2032-02-28 prev 2029-02-28 next 2029-08-28 r 1 s 181 n 5
+i-zero computed r 184
+i-zero computed s 184
+i-zero computed n 3
+i-zero computed v 1.0000000000
+i-zero computed vn 1.0000000000
+i-zero computed an 3.0000000000
+i-zero computed factor 1.000000000
+i-zero computed rhs 108.5000000000
+i-zero computed price 108.500000

@@ -1,0 +1,43 @@
+# 31 CFR Part 356, Appendix B, II, Definitions (coupon frequency dates); ASSUMPTIONS.md A4, A5
+# No figure here is printed in the regulation: every line is computed by oracle.py.
+# For each maturity: an issue date on a coupon date, one day after it, one day before it.
+# Maturity on January 31
+issue 2028-07-31 maturity 2031-01-31 prev 2028-07-31 next 2029-01-31 r 184 s 184 n 4
+issue 2028-08-01 maturity 2031-01-31 prev 2028-07-31 next 2029-01-31 r 183 s 184 n 4
+issue 2028-07-30 maturity 2031-01-31 prev 2028-01-31 next 2028-07-31 r 1 s 182 n 5
+# Maturity on February 28 in a common year
+issue 2028-02-29 maturity 2031-02-28 prev 2028-02-29 next 2028-08-31 r 184 s 184 n 5
+issue 2028-03-01 maturity 2031-02-28 prev 2028-02-29 next 2028-08-31 r 183 s 184 n 5
+issue 2028-02-28 maturity 2031-02-28 prev 2027-08-31 next 2028-02-29 r 1 s 182 n 6
+# Maturity on February 29
+issue 2030-02-28 maturity 2032-02-29 prev 2030-02-28 next 2030-08-31 r 184 s 184 n 3
+issue 2030-03-01 maturity 2032-02-29 prev 2030-02-28 next 2030-08-31 r 183 s 184 n 3
+issue 2030-02-27 maturity 2032-02-29 prev 2029-08-31 next 2030-02-28 r 1 s 181 n 4
+# Maturity on April 30
+issue 2027-10-31 maturity 2030-04-30 prev 2027-10-31 next 2028-04-30 r 182 s 182 n 4
+issue 2027-11-01 maturity 2030-04-30 prev 2027-10-31 next 2028-04-30 r 181 s 182 n 4
+issue 2027-10-30 maturity 2030-04-30 prev 2027-04-30 next 2027-10-31 r 1 s 184 n 5
+# Maturity on May 31
+issue 2027-11-30 maturity 2030-05-31 prev 2027-11-30 next 2028-05-31 r 183 s 183 n 4
+issue 2027-12-01 maturity 2030-05-31 prev 2027-11-30 next 2028-05-31 r 182 s 183 n 4
+issue 2027-11-29 maturity 2030-05-31 prev 2027-05-31 next 2027-11-30 r 1 s 183 n 5
+# Maturity on August 31
+issue 2027-08-31 maturity 2030-08-31 prev 2027-08-31 next 2028-02-29 r 182 s 182 n 5
+issue 2027-09-01 maturity 2030-08-31 prev 2027-08-31 next 2028-02-29 r 181 s 182 n 5
+issue 2027-08-30 maturity 2030-08-31 prev 2027-02-28 next 2027-08-31 r 1 s 184 n 6
+# Maturity on November 30
+issue 2028-05-31 maturity 2030-11-30 prev 2028-05-31 next 2028-11-30 r 183 s 183 n 4
+issue 2028-06-01 maturity 2030-11-30 prev 2028-05-31 next 2028-11-30 r 182 s 183 n 4
+issue 2028-05-30 maturity 2030-11-30 prev 2027-11-30 next 2028-05-31 r 1 s 183 n 5
+# Maturity on a 15th
+issue 2027-05-15 maturity 2030-11-15 prev 2027-05-15 next 2027-11-15 r 184 s 184 n 6
+issue 2027-05-16 maturity 2030-11-15 prev 2027-05-15 next 2027-11-15 r 183 s 184 n 6
+issue 2027-05-14 maturity 2030-11-15 prev 2026-11-15 next 2027-05-15 r 1 s 181 n 7
+# Maturity on August 30, not a month end
+issue 2028-02-29 maturity 2030-08-30 prev 2028-02-29 next 2028-08-30 r 183 s 183 n 4
+issue 2028-03-01 maturity 2030-08-30 prev 2028-02-29 next 2028-08-30 r 182 s 183 n 4
+issue 2028-02-28 maturity 2030-08-30 prev 2027-08-30 next 2028-02-29 r 1 s 183 n 5
+# Maturity on February 28 in a leap year, not a month end
+issue 2029-08-28 maturity 2032-02-28 prev 2029-08-28 next 2030-02-28 r 184 s 184 n 4
+issue 2029-08-29 maturity 2032-02-28 prev 2029-08-28 next 2030-02-28 r 183 s 184 n 4
+issue 2029-08-27 maturity 2032-02-28 prev 2029-02-28 next 2029-08-28 r 1 s 181 n 5

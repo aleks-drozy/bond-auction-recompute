@@ -1,0 +1,8 @@
+# 31 CFR Part 356, Appendix B, I.D, example (1)
+# In order: the half-year with its days and its nine-place daily decimal; the accrual
+# period with its days and the product; the five-place figure. All as printed.
+# ai_exact is not printed: it is computed by oracle.py.
+start 2000-05-15 end 2000-11-15 days 184 decimal 0.183423913
+start 2000-05-15 end 2000-08-15 days 92 product 16.874999996
+ai_daily 16.87500
+ai_exact 16.87500

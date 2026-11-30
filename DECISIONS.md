@@ -557,3 +557,152 @@ Non-obvious calls made while building this repo, with the date, written by the A
   listed in O6; the name, size (`wc -c`) and SHA-256 of each of the 29 files that `find` lists there equal the listing
   in O6 line for line, and `diff` of the two listings prints nothing; and `cmp` of `oracle-output.txt` against the one
   in `/c/scratch/bond-auction-recompute-oracle-check` prints nothing.
+
+### O8. The cases of the program-based run were copied in (2026-11-30)
+
+- This is the third run of the oracle step and the first on the program-based method of O4. The first two runs
+  returned no files (O2, O3). The third run was accepted with one check made before copy-back recorded as not
+  passed (O7). This entry records the copy-back and the checks made before the commit that adds the cases. It was
+  written with Claude Opus 5.5, with no Java and no Python run.
+- Listing before the run: the five files of O5, from `ls -A1`, `wc -c` and `sha256sum` in the folder:
+
+  ```
+  ASSUMPTIONS.md                                              8435  f1208066cfffa58fe720376ff33c6f6f23756317c9756d43f85c73efe5d00dbc
+  BRIEF.md                                                   36501  210f8c25f591204e15f615f6823018a7d8bccfcba120a86fd86a3d07d9587f0f
+  FORMAT.md                                                  12864  74569d08207cd4396125d5b80f65625a80703d218b77e21bf96e015aad42ae83
+  MODEL.md                                                    7896  b6c3c74f2a5b6e0ae70b9c4a9b68d5cbcac6d09e9789804fd672d571dc173936
+  ecfr-31cfr356-treasury-auction-rules-incl-appendix-b.txt  173587  4bd00613685ddaa56f325ced89332c66606daf7f00a1f7af7cb99c4ac70f4bae
+  ```
+
+- Listing after the run, taken again on 2026-11-30 before anything was copied, with `find`, `wc -c` and
+  `sha256sum` in `/c/scratch/bond-auction-recompute-oracle`, sorted by name, with the files under its `cases`
+  folder listed by path:
+
+  ```
+  ASSUMPTIONS.md                                              8435  f1208066cfffa58fe720376ff33c6f6f23756317c9756d43f85c73efe5d00dbc
+  BRIEF.md                                                   36501  210f8c25f591204e15f615f6823018a7d8bccfcba120a86fd86a3d07d9587f0f
+  FORMAT.md                                                  12864  74569d08207cd4396125d5b80f65625a80703d218b77e21bf96e015aad42ae83
+  MODEL.md                                                    7896  b6c3c74f2a5b6e0ae70b9c4a9b68d5cbcac6d09e9789804fd672d571dc173936
+  cases/I.D-1/expected.txt                                     427  4ba33e1c3aa078c3f67a4c3151623b9d55c9ff9f7329cfc393b5be2f368c0fdf
+  cases/I.D-1/inputs.txt                                       357  9a6966471db0630ce62646578b2f8fcb98c9f0b8d46d3550d212780ec603974f
+  cases/I.D-2/expected.txt                                     648  244b75d6f850d6d2e5707cdf8b9f5dd11c8130d7712ac133d951785a9fc2f9f3
+  cases/I.D-2/inputs.txt                                       425  be7ce5f13f5c8b39db9c18c154eec53fc15c9bbf38eebc98a5e78877512daf1a
+  cases/II.A/expected.txt                                      224  c091dbdd8286902d003c7fb2bf21292b4d15fc1d4245f48b5c54e1b4dea3972f
+  cases/II.A/inputs.txt                                        221  92e34023c1b797e28ecf619b86a26fad4cd767e8b1d12f409c642b48c995448d
+  cases/II.B/expected.txt                                      300  df1997bb0e6f046156894e8603e8a816ae9166437dee1f03729e14e42b5712ce
+  cases/II.B/inputs.txt                                        140  eec747c489ed561db7aa1d2af5c5ab38b8c13ec572766f4ee118bd399a3f7b70
+  cases/II.C/expected.txt                                      411  87884b913cb8efb5a6e936f9ae2bea2d34f6724393b9105ae4f3b424907b1106
+  cases/II.C/inputs.txt                                        140  1c625e52b0ed58abaebea16d65eb0edbb1cf2a1c24e38f6e198a3770fbc2c7cb
+  cases/II.D/expected.txt                                      266  842fd67e40e3841204b44b899fb2be8652b06cdf575949365749155250731344
+  cases/II.D/inputs.txt                                        115  56f40a86445237bed19be932bcbbb9c553d6114edccb9bd0d459d331263434dd
+  cases/II.D/trace.txt                                        1123  1b4ea05358edee9327ffb8a96dbb08b40e0618cba6a613d397d8d3dc20cf99bf
+  cases/NOTES.md                                             15833  a07c85dff95320b55092323a9bef9836eaed53a864fdb870eff10607c9633a35
+  cases/i-zero/expected.txt                                    330  738d483bed785cc4cba480a4d1aa869478d73314051bb3360b14f8153ed4bf4d
+  cases/i-zero/inputs.txt                                      255  9a7c2035cb7723515b122ee6076e033e8edb29c82c452a9fc57deaf00c6039b6
+  cases/month-end/expected.txt                                3107  c987498592ebfd647ea5ed3c5d80220ec63c3b15d34c95afbad4e6a98c193b12
+  cases/month-end/inputs.txt                                   184  e354b6b01bdf7fd9f6c9be3ee93fe1ffa6909bc4c4d4ad191da40e006cf8777d
+  cases/table1/expected.txt                                   2480  182fc806bd34184782c679251260e02e8e9f476d2e5be30bb63c766c4c28a568
+  cases/table1/inputs.txt                                      130  6402553889efbfb5029a1fc1db16cec0be38069b9791ee7258171e7f53b97d10
+  cases/table2/expected.txt                                   1202  be9a5835e08b775d6551503c851b4922adac43c7e7f2f52bc90de6a333227cf5
+  cases/table2/inputs.txt                                      128  b727c0372fe842f5cc3f6baff0e1ecb11be908cfc6acfa1203a5bff48174602c
+  ecfr-31cfr356-treasury-auction-rules-incl-appendix-b.txt  173587  4bd00613685ddaa56f325ced89332c66606daf7f00a1f7af7cb99c4ac70f4bae
+  oracle-output.txt                                          14701  db786e79b73f1175c2acf09035e97f963b1ab7663091d7773f1f226ac41b366b
+  oracle.py                                                  17783  1f090fad723bf3ec7e64dda97b3b5ae565372c9eeedd0d4b556085527f8d29c9
+  ```
+
+  `diff` of this listing against the one in O6 prints nothing. `find` there counts 29 files, 11 folders and no other
+  entry.
+- The four checks made before copy-back, with their results as O6 records them. O6 has the detail of each check.
+  1. The rerun: passed.
+  2. The files: passed.
+  3. The separate agent's recorded tool calls: not passed. The run was accepted with this check recorded as not
+     passed (O7).
+  4. The searches on `oracle.py` and `oracle-output.txt`: passed.
+- The SHA-256 of the program and of its output, taken with `sha256sum` in the oracle folder at those checks on
+  2026-11-29 (O6), with one check not passed, and found unchanged before copy-back (O7, and again in the listing
+  above):
+
+  ```
+  1f090fad723bf3ec7e64dda97b3b5ae565372c9eeedd0d4b556085527f8d29c9  oracle.py
+  db786e79b73f1175c2acf09035e97f963b1ab7663091d7773f1f226ac41b366b  oracle-output.txt
+  ```
+
+  `wc -l` prints 334 for `oracle.py`. The program was written by Claude Fable 5.2, the model of the run of 2026-11-29
+  whose other steps made the commits `d6c52da`, `245d1fd` and `cc895a9`, each of which carries that model's co-author
+  line. The program file itself is kept outside this repo until the price and accrued-interest code is committed
+  with its golden tests passing, and is committed then.
+- Copy-back commands, run in Git Bash from this repo's root, where no `cases` folder existed before. The `cp -r`
+  command is shown split at its arguments:
+
+  ```
+  mkdir -p cases/oracle
+  cp -r /c/scratch/bond-auction-recompute-oracle/cases/table1 \
+        /c/scratch/bond-auction-recompute-oracle/cases/table2 \
+        /c/scratch/bond-auction-recompute-oracle/cases/I.D-1 \
+        /c/scratch/bond-auction-recompute-oracle/cases/I.D-2 \
+        /c/scratch/bond-auction-recompute-oracle/cases/II.A \
+        /c/scratch/bond-auction-recompute-oracle/cases/II.D \
+        /c/scratch/bond-auction-recompute-oracle/cases/month-end \
+        /c/scratch/bond-auction-recompute-oracle/cases/i-zero \
+        /c/scratch/bond-auction-recompute-oracle/cases/II.B \
+        /c/scratch/bond-auction-recompute-oracle/cases/II.C \
+        cases/
+  cp /c/scratch/bond-auction-recompute-oracle/cases/NOTES.md cases/NOTES.md
+  cp /c/scratch/bond-auction-recompute-oracle/oracle-output.txt cases/oracle/oracle-output.txt
+  ```
+
+  Not copied: `oracle.py`, which is committed later as O4 says, `BRIEF.md`, the three model documents and the
+  regulation text. `find cases` then lists 23 files (the 21 files of the ten case folders, `cases/NOTES.md` and
+  `cases/oracle/oracle-output.txt`), 12 folders and nothing else.
+- Checks made in Git Bash before the commit that adds the cases:
+  1. The two match commands of acceptance criterion 35, run on the copied files from this repo's root, each printed
+     nothing. The first matched each of the 140 expected lines of the eight cases the program backs (every case but
+     `II.B` and `II.C`) to a `printed` or `computed` line of `cases/oracle/oracle-output.txt`. The second found the
+     output's `II.D trace price_once` value, 99.730918, on the `price, rounded once` line of `cases/II.D/trace.txt`,
+     and its `II.D trace ai_exact` value, 3.67403, on the `accrued interest per $1,000` line.
+  2. Expected lines against output lines, case by case. The expected lines are the lines of `expected.txt` that are
+     not blank and do not start with `#`. The output lines are the `printed` and `computed` lines for that case.
+
+     ```
+     case       expected  output  printed  computed
+     table1           48      48       48         0
+     table2           24      24       24         0
+     I.D-1             4       4        3         1
+     I.D-2             7       7        6         1
+     II.A              8       8        8         0
+     II.D             10      10       10         0
+     month-end        30      30        0        30
+     i-zero            9       9        0         9
+     II.B              8       0        0         0
+     II.C             10       0        0         0
+     ```
+
+     The two counts are equal for each of the eight cases the program backs, 140 in all. `II.B` and `II.C` are
+     transcribed only, and the program writes no line for them, as O4 says.
+  3. Every decimal in `cases/NOTES.md` has a source. One search took each of its 83 decimals (47 distinct) and looked
+     for it as a fixed string in `cases/oracle/oracle-output.txt`, in the saved regulation text
+     (`ecfr-31cfr356-treasury-auction-rules-incl-appendix-b.txt`, SHA-256
+     `4bd00613685ddaa56f325ced89332c66606daf7f00a1f7af7cb99c4ac70f4bae`, the copy listed above) and in the ten
+     `inputs.txt` files. Each was found in at least one of them, and none was missing.
+  4. The dash, company-name, wording and publish wording searches of acceptance criteria 22 to 25, with the patterns
+     of the build spec, kept outside this repo, typed on the command line, printed nothing on the 23 copied files.
+     The search for a byte that is neither printable ASCII nor a tab, and the search for a carriage return, each
+     printed 0 for every one of the 23 files.
+  5. After `git add cases`, `git ls-files --eol cases` shows `i/lf` and `w/lf` for all 23 files. `sha256sum` of each
+     copied file, and of its staged copy read with `git show`, equals its line in O6, where
+     `cases/oracle/oracle-output.txt` is set against the line `oracle-output.txt`: `diff` of each of the two lists
+     against the O6 lines prints nothing. `git ls-files cases/oracle` prints `cases/oracle/oracle-output.txt` only.
+  6. The verdicts in `cases/oracle/oracle-output.txt`: 105 check lines, of which 98 end `same` and 7 take the gap
+     form and end `within`. None ends `over` or `differs`. The last list of `cases/NOTES.md`, the readings of the
+     regulation that differ from the model documents, reads "none found".
+- No line of a copied file was changed, and no word had to be replaced in `cases/NOTES.md`.
+- Disagreement log: empty. No check line ends `over` or `differs`, and no golden test exists yet.
+- No module that uses the cases exists yet: `git ls-files src/main/java/auctions/formula` prints nothing. So the
+  commit that adds `cases/II.D/expected.txt` and `cases/oracle/oracle-output.txt` comes before the commits that will
+  add `AccruedInterest` and `PriceFormula`.
+- The commit: `test: worked examples and tables transcribed and computed by the oracle step`. It holds the ten case
+  folders, `cases/NOTES.md`, `cases/oracle/oracle-output.txt` and this entry. Its hash is added below by the next
+  commit, because a commit cannot hold its own hash.
+- The company-name, publish wording, dash and non-ASCII searches of the build spec were also typed on the command
+  line and run on this file with this entry in it, and on the message of the commit that adds this entry. They
+  printed nothing.

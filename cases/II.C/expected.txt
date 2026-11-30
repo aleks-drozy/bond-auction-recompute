@@ -1,0 +1,14 @@
+# 31 CFR Part 356, Appendix B, II.C
+# Practice only: no test reads this case. Definitions and Resolution, as printed.
+# r is printed for 1990-03-01 to 1990-05-15 and s for 1989-11-15 to 1990-05-15.
+n 10
+r 75
+s 181
+v 0.9590946147
+# v^n is printed twice: at six places in the Definitions, at ten in the Resolution.
+vn 0.658589
+vn 0.6585890783
+an 8.0049454082
+factor 1.017672652
+rhs 101.5689391251
+price 99.805118

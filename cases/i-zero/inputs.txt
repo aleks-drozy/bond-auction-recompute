@@ -1,0 +1,8 @@
+# 31 CFR Part 356, Appendix B, II, Definitions, special case (i = 0), and II.A
+# A case made for this folder under ASSUMPTIONS.md A7; the regulation prints no example
+# with i = 0.
+coupon 4.25
+yield 0
+dated 2001-05-15
+issue 2001-05-15
+maturity 2003-05-15

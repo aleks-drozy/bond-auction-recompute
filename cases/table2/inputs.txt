@@ -1,0 +1,2 @@
+# 31 CFR Part 356, Appendix B, I.A.2, Table 2
+# No inputs of its own: every line of expected.txt carries its rate and its days.

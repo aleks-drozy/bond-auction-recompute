@@ -1,0 +1,64 @@
+# 31 CFR Part 356, Appendix B, I.A.2, Table 1
+# One line for each of the 48 cells: two consecutive coupon frequency dates and the days
+# as printed. In each row: the 15th in a regular year, the 15th in a leap year, the last
+# days in a regular year, the last days in a leap year.
+# January to July
+start 1990-01-15 end 1990-07-15 days 181
+start 1992-01-15 end 1992-07-15 days 182
+start 1990-01-31 end 1990-07-31 days 181
+start 1992-01-31 end 1992-07-31 days 182
+# February to August
+start 1990-02-15 end 1990-08-15 days 181
+start 1992-02-15 end 1992-08-15 days 182
+start 1990-02-28 end 1990-08-31 days 184
+start 1992-02-29 end 1992-08-31 days 184
+# March to September
+start 1990-03-15 end 1990-09-15 days 184
+start 1992-03-15 end 1992-09-15 days 184
+start 1990-03-31 end 1990-09-30 days 183
+start 1992-03-31 end 1992-09-30 days 183
+# April to October
+start 1990-04-15 end 1990-10-15 days 183
+start 1992-04-15 end 1992-10-15 days 183
+start 1990-04-30 end 1990-10-31 days 184
+start 1992-04-30 end 1992-10-31 days 184
+# May to November
+start 1990-05-15 end 1990-11-15 days 184
+start 1992-05-15 end 1992-11-15 days 184
+start 1990-05-31 end 1990-11-30 days 183
+start 1992-05-31 end 1992-11-30 days 183
+# June to December
+start 1990-06-15 end 1990-12-15 days 183
+start 1992-06-15 end 1992-12-15 days 183
+start 1990-06-30 end 1990-12-31 days 184
+start 1992-06-30 end 1992-12-31 days 184
+# July to January
+start 1989-07-15 end 1990-01-15 days 184
+start 1991-07-15 end 1992-01-15 days 184
+start 1989-07-31 end 1990-01-31 days 184
+start 1991-07-31 end 1992-01-31 days 184
+# August to February
+start 1989-08-15 end 1990-02-15 days 184
+start 1991-08-15 end 1992-02-15 days 184
+start 1989-08-31 end 1990-02-28 days 181
+start 1991-08-31 end 1992-02-29 days 182
+# September to March
+start 1989-09-15 end 1990-03-15 days 181
+start 1991-09-15 end 1992-03-15 days 182
+start 1989-09-30 end 1990-03-31 days 182
+start 1991-09-30 end 1992-03-31 days 183
+# October to April
+start 1989-10-15 end 1990-04-15 days 182
+start 1991-10-15 end 1992-04-15 days 183
+start 1989-10-31 end 1990-04-30 days 181
+start 1991-10-31 end 1992-04-30 days 182
+# November to May
+start 1989-11-15 end 1990-05-15 days 181
+start 1991-11-15 end 1992-05-15 days 182
+start 1989-11-30 end 1990-05-31 days 182
+start 1991-11-30 end 1992-05-31 days 183
+# December to June
+start 1989-12-15 end 1990-06-15 days 182
+start 1991-12-15 end 1992-06-15 days 183
+start 1989-12-31 end 1990-06-30 days 181
+start 1991-12-31 end 1992-06-30 days 182

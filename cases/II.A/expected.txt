@@ -1,0 +1,10 @@
+# 31 CFR Part 356, Appendix B, II.A
+# Definitions and Resolution, as printed. agree <k>: see cases/NOTES.md.
+r 184
+s 184
+n 59
+vn 0.0779403508
+an 20.8610780353 agree 8
+factor 1.0442
+rhs 103.4362514884 agree 8
+price 99.057893

@@ -1,0 +1,2 @@
+# 31 CFR Part 356, Appendix B, II, Definitions (coupon frequency dates); ASSUMPTIONS.md A4, A5
+# No inputs of its own: every line of expected.txt carries its issue and maturity dates.

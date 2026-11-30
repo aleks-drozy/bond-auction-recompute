@@ -1,0 +1,32 @@
+# 31 CFR Part 356, Appendix B, I.A.2, Table 2
+# Daily interest decimals on $1,000 as printed; each rate is written as its exact decimal.
+# 1/8 percent, the first row
+rate 0.125 days 184 decimal 0.003396739
+rate 0.125 days 183 decimal 0.003415301
+rate 0.125 days 182 decimal 0.003434066
+rate 0.125 days 181 decimal 0.003453039
+# 6 3/4 percent
+rate 6.75 days 184 decimal 0.183423913
+rate 6.75 days 183 decimal 0.184426230
+rate 6.75 days 182 decimal 0.185439560
+rate 6.75 days 181 decimal 0.186464088
+# 7 7/8 percent
+rate 7.875 days 184 decimal 0.213994565
+rate 7.875 days 183 decimal 0.215163934
+rate 7.875 days 182 decimal 0.216346154
+rate 7.875 days 181 decimal 0.217541436
+# 8 3/8 percent
+rate 8.375 days 184 decimal 0.227581522
+rate 8.375 days 183 decimal 0.228825137
+rate 8.375 days 182 decimal 0.230082418
+rate 8.375 days 181 decimal 0.231353591
+# 10 3/4 percent
+rate 10.75 days 184 decimal 0.292119565
+rate 10.75 days 183 decimal 0.293715847
+rate 10.75 days 182 decimal 0.295329670
+rate 10.75 days 181 decimal 0.296961326
+# 20 percent, the last row
+rate 20 days 184 decimal 0.543478261
+rate 20 days 183 decimal 0.546448087
+rate 20 days 182 decimal 0.549450549
+rate 20 days 181 decimal 0.552486188

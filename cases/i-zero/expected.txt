@@ -1,0 +1,12 @@
+# 31 CFR Part 356, Appendix B, II, Definitions, special case (i = 0), and II.A
+# No figure here is printed in the regulation: every line is computed by oracle.py
+# under ASSUMPTIONS.md A7, with a_n by summation.
+r 184
+s 184
+n 3
+v 1.0000000000
+vn 1.0000000000
+an 3.0000000000
+factor 1.000000000
+rhs 108.5000000000
+price 108.500000

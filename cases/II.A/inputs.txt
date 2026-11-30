@@ -1,0 +1,8 @@
+# 31 CFR Part 356, Appendix B, II.A
+coupon 8.75
+yield 0.0884
+# No dated date is printed. The issue date is a coupon frequency date and is written as
+# the dated date.
+dated 1990-05-15
+issue 1990-05-15
+maturity 2020-05-15

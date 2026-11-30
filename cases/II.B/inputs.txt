@@ -1,0 +1,6 @@
+# 31 CFR Part 356, Appendix B, II.B
+# Practice only: no test reads this case.
+coupon 8.50
+yield 0.0859
+issue 1990-04-02
+maturity 1992-03-31

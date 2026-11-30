@@ -1,0 +1,9 @@
+# 31 CFR Part 356, Appendix B, I.D, example (1)
+# The rate of 6 3/4 percent, written as its exact decimal.
+coupon 6.75
+# Interest accrues from the first issue date to the reopening date.
+dated 2000-05-15
+issue 2000-08-15
+# The maturity date is not printed as a date. It is read from the term: a 5-year note
+# first issued on 2000-05-15.
+maturity 2005-05-15

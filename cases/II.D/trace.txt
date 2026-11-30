@@ -1,0 +1,15 @@
+Worked example II.D: 9.50% note, interest from 1985-11-15, issued 1985-11-29, due 1995-11-15
+  C     coupon per 100, a year                      9.50
+  i     high yield, as a decimal                    0.0954
+  r     days, issue date to next coupon             167   1985-11-29 to 1986-05-15
+  s     days in that half-year                      181   1985-11-15 to 1986-05-15
+  n     full half-years after the next coupon       19
+  v^n   1 / (1 + i/2)^n                             0.4125703996   (10 places)
+  a_n   (1 - v^n) / (i/2)                           12.3150859630   (10 places)
+  A     interest accrued per 100, ((s - r)/s)(C/2)  0.367403   (6 places)
+        rounded to 6 places                         0.367403
+  P+A   (C/2 + (C/2)a_n + 100v^n)/(1 + (r/s)(i/2))  100.098321   (6 places)
+        rounded to 6 places                         100.098321
+  P     price, rounded once: (P+A) - A, 6 places    99.730918    printed 99.730918    same
+  P     price, (P+A) and A rounded first            99.730918    printed 99.730918    same
+        accrued interest per $1,000, exact          3.67403      printed none

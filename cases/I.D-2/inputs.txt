@@ -1,0 +1,9 @@
+# 31 CFR Part 356, Appendix B, I.D, example (2)
+# The rate of 10 3/4 percent, written as its exact decimal.
+coupon 10.75
+# Interest accrues from the first issue date to the reopening date.
+dated 1985-07-02
+issue 1985-11-04
+# The maturity date is not printed as a date. It is read from the term (a 20-year 1-month
+# bond first issued on 1985-07-02) and the printed coupon dates, February 15 and August 15.
+maturity 2005-08-15

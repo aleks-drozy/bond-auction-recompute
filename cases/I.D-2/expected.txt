@@ -1,0 +1,12 @@
+# 31 CFR Part 356, Appendix B, I.D, example (2)
+# In order, for each of the two half-years: the half-year with its days and its nine-place
+# daily decimal, then the accrual period inside it with its days and the product. Then
+# the sum of the products and the five-place figure. All as printed.
+# ai_exact is not printed: it is computed by oracle.py.
+start 1985-02-15 end 1985-08-15 days 181 decimal 0.296961326
+start 1985-07-02 end 1985-08-15 days 44 product 13.066298344
+start 1985-08-15 end 1986-02-15 days 184 decimal 0.292119565
+start 1985-08-15 end 1985-11-04 days 81 product 23.661684765
+sum 36.727983109
+ai_daily 36.72798
+ai_exact 36.72798
