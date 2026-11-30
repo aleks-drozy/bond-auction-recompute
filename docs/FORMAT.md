@@ -145,8 +145,10 @@ reads them.
 
 ## 4. The trace layout
 
-One record's calculation, printed by the `demo` and `sample` commands, and in its `example` form by `example II.D`.
-Placeholders are in angle brackets:
+One record's calculation, as the trace printer is to print it for the `demo` and `sample` commands, and in its
+`example` form for `example II.D`. The printer and the `sample` and `example` commands are not built yet, and the demo
+prints the result sentence without the calculation above it (`DECISIONS.md`, Final review fix round).
+`cases/II.D/trace.txt` already holds example II.D in this layout. Placeholders are in angle brackets:
 
 ```
 <term> <note|bond>, <new issue|reopening>, auctioned <date>, issued <date>, due <date>
@@ -194,7 +196,8 @@ Rules:
 
 ### The `example` form
 
-`example II.D` prints the same 15 lines for the regulation's example II.D, read from `cases/II.D/inputs.txt`:
+`example II.D` is to print the same 15 lines for the regulation's example II.D, read from `cases/II.D/inputs.txt`, with
+the price the regulation prints read from `cases/II.D/expected.txt`:
 
 - The title is `Worked example II.D: <C>% note, interest from <dated>, issued <issue>, due <maturity>`.
 - The word `printed` takes the place of `published`.
@@ -204,5 +207,6 @@ Rules:
 - II.D prints no accrued interest per $1,000, so the last line shows the computed value and `printed none`.
 
 So every figure in `cases/II.D/trace.txt` is either printed in the regulation or computed by the oracle step's program
-(`cases/NOTES.md` says which), and the output of `example II.D` equals that file byte for byte once carriage returns
-are removed.
+(`cases/NOTES.md` says which), and the output of `example II.D` is to equal that file byte for byte once carriage
+returns are removed. Until the printer is built, `TraceGoldenTest` checks each figure of that file against the figure
+this repo's code gives, at the places the file shows it.

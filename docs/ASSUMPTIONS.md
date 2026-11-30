@@ -118,7 +118,8 @@ the latest issue date, then the security term that comes first in text order.
   (Clarified after the first run: this entry first said "a record whose interest class is `TIE_LOWER_NEIGHBOUR`",
   which leaves out such a record when it also matches the nine-place daily decimal order and is classed
   `DAILY_DECIMAL_ONLY`.)
-- Either record also fits the model and so has a trace, the calculation the demo prints: its first interest period
+- Either record also fits the model and so has a trace, the calculation the demo is to print once the trace printer
+  is built (`DECISIONS.md`, Final review fix round): its first interest period
   is `Normal` and its dated date is prev (A6). (Clarified after the first run; on the copy read on 2026-11-26 the
   headline is the same.)
 - The README result sentence never rests on a record with a `null` yield or price.

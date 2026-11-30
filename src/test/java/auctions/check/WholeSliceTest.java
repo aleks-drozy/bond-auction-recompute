@@ -1,5 +1,6 @@
 package auctions.check;
 
+import static java.nio.charset.StandardCharsets.UTF_8;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -7,6 +8,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import auctions.data.Auction;
 import auctions.data.AuctionCsvReader;
 import auctions.dates.CouponSchedule;
+import auctions.report.Numbers;
+import java.io.IOException;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.LocalDate;
 import java.util.List;
@@ -19,7 +23,8 @@ import org.junit.jupiter.api.Test;
  * rarer classes equal to those pinned after the first run (DECISIONS.md), and a headline record that follows
  * docs/ASSUMPTIONS.md A11. Two observations of the copy are checked as well: every price string before the six-place
  * boundary has at most three places (A8), and every first interest payment date is a date of the coupon schedule (A4).
- * The class totals are checked against docs/NUMBERS.md in a later step.
+ * The six-place boundary and the class totals are the ones docs/NUMBERS.md records, so a boundary that moved, and
+ * with it records between ONCE and THREE_PLACE, fails here.
  */
 class WholeSliceTest {
 
@@ -37,7 +42,8 @@ class WholeSliceTest {
             "DAILY_DECIMAL_ONLY 2026-10-21 19-Year 10-Month 2026-10-23");
 
     @Test
-    void everyRecordHasOneClassOfEachKindTheRarerOnesHoldThePinnedKeysAndTheHeadlineFollowsTheRule() {
+    void everyRecordHasOneClassOfEachKindTheRarerOnesHoldThePinnedKeysAndTheHeadlineFollowsTheRule()
+            throws IOException {
         List<Auction> auctions = AuctionCsvReader.read(Path.of("data", "auctions-fixed-rate.csv"));
         List<Outcome> outcomes = Classifier.classify(auctions);
         assertEquals(auctions, outcomes.stream().map(Outcome::auction).toList());
@@ -64,6 +70,9 @@ class WholeSliceTest {
         }
         assertEquals(new TreeSet<>(PINNED), rare);
         assertTrue(Headline.qualifies(headline));
+        String numbers = Files.readString(Path.of("docs", "NUMBERS.md"), UTF_8).replace("\r", "");
+        String totals = "Six-place boundary: " + boundary + "\n" + Numbers.totals(outcomes);
+        assertTrue(numbers.contains(totals), "docs/NUMBERS.md does not hold:\n" + totals);
         assertEquals(List.of("2026-10-08 29-Year 10-Month 2026-10-15", PriceClass.WORKED_ORDER,
                 InterestClass.BOTH_ORDERS), List.of(headline.auction().key(), headline.price(), headline.interest()));
     }

@@ -19,7 +19,8 @@ class FixturePathCaseTest {
     /** Paths the code and the tests open by a fixed name. A change that opens another adds it here. */
     private static final List<String> FIXED_PATHS = List.of("cases", "cases/oracle/oracle.py",
             "cases/oracle/oracle-output.txt", "data/auctions-fixed-rate.csv", "docs/SOURCES.md", "docs/FORMAT.md",
-            "src", "src/main/java", "tools", ".github/workflows/ci.yml", "mvnw");
+            "src", "src/main/java", "tools", ".github/workflows/ci.yml", "mvnw", "README.md", "docs/NUMBERS.md",
+            "cases/II.D/trace.txt", "src/test/resources/bad/header-renamed/auctions.csv");
 
     @Test
     void everyFixedPathIsSpelledAsOnDiskAndAWrongCaseOrAMissingFileIsReported() {

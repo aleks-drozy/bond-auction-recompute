@@ -1677,3 +1677,115 @@ Non-obvious calls made while building this repo, with the date, written by the A
    made-up line in the self-test (`new GregorianCalendar()` and `ofLocalizedDate(style)`). Three counted lines more.
    Main code holds neither.
 10. Minor, the local account folder in O5: no change, as the finding says.
+
+## Final review fix round
+
+### FR1. The final review's reasons and what was done (2026-11-30)
+
+- Written with Claude Opus 5.5, in the fix round after the final review, in a step that wrote none of the reviews.
+  This step did not open the oracle step's scratch folder or the copy made for its checks, and changed nothing under
+  `cases/`. JDK 26.0.2.1. Free memory was read before every Maven, demo and java run of this step and was above the
+  floor each time.
+- Final review: five reviewers, average 4, 0 of 5 approve; not approved.
+- The five reviews read the tree at `95d694d`. By focus: 1, the code and the model; 2, the first screen; 3, the tests
+  and the data; 4, the wording and the account of the oracle step; 5, delivery. Each held the repo back. Their reasons,
+  grouped, each with what was done:
+
+1. The output layer is missing (all five). `demo` printed the skeleton line, `README.md` was the title and the first
+   line, `docs/NUMBERS.md` did not exist, `check`, `example II.D` and `sample` did not exist, and acceptance recorded
+   7 FAILs (criteria 2, 5, 8, 15, 16, 17 and 29). Each review said the work does not fit inside the stop line of 2650,
+   as F1 found, and that only the person who commissioned this repo may change the size limits.
+   - Measured again in this step. The whole output layer was written as compactly as this step could, and run but not
+     committed: `TracePrinter`, `SampleOutput`, `Numbers`, a read of the case files under the reader's whole-file
+     rules, the commands `demo`, `check [csv]`, `example II.D`, `sample` and `counts`, `MainTest` with a case for each
+     command and exit code, `TracePrinterTest` on the fixed cases of cut item 5, `TraceGoldenTest` comparing the
+     output of `example II.D` with `cases/II.D/trace.txt`, `ReadmeBlocksTest`, `ReadmeFirstScreenTest` and the totals
+     check of `WholeSliceTest`. `.\mvnw.cmd -B test` on it ran 232 tests. `TraceGoldenTest` (the output equal to
+     `trace.txt`), `TracePrinterTest` and `MainTest` passed. The failures were `StructureTest`, "2841 Java lines in
+     all, stop line 2650", and the two README tests and `WholeSliceTest`, because the README and `docs/NUMBERS.md`
+     were not written for that run. So the whole layer comes to 2841 counted lines: 191 over the stop line, and 41
+     over the build limit of 2800 that a size slack of 0 would give. The draft is kept outside this repo, in
+     `C:\scratch\bond-auction-recompute-output-layer-draft`, for the decision on size.
+   - Built inside the stop line, the part that fits with its tests: `Numbers` (the text of `docs/NUMBERS.md`, which
+     `counts` prints), `SampleOutput.result` (the result sentence), `check [csv]`, and a `demo` that prints the result
+     sentence, the disclaimer and the hint `more: check, counts` in place of the skeleton line. `Counts.block` prints
+     the same seven lines from one text block, 11 counted lines fewer; `CountsTest` is unchanged and passes.
+   - `MainTest` has a case for each command and exit code, each against text written out in the test, and checks
+     that every command prints ASCII only: `demo` with and without its name, `check` and `check` with the data file
+     named (exit 0), a refused file (`header-renamed`, exit 2), a name that is not a valid path (exit 2), a file with
+     no data row (exit 0, zero totals and "No price in this file is compared at six places.", adversarial finding 5
+     of F1), `counts` (exit 0), `counts` with no source tree (exit 2), and an unknown command, `example II.D` and
+     `demo x` (exit 2, the usage line).
+   - Not built, and waiting on that decision: `TracePrinter`, with the trace block of the demo and of the README,
+     `example II.D`, `sample`, `ReadmeFirstScreenTest`, `TracePrinterTest`, the comparison of the printed example
+     with `trace.txt` in `TraceGoldenTest`, and `AsciiOutputTest`, whose check `MainTest` makes for the commands that
+     exist. Each depends on `TracePrinter`. The README says in its top lines that the repo is not finished and why.
+2. Reviews 1, 3 and 4: C2 says that no committed test covers a February 28 maturity in a leap year or a maturity on
+   the 30th. That is not so; FR2 corrects it, and C2 stays as written.
+3. Review 3: no file said that the computed expected figures show only that two AI-written programs agree, no file
+   stated the limit of a misreading shared by both, and the README bullet on the check that did not pass was missing.
+   - Done in `README.md`. "How the results were checked" has the four bullets on the golden cases and the oracle
+     step's program and the fifth bullet on the check that did not pass, in the words of the build spec, kept outside
+     this repo. "Limits" has its two paragraphs on the second program, and one sentence more: the bound behind each
+     `agree` line carries half a unit of each rounded figure through one step only, and where the regulation worked
+     that figure from another rounded figure, as a_n comes from the rounded v^n, a bound carried through both steps
+     would be wider (review 3's note on the bound of the two `rhs` lines). No change to the program: it followed the
+     one-step rule it was given.
+4. Review 3: the six-place boundary and the totals of the five common classes were pinned by no test, so a moved
+   boundary, moving records between `ONCE` and `THREE_PLACE`, would leave every test green.
+   - Done. `WholeSliceTest` checks that `docs/NUMBERS.md` holds the boundary line and the class totals as the run
+     gives them. Seen to fail for the right reason: with `1346` changed to `1345` on the `ONCE` line of
+     `docs/NUMBERS.md` and nothing else changed, `WholeSliceTest` and `ReadmeBlocksTest` failed. The file was put back
+     and compared with `cmp`.
+5. Review 3: no test read `cases/II.D/trace.txt`, so its two figures that the regulation does not print were compared
+   with no Java value.
+   - Done in part. `TraceGoldenTest`, in `auctions.formula`, takes the figure on each of the 14 lines under the title
+     of `trace.txt` and compares the list with the figures the code gives: C and i as in `inputs.txt`, r, s and n, v^n
+     and a_n at ten places, A and (P + A) at six places, twice each, the price rounded once, the price in the
+     worked-example order and the exact-order interest per $1,000. Seen to fail for the right reason in a temporary
+     run with `PriceTrace.roundedOnce` rounding at five places and `AccruedInterest.exactOrder` at four: it reported
+     `99.73092` and `3.6740` where the file has `99.730918` and `3.67403`. Both classes were then put back with
+     `git checkout`. For the two unprinted figures this shows that two programs agree, and no more. The comparison of
+     the printed example with the whole file waits for the printer.
+6. Review 4: the README had no role line, no disclaimer saying "not a live feed" and no "How the results were
+   checked"; `docs/ASSUMPTIONS.md` (lines 58, 93 and 121) and `docs/MODEL.md` (sections 8 and 9) described
+   `docs/NUMBERS.md` and a demo trace as existing.
+   - Done. The README's top lines hold the first line, a plain statement that the repo is not finished and why, the
+     result sentence as the demo prints it, the disclaimer, the role line "Commissioned by Alex. Researched, chosen,
+     designed, written and tested by AI agents." and the run line. The sections below follow the outline of the
+     build spec, kept outside this repo, with the commands that exist and those not built. `ReadmeBlocksTest` checks
+     that the README holds the result sentence the demo prints, on a line of its own, that the disclaimer and the
+     role line are above the first heading, and that `docs/NUMBERS.md` is what `counts` prints.
+   - `docs/NUMBERS.md` now exists, written from the output of `counts`, so ASSUMPTIONS lines 58 and 93 and MODEL
+     section 9 hold. The A11 bullet of ASSUMPTIONS on the trace, MODEL section 8 and FORMAT section 4 now say that
+     the trace printer is not built and that the demo prints the result sentence without the calculation above it.
+     FORMAT section 4 also says that `example II.D` is to read the printed price from `cases/II.D/expected.txt`, and
+     that `TraceGoldenTest` checks each figure of `trace.txt` meanwhile. A1, A2, A3 and A8 are unchanged.
+7. Review 5: the demo timing in `docs/evidence/timings.txt` timed the skeleton line. Taken again on the new demo, in a
+   fresh clone of this step's code commit; FR3 has the figures.
+8. Review 1, with S1 finding 1 and S2: the security review is to be run again on `Main` and the printers. Not done
+   here: it needs a separate review step, which this step cannot start. What changed for it: `check [csv]` is the one
+   place where a path typed on the command line reaches `AuctionCsvReader`, which keeps its whole-file rules. An
+   `InputException` becomes its one refusal line and exit 2; an `InvalidPathException` becomes the fixed line
+   "check: the file name is not a valid path here" and exit 2, so the name is not echoed. No command builds a path
+   from any other argument, and none writes a file. `Numbers.page` reads only the data file and the source tree under
+   the repo root.
+9. Reviews 2 to 5 also asked for corrections to material kept outside this repo and for records kept there. Not made
+   in this step, which works in this repo and its own scratch folders only.
+10. Acceptance was not run again in this step. Criteria 22 to 25 were run again on the committed tree after each
+    commit of this step.
+
+- Counted lines after this step: 2635 in 49 files, stop line 2650 (`.\demo.cmd counts` and `docs/NUMBERS.md`). That
+  is 182 more than after F1 (2453), and 15 under the stop line. `.\mvnw.cmd -B verify`: BUILD SUCCESS, 230 tests,
+  0 failures, 0 errors, 1 skipped (the drill).
+
+### FR2. What the month-end cases cover, a correction to C2 (2026-11-30)
+
+- Written with Claude Opus 5.5, in the fix round after the final review. C2 stays as written.
+- C2 says that, with `CouponScheduleTest` removed, no committed test covers a February 28 maturity in a leap year,
+  which is not month-end, or a maturity on the 30th whose February coupon moves without carrying into later months.
+  That is not so. `cases/month-end/expected.txt` holds three lines for the maturity 2032-02-28 (lines 41 to 43, with
+  coupon dates on the 28th) and three for the maturity 2030-08-30 (lines 37 to 39, with prev 2028-02-29 and next
+  2028-08-30), and `ScheduleGoldenTest` reads every line of that file.
+- What went with `CouponScheduleTest` and has no committed test is the schedule's refusals: a date on or after
+  maturity, a date off the schedule, an end before its start, and the limit of 63 half-years on the search.

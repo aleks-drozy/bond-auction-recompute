@@ -1,3 +1,100 @@
 # Bond Auction Recompute
 
 Rebuilds the published prices of fixed-rate US Treasury note and bond auctions from their yields with the regulation's formulas, in a copy dated 2026-11-26.
+
+This repo is not finished. The worked calculation of one auction, which is to head this page, is not built yet, and nor are the `example` and `sample` commands that print it. They do not fit inside the size limit set for this build, and only the person who commissioned this repo can change that limit. `DECISIONS.md` (Final review fix round) has the detail.
+
+Of 1521 auctions priced from 2004-09-29 on, 1346 match the price rounded once, 174 more match only when the price with interest and the interest are each rounded to six places first, and 1 more only with the published interest figure.
+
+This repo has no link to the US Treasury or its Fiscal Data service, and it gives no investment advice. It reads a copy of public auction results taken on 2026-11-26 and converted to CSV, not a live feed.
+
+Commissioned by Alex. Researched, chosen, designed, written and tested by AI agents.
+
+Run it with `.\demo.cmd` on Windows or `./demo.sh` elsewhere. Tested on JDK 26 only; the demo scripts ask for JDK 22 or newer, and the build compiles at release level 21.
+
+## How it works
+
+**The data.** `data/auctions-fixed-rate.csv` is a dated public copy of the US Treasury's auction results for fixed-rate notes and bonds, taken from the Fiscal Data service on 2026-11-26 and converted to CSV once, outside this repo, with one column dropped: the CUSIP identifiers, which are licensed by a third party. Every other field is kept byte for byte as published. `docs/SOURCES.md` gives the query, the licence and the hash of the file.
+
+**The calculation.** For each auction the price per 100 is rebuilt from the published high yield with the formula of 31 CFR Part 356, Appendix B, section II.D (II.A when the issue date is a coupon date). C is the coupon per 100 a year and i the high yield as a decimal. r is the days from the issue date to the next coupon date, and s the days in that half-year. n is the number of full half-years after the next coupon. v^n is 1 / (1 + i/2)^n, a_n is (1 - v^n) / (i/2), and A, the interest accrued per 100, is ((s - r)/s)(C/2). The formula gives (P + A), the price with interest, and P is what is left after A.
+
+**The orders.** The regulation says the price is rounded to six places, and its worked example rounds (P + A) and A to six places before it subtracts them. So a price is worked in two orders: rounded once, ((P + A) - A) rounded to six places (section II, the definition of P), and an order modelled on the worked example, (P + A) and A each rounded to six places first (II.D, Resolution). A third, the published interest stand-in, subtracts the published accrued interest instead of A. Accrued interest per $1,000 is worked in two orders from section I.D: the exact sum rounded to five places, and the nine-place daily decimals of Table 2 multiplied by the days. "Normal rounding" is read as round half up, an assumption (`docs/ASSUMPTIONS.md` A1). These orders were fixed in `docs/ASSUMPTIONS.md` before this repo's first run on the data, after an exploratory comparison of the same copy made outside this repo; the published interest stand-in and the daily decimal order were added or kept to account for named records.
+
+**The classes.** Each auction gets one price class and one accrued interest class, the first order that matches naming the class. Price strings in the copy drop trailing zeros, and six-place prices begin on one date, the six-place boundary. From that date on a price is compared at six places; before it, at three.
+
+**Exact fractions.** Every figure is an exact fraction of two `BigInteger` values, rounded half up only where an order says. A value exactly halfway between two neighbours must stay a tie until it is rounded, and binary floating point cannot hold most decimal fractions exactly, so it cannot tell a tie from a near tie.
+
+More in `docs/MODEL.md`, `docs/FORMAT.md`, `docs/ASSUMPTIONS.md` and `docs/SOURCES.md`.
+
+## How the results were checked
+
+- The golden cases were written by a separate AI agent in a folder without this repo's code; `cases/NOTES.md` says where each expected line comes from. Figures the regulation prints, in its worked examples and tables, are transcribed as printed, including each printed figure that is checked at fewer places because the regulation computed it from already-rounded figures (`cases/NOTES.md` lists them). Figures it does not print (the `month-end` schedules, the `i-zero` case, the exact-order interest values of the two I.D examples and two lines of `cases/II.D/trace.txt`) were computed by that agent's own small Python program, `cases/oracle/oracle.py`, with exact fractions. For those figures the golden tests show that two programs agree, and no more.
+- That program was written without sight of this repo's code and before the price and accrued-interest code existed. The fraction, coupon-schedule and reader code already existed and was not shown to the agent. Its output and the SHA-256 of both files were committed with the cases, before the price and accrued-interest code. The program file itself was committed after that code passed its golden tests, and until then the agents writing that code were told not to open it. That was an instruction to agents, not an enforced barrier. This is a statement of commit order only.
+- The program is Python, standard library only. Python is not needed to build, test or run the demo, and nothing in the build, the tests, the demo or the workflow file runs it. It covers the worked examples and the constructed cases only and never reads the auction data. To rerun it, copy `cases/oracle/oracle.py` into an empty folder, run `python -I oracle.py` there and compare the `oracle-output.txt` it writes with `cases/oracle/oracle-output.txt`.
+- Any change to the program or its output after they were first copied in is listed in `DECISIONS.md`.
+- One check made before the cases were copied in did not pass. The agent that wrote the cases was told to run nothing but its own program and to write its files with its file tools. Its recorded commands show that it also used shell text commands, in its own folder, to list, write, search and compare its files, and in one command shell arithmetic to count lines. No recorded command read or wrote a file outside that folder, and none ran another interpreter. The person who commissioned this repo accepted the run with that on record; `DECISIONS.md` (Oracle step) has the detail.
+- `docs/ASSUMPTIONS.md` was committed before the code that uses it. That is a check of commit order only: it does not show that the orders were chosen without seeing the data.
+- Every record of the data file goes through the classifier in `WholeSliceTest`. The keys of the rarer classes are pinned from the first run, recorded in `DECISIONS.md`, and the six-place boundary and the class totals must equal those in `docs/NUMBERS.md`.
+- Four contrasts in `ContrastTest`, each the model with one choice changed, pin the named records for which each gives a different figure: the formula in binary floating point, the rounded-once order alone, a coupon schedule without the end-of-month rule, and rounding half to even.
+- `FractionTest` compares `Fraction` with `BigDecimal` at 200 significant digits in seeded runs, and says how many runs found no disagreement and how many used randomness.
+- Each folder under `src/test/resources/bad/` holds one file that the reader must refuse, with the refusal it must give.
+- Where a test and a case file disagreed, the disagreement and what was done are logged in `DECISIONS.md`.
+
+## What the classes mean
+
+Price per 100:
+
+- `NOT_PUBLISHED`: the price or the high yield is not published.
+- `OUTSIDE_MODEL`: the first interest period is not a normal one, or the interest does not run from the coupon date on or before the issue date.
+- `ONCE`: matches the price rounded once.
+- `WORKED_ORDER`: matches only with the order modelled on the worked example.
+- `PUBLISHED_INTEREST`: matches only with the published interest stand-in.
+- `DIFFERS`: from the six-place boundary on, matches none of these.
+- `THREE_PLACE`: before the six-place boundary, matches the price rounded once at three places.
+- `THREE_PLACE_DIFFERS`: before the boundary, differs at three places.
+
+Accrued interest per $1,000:
+
+- `BOTH_ORDERS`: matches the exact order and the daily decimal order.
+- `DAILY_DECIMAL_ONLY`: matches only the nine-place daily decimal order.
+- `EXACT_ONLY`: matches only the exact order.
+- `TIE_LOWER_NEIGHBOUR`: matches neither; the exact value is a tie at five places and the published figure is the lower neighbour.
+- `NEITHER`: matches neither.
+- `NOT_PUBLISHED_NONE_ACCRUED`: not published, and the model accrues none.
+- `NOT_PUBLISHED_BUT_ACCRUED`: not published, though the model accrues some.
+
+`docs/NUMBERS.md` gives the six-place boundary, the total of each class and the key of each record in a class other than the five commonest.
+
+## Commands
+
+- `demo` (or no argument): the result sentence for the data file, the disclaimer and a hint.
+- `check [csv]`: the class totals for price and accrued interest, one line each with its words and count, then the result sentence. It reads `data/auctions-fixed-rate.csv`, or the file named, and writes no file.
+- `counts`: the text of `docs/NUMBERS.md`.
+- Not built yet: `example II.D`, `sample`, and the worked calculation that `demo` is to print first.
+
+Exit codes: 0 on success, whatever the classes; 2 for bad usage or a refused file, with one line naming the file, the line and the problem; 3 from the demo scripts when the JDK check or the compile fails.
+
+## Limits
+
+- Fixed-rate notes and bonds only, with no bills, inflation-protected securities or floating-rate notes.
+- Only II.D, with II.A as its case where the issue date is a coupon date. Short and long first periods (II.B, C, E, F and G) are not implemented, and no record in the copy needs them.
+- "Normal rounding" is read as round half up, an assumption.
+- The order modelled on the worked example is a model, not a statement of how anyone computes.
+- The figures describe the copy taken on 2026-11-26, and records may be corrected later.
+- No CUSIPs.
+- No yield from price, duration, convexity or curves.
+- Built and run on JDK 26 only.
+- The computed expected figures come from a second program, written by a separate AI agent from the same model documents. Both programs were written by AI agents that may share one underlying model. A misreading of the regulation shared by both programs, or a slip written into the model documents both were built from, would pass unnoticed.
+- The regulation's printed examples and tables, transcribed as printed, are the check that depends on neither program. `month-end` and `i-zero` have no printed figure behind them. For a printed figure that the regulation computed from rounded figures (an `agree` line), the number of places asserted comes from a bound that the program computed.
+- That bound carries half a unit of the last printed place of each rounded figure through one step of the calculation only. Where the regulation worked such a figure in turn from another rounded figure, as a_n comes from the rounded v^n, a bound carried through both steps would be wider.
+- The workflow file has not run.
+
+## Next step (not built)
+
+- The worked calculation of one auction with a label on every line, the `example II.D` and `sample` commands, and the tests that guard them.
+- Solving the yield from a price.
+- Long and short first periods.
+
+## Licence and sources
+
+MIT (`LICENSE`). 31 CFR Part 356, Appendix B, sections I.A, I.D, II, II.A and II.D, read from the eCFR, which is an editorial compilation and not the official legal edition. The Fiscal Data API documentation says its data "is offered free, without restriction". See `docs/SOURCES.md`.
