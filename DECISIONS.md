@@ -1911,3 +1911,26 @@ Non-obvious calls made while building this repo, with the date, written by the A
   nothing. The figures are in section 8 of that file, and the README quotes them.
 - The demo timed prints the result sentence, the disclaimer and the hint, without the worked calculation (FR1). The
   rest of the clean-clone pass (B13) was not run again.
+
+### FR4. The clean-clone pass run again after the fix round (2026-11-30)
+
+- Written with Claude Opus 5.5, in a DevOps step after the fix round and after the security review S3. This step did
+  not open the oracle step's scratch folder or the copy made for its checks, and changed no file under `src`,
+  `cases`, `data` or `tools`.
+- `Main` and the classes under `auctions/report` changed after `f62e669`, the commit B13 timed, so the whole pass of
+  B13 was run again, in a fresh `git clone` of `d11967a` in a scratch folder, with JDK 26.0.2.1: `bash ./mvnw -B
+  verify` in Git Bash, a cold-cache build with an empty local repository folder, five runs of `.\mvnw.cmd -B verify`
+  in a row, the demo timing against a `java Hello.java` baseline, `bash ./demo.sh` against `.\demo.cmd`, `git status
+  --porcelain` and the `git ls-files -s` and `--eol` checks. The code at `d11967a` is the code FR3 timed at
+  `2916f4a`.
+- Every build was green with 230 tests, 0 failures, 0 errors and 1 skipped (the drill). The first run of
+  `.\demo.cmd`, which compiles, took 2.205 s; the median of the next three was 0.629 s, against a median of 0.405 s
+  for `java Hello.java`. PASS. Both figures are higher than in FR3, on the same code; this step did not look into
+  why. `bash ./demo.sh` and `.\demo.cmd` gave the same 403 bytes, `git status --porcelain` printed nothing after the
+  runs, `mvnw` and `demo.sh` have mode 100755, and the `--eol` listings are as criterion 20 asks. The figures and
+  commands are in section 9 of `docs/evidence/timings.txt`. The README still quotes the figures of section 8 (FR3).
+- Nothing broke on the clean clone, so no file was changed to make it pass. No code was changed for a timing figure.
+- The workflow file has not been run. Its committed blob is still the same as route-reconcile's at `57cb35e`.
+- Free memory was read before every Maven, demo and java run of this step and was above the floor each time. Other
+  programs were open during the runs, as `timings.txt` says, and none was closed. The scratch folders were deleted
+  after the pass.

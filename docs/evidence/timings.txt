@@ -196,3 +196,141 @@ itself; cmp found no difference, before and after tr -d '\r'.
 
 git status --porcelain in the clone after these runs: no output. Sections 1 to 3, 6 and 7 were not run again in this
 step. The scratch folders were deleted after this record was written.
+
+
+9. Clean-clone pass again, after the final review fix round
+
+Run on 2026-11-30 from 17:24 to 17:29 by an AI agent (Claude Opus 5.5) in a DevOps step after the fix round, in a
+fresh git clone of commit d11967a in C:\scratch\bond-auction-recompute-clone, or in
+C:\scratch\bond-auction-recompute-hello for the baseline, with JDK 26.0.2.1 set as JAVA_HOME and first on PATH for
+every run (java -version: openjdk version "26.0.2.1" 2026-08-18, Temurin-26.0.2.1+1). Main and the classes under
+auctions/report changed after f62e669, the commit of sections 1 to 7, so the whole pass of sections 1 to 7 was run
+again here. The code at d11967a is the code of section 8 (2916f4a): the two commits after it changed only README.md,
+DECISIONS.md and this file. The demo scripts have not changed since f62e669. Nothing broke on the clean clone, so no
+file was changed to make it pass, and no code was changed for a timing figure.
+
+Other programs were open on the machine during every run: Brave, Discord, Steam, a game and the Claude desktop app
+that ran this step. None was closed. No Java process was running when the demo timing started.
+
+Memory guard as in the top lines of this file: free memory was read before every Maven, demo and java run, against a
+floor of 1536 MB, and each reading is given in MB beside its run. No reading was under the floor, so no run waited.
+MAVEN_OPTS was -Xmx512m, every Maven command line also carried "-DargLine=-Xmx512m", and one run went at a time.
+
+9.1 Git Bash, in the clone
+
+bash ./mvnw -B "-DargLine=-Xmx512m" verify   (free memory before: 12859 MB)
+  exit 0, BUILD SUCCESS
+  Tests run: 230, Failures: 0, Errors: 0, Skipped: 1 (the one skipped test is auctions.YieldFromPriceTest)
+  Maven total time 7.048 s, wall time 12.0 s (date before and after), no download
+
+bash ./demo.sh is in 9.5.
+
+9.2 Cold-cache build, PowerShell, in the clone
+
+C:\scratch\bond-auction-recompute-cold-repo was made new and held 0 items before the run.
+.\mvnw.cmd -B "-Dmaven.repo.local=C:\scratch\bond-auction-recompute-cold-repo" "-DargLine=-Xmx512m" verify
+  free memory before: 12853 MB
+  exit 0, BUILD SUCCESS
+  Tests run: 230, Failures: 0, Errors: 0, Skipped: 1
+  Maven total time 38.239 s, wall time 40.2 s (a .NET Stopwatch around the command)
+  193 "Downloaded from" lines, every one from central at https://repo.maven.apache.org; 523 files in the folder after
+
+9.3 Five green runs in a row, PowerShell, in the clone (warm cache)
+
+.\mvnw.cmd -B "-DargLine=-Xmx512m" verify, wall time from a .NET Stopwatch around the command:
+
+  run  free memory before  exit  wall    Maven total time
+  1    12594 MB            0     10.5 s  7.585 s
+  2    12651 MB            0      9.7 s  7.276 s
+  3    12798 MB            0      7.6 s  5.580 s
+  4    12755 MB            0      7.0 s  4.901 s
+  5    12779 MB            0      7.6 s  5.629 s
+
+Every run printed "Tests run: 230, Failures: 0, Errors: 0, Skipped: 1" and "BUILD SUCCESS", with no download.
+git status --porcelain after the five runs: no output.
+
+9.4 Demo timing
+
+Run from 17:27:20 to 17:27:46, after the Maven runs above had finished. Get-Process java found no Java process when
+it started, and target\demo-classes did not exist in the clone. At this commit .\demo.cmd with no arguments prints
+four lines: the result sentence, a blank line, the disclaimer and the hint "more: check, counts".
+
+Free physical memory, (Get-CimInstance Win32_OperatingSystem).FreePhysicalMemory: 13100540 KB before, 13038692 KB
+after the baseline and demo runs (TotalVisibleMemorySize 32667288 KB).
+
+Baseline: a one-line Hello.java in C:\scratch\bond-auction-recompute-hello (not in the repo),
+Measure-Command { java Hello.java }:
+  run 1  0.406 s  exit 0  (free memory before: 12778 MB)
+  run 2  0.405 s  exit 0  (12775 MB)
+  run 3  0.390 s  exit 0  (12788 MB)
+  median 0.405 s
+
+Three runs just before these, whose script block also kept the printed line and the exit code in variables, took
+0.415 s, 0.392 s and 0.382 s, each exit 0 and each printing "Hello". They are not used, so that the baseline is
+timed in the same plain form as the demo.
+
+Demo: Measure-Command { .\demo.cmd } in the clone:
+  first run  2.205 s  exit 0  (12712 MB)  compiles the main sources once (21 class files), then runs the demo
+  run 1      0.562 s  exit 0  (12752 MB)
+  run 2      0.629 s  exit 0  (12738 MB)
+  run 3      0.676 s  exit 0  (12772 MB)
+  median of runs 1 to 3: 0.629 s
+
+Rule as in section 4.
+  first run 2.205 s is under 2 minutes
+  median 0.629 s is under 30 s (1.55 times the baseline median)
+
+Result: PASS.
+
+The baseline and the demo both took longer here than in section 8, on the same code and the same machine
+(baseline median 0.405 s against 0.242 s, demo median 0.629 s against 0.328 s). This step did not look into why.
+
+target\demo-classes\auctions\Main.class LastWriteTimeUtc: 2026-11-30T17:27:43.4540353Z after the first run, and the
+same after run 3, so runs 1 to 3 did not compile again.
+
+9.5 Further demo checks, in the clone
+
+.\demo.cmd with its output sent by cmd /c redirection to a scratch file (free memory before: 12741 MB): exit 0, 403
+bytes in four lines, each ending in a line feed only. Main.class kept the time stamp above.
+
+bash ./demo.sh in Git Bash, output to a scratch file:
+  run 1  (12744 MB before)  exit 0, 2.88 s; it compiled, because demo.sh keeps its own marker
+                            (target/demo-classes/.compiled), which demo.cmd does not write
+  run 2  (12732 MB before)  exit 0, 0.87 s; the Main.class time stamp (17:28:00.836) was unchanged, so no compile
+
+Both demo.sh outputs and the demo.cmd output compared with cmp: no difference once carriage returns were removed
+(tr -d '\r'), and no difference before that either. Each of the three files is the same 403 bytes, with no carriage
+return and no byte outside ASCII.
+
+9.6 Git checks, in the clone
+
+git status --porcelain after the timed demo runs, the demo.cmd capture and the demo.sh runs: no output.
+
+git ls-files -s mvnw demo.sh
+  100755 eba98f9f00412850858126c365f06e4df9aabdf4 0  demo.sh
+  100755 bd8896bf2217b46faa0291585e01ac1a3441a958 0  mvnw
+
+git ls-files --eol mvnw demo.sh data cases
+  27 files, every one i/lf  w/lf  attr/text eol=lf, the same files as in section 6
+
+git ls-files --eol demo.cmd mvnw.cmd
+  i/lf  w/crlf  attr/text eol=crlf  demo.cmd
+  i/lf  w/crlf  attr/text eol=crlf  mvnw.cmd
+
+git ls-files --eol over the whole tree: 147 files, none with i/crlf.
+  82 are i/lf w/lf (attr/text eol=lf): the 27 above, 53 files under src/test/resources/bad and the two files under
+  docs/evidence.
+  1 is i/none w/none: src/test/resources/bad/empty-file/auctions.csv, which is empty.
+  2 are w/crlf by their eol=crlf rule: demo.cmd and mvnw.cmd.
+  62 are i/lf w/crlf with attr/text=auto, for the reason section 6 gives (core.autocrlf is true in the system
+  settings of Git for Windows on this machine). The build, the tests and both demo scripts passed with them so.
+
+9.7 Workflow file
+
+.github/workflows/ci.yml still has the blob 9fbf8bb84b901cf9b78ef285352525db8c6f88a2, last changed in commit d148529.
+Compared with diff against route-reconcile's .github/workflows/ci.yml at commit 57cb35e, read with git show: no
+difference. Section 7 says what it holds. The workflow has not been run. This pass, like the first, ran on one
+Windows 11 machine only, with JDK 26.0.2.1, in Git Bash and PowerShell. It does not cover the workflow's Linux leg or
+its JDK 25, and it is not a run of the workflow's Windows leg either.
+
+The scratch folders of this pass were deleted after this record was written.
