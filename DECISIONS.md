@@ -294,6 +294,124 @@ Non-obvious calls made while building this repo, with the date, written by the A
 - `.\demo.cmd counts` after this step: 1749 Java lines in 28 files, stop line 2650. That is 130 counted lines more
   than after the accrued interest step (B7). It is the size checkpoint: C1 below.
 
+### B9. The classes, the classifier and the headline record (2026-11-30)
+
+- Written with Claude Opus 5.5, after the oracle step's program was committed (O10). This step did not open the
+  oracle step's folder, the copy made for its checks or any copy of its program, `cases/oracle/oracle.py` included.
+- `auctions.check` holds `PriceClass` and `InterestClass`, each class with its printed words from `docs/MODEL.md`
+  section 7 (`words()`); `Outcome`, one record with its trace and its two classes; `Classifier`; and `Headline`.
+- `Classifier.sixPlaceBoundary` is the earliest auction date whose published price string has exactly six decimal
+  places (A8). `Classifier.classify` gives one outcome for each record, in the order of the records, and tries the
+  classes of `docs/MODEL.md` section 7 in their order. Every published figure is compared by value (`compareTo`), so
+  zero-padding it to six or three places changes nothing.
+  - Price: `NOT_PUBLISHED`; then `OUTSIDE_MODEL` (first interest period not `Normal`, or the dated date not prev);
+    then, from the boundary on, the three orders of A2 through `PriceTrace` (`roundedOnce`, `workedOrder`, and
+    `withPublishedInterest` only where accrued interest is published), and else `DIFFERS`. Before the boundary,
+    ((P + A) - A) rounded half up to three places gives `THREE_PLACE` or `THREE_PLACE_DIFFERS`. With no boundary,
+    every price is compared at three places, as `docs/MODEL.md` says.
+  - The trace is present exactly where the price class comes from the formula: the price and the high yield are
+    published and the record fits the model.
+  - Interest, where published: the exact order and the nine-place daily decimal order of A3, through
+    `AccruedInterest`, over the period from the dated date to the issue date. `TIE_LOWER_NEIGHBOUR` is decided on the
+    exact sum: it is a tie at five places (`Fraction.isTieAt(5)`), and the published figure equals the sum less half
+    a unit of the fifth place (1/200000), which is the lower of its two five-place neighbours.
+  - Interest, where not published: the exact sum is 0 exactly when the coupon is 0 or the period has no days, so the
+    two classes are told apart by that test, with no part of the period worked out.
+- `Headline.pick` follows A11. A record has its high yield and price published whenever its price class is not
+  `NOT_PUBLISHED`, so the rule checks the price class and the published accrued interest; the reader refuses a record
+  with no coupon. The most recent record has the latest auction date, then the latest issue date, then the security
+  term first in text order.
+- Readings, where `docs/MODEL.md` and `docs/ASSUMPTIONS.md` do not say what to do. None of them changes A1, A2, A3 or
+  A8.
+  1. A dated date further back than the schedule reaches (B5: 63 half-years before maturity; the reader sets no limit
+     on it). Such a dated date is not prev, so the price class is `OUTSIDE_MODEL`, as `docs/MODEL.md` says, with no
+     trace. Where accrued interest is published, the schedule refuses the accrual period and neither order can be
+     worked out, so the interest class is `NEITHER`. Where it is not published, the class comes from the test above,
+     which needs no schedule: `NOT_PUBLISHED_BUT_ACCRUED` for a coupon above 0.
+  2. A figure too large for a `long`: the nine-place daily decimal of `HalfYearPart` (B7), and the six-place (P + A)
+     and A that `PriceTrace` reads back as whole numbers of millionths for the worked order and the published
+     interest stand-in (B8). An order that cannot be worked out for a record does not match it, and the next class is
+     tried, so the run goes on.
+  3. A list in which no record qualifies for the headline, not even a reopening: `Headline.pick` refuses it with an
+     exception, as A11 names no record for that case. The data file has a record that qualifies (below).
+- Readings 1 and 2 were seen to work with a temporary test of five made-up records, run once and not committed, as it
+  went beyond the minimum set of unit tests: a dated date of 1900-01-15 with accrued interest published
+  (`OUTSIDE_MODEL`, `NEITHER`, no trace) and not published (`OUTSIDE_MODEL`, `NOT_PUBLISHED_BUT_ACCRUED`); a coupon of
+  99999999999999999999 per 100 and a price of 100.5 after the boundary (`DIFFERS`, `NEITHER`); a coupon of
+  1000000000000 with one day accrued in a half-year of 182 days and a published figure of 27472527472.52747, the exact
+  order (`EXACT_ONLY`, as its daily decimal order cannot be worked out); and one record with a six-place price, to
+  set the boundary. The run went on past each of them. The largest `int_rate` in the data file is 6.75 (an `awk` pass
+  in Git Bash).
+- `WholeSliceTest` reads `data/auctions-fixed-rate.csv` with the reader and classifies it, in one test:
+  - one outcome for each record, in order, each holding its record; an outcome holds one price class and one interest
+    class by its type;
+  - every record of a rarer class, written as the class and the record's key, equals the set pinned after the first
+    run. The rarer classes are every class except `ONCE`, `WORKED_ORDER`, `THREE_PLACE`, `BOTH_ORDERS` and
+    `NOT_PUBLISHED_NONE_ACCRUED`, so a rarer class with no record in the pinned set must stay empty;
+  - the headline record (A11): no record of class `WORKED_ORDER` with accrued interest published and an interest class
+    other than `TIE_LOWER_NEIGHBOUR` has a later auction date, and the headline's key and two classes equal the first
+    run's.
+  - The class totals are checked against `docs/NUMBERS.md` in a later step, which writes that file.
+- The first run. A first version of `WholeSliceTest` pinned no key. It printed the counts, the six-place boundary,
+  the total of each class, each record of a rarer class and the headline record, then failed on its empty pin. It was
+  run on JDK 26.0.2.1 with `.\mvnw.cmd -B -q "-DargLine=-Xmx512m" "-Dtest=WholeSliceTest" test`, after free memory
+  was read and was above the floor, and printed:
+
+  ```
+  records 1693 outcomes 1693
+  boundary Optional[2004-09-29]
+  total InterestClass BOTH_ORDERS 990
+  total InterestClass DAILY_DECIMAL_ONLY 1
+  total InterestClass NOT_PUBLISHED_NONE_ACCRUED 701
+  total InterestClass TIE_LOWER_NEIGHBOUR 1
+  total PriceClass NOT_PUBLISHED 8
+  total PriceClass ONCE 1346
+  total PriceClass PUBLISHED_INTEREST 1
+  total PriceClass THREE_PLACE 164
+  total PriceClass WORKED_ORDER 174
+  key DAILY_DECIMAL_ONLY 2026-10-21 19-Year 10-Month 2026-10-23
+  key NOT_PUBLISHED 1998-02-10 3-Year 1998-02-17
+  key NOT_PUBLISHED 1998-02-11 10-Year 1998-02-17
+  key NOT_PUBLISHED 1998-02-12 29-Year 9-Month 1998-02-17
+  key NOT_PUBLISHED 1998-05-12 3-Year 1998-05-15
+  key NOT_PUBLISHED 1998-05-13 10-Year 1998-05-15
+  key NOT_PUBLISHED 1998-08-12 9-Year 9-Month 1998-08-17
+  key NOT_PUBLISHED 1998-08-13 30-Year 1998-08-17
+  key NOT_PUBLISHED 2026-10-21 19-Year 10-Month 2026-10-23
+  key PUBLISHED_INTEREST 2015-09-10 29-Year 11-Month 2015-09-15
+  key TIE_LOWER_NEIGHBOUR 2015-09-10 29-Year 11-Month 2015-09-15
+  headline 2026-10-08 29-Year 10-Month 2026-10-15 WORKED_ORDER BOTH_ORDERS
+  ```
+
+  - The classes it printed no line for had no record: `OUTSIDE_MODEL`, `DIFFERS`, `THREE_PLACE_DIFFERS`,
+    `EXACT_ONLY`, `NEITHER` and `NOT_PUBLISHED_BUT_ACCRUED`. The price totals sum to 1693, and so do the interest
+    totals.
+  - The committed test pins the 11 records of the lines that start with `key`, and the headline's key and classes.
+  - The classifier was then shortened to fit this step's line limit, with no change to what it computes. The
+    committed test, run on the committed code, passes with the pins of that first run.
+- The cross-field check of `docs/MODEL.md` section 7: the one `PUBLISHED_INTEREST` record, the reopening auctioned on
+  2015-09-10, has the interest class `TIE_LOWER_NEIGHBOUR`. The check holds on the first run, and nothing is logged
+  under it. Its own test is a later step's.
+- The two records named in A2(c) and A3(b) are the run's one `PUBLISHED_INTEREST` record (auctioned on 2015-09-10)
+  and its one `DAILY_DECIMAL_ONLY` record (auctioned on 2026-10-21).
+- The test was seen to fail for the right reasons with two temporary changes, each run once and not committed: the
+  published interest stand-in and the tie test switched off (`WholeSliceTest` failed with the 2015-09-10 record in
+  `DIFFERS` and `NEITHER`), and `Headline` taking the least recent record in place of the most recent (it failed at
+  the headline check, on `2005-06-09 9-Year 11-Month 2005-06-15`).
+- Size. Counted lines of the new files, by an awk copy of the `LineCounter` rule: `Classifier` 78, `Headline` 22,
+  `InterestClass` 17, `PriceClass` 15 and `Outcome` 6 (138 main), and `WholeSliceTest` 46: 184 in all. This step's
+  line limit, set in its brief kept outside this repo, was 185. To keep inside it, the six-place boundary, the list of
+  outcomes and the headline search are short streams, two class constants share a line where they fit, and the price
+  class and the interest class are each chosen by a chain of conditions, one class to a line.
+- Cut order (C2): no unit test beyond the minimum set was written. The classifier's own unit tests and the
+  cross-field test are later steps.
+- `docs/ASSUMPTIONS.md` was added in `fd7bc94`, an ancestor of the commit that adds `Classifier`.
+- `.\mvnw.cmd -B verify`: BUILD SUCCESS, 180 tests, 0 failures, 0 errors, 0 skipped (the 179 of C2 and
+  `WholeSliceTest`). Free memory was read before every Maven and demo run of this step and was above the floor each
+  time.
+- `.\demo.cmd counts` after this step: 1801 Java lines in 33 files, stop line 2650. That is 184 counted lines more
+  than after the removal in C2 (1617).
+
 ## Size checkpoint
 
 ### C1. 1749 counted lines at core green, over 1,650: the cut order applies (2026-11-30)
