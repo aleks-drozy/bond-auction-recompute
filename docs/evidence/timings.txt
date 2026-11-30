@@ -154,3 +154,45 @@ then ./demo.sh, both in bash; actions/upload-artifact pinned the same way (v6.0.
 The workflow has not been run. This pass ran on one Windows 11 machine only, with JDK 26.0.2.1, in Git Bash and
 PowerShell. It does not cover the workflow's Linux leg or its JDK 25, and it is not a run of the workflow's Windows
 leg either.
+
+
+8. Demo timing again, after the final review fix round
+
+Run on 2026-11-30 from 16:47:24 to 16:47:27 by an AI agent (Claude Opus 5.5) in the fix round after the final review,
+in a fresh git clone of commit 2916f4a in C:\scratch\bond-auction-recompute-fix-clone, with JDK 26.0.2.1 set as
+JAVA_HOME and first on PATH (java -version: openjdk version "26.0.2.1" 2026-08-18). At this commit .\demo.cmd with no
+arguments prints four lines: the result sentence, a blank line, the disclaimer and the hint. It does not yet print
+the worked calculation (DECISIONS.md, FR1). Get-Process java found no Java process when the timing started, and
+target\demo-classes did not exist in the clone. Free memory was read before every run and is given beside it. Other
+programs were open on the machine, as in section 4, and none was closed.
+
+Baseline: Measure-Command { java Hello.java }, a one-line Hello.java in C:\scratch\bond-auction-recompute-fix-hello
+(not in the repo):
+  run 1  0.243 s  exit 0  (free memory before: 19808 MB)
+  run 2  0.242 s  exit 0  (19811 MB)
+  run 3  0.232 s  exit 0  (19828 MB)
+  median 0.242 s
+
+Demo: Measure-Command { .\demo.cmd } in the clone:
+  first run  1.106 s  exit 0  (19825 MB)  compiles the main sources once (21 class files), then runs the demo
+  run 1      0.384 s  exit 0  (19768 MB)
+  run 2      0.328 s  exit 0  (19684 MB)
+  run 3      0.321 s  exit 0  (19678 MB)
+  median of runs 1 to 3: 0.328 s
+
+Rule as in section 4.
+  first run 1.106 s is under 2 minutes
+  median 0.328 s is under 30 s (1.36 times the baseline median)
+
+Result: PASS.
+
+target\demo-classes\auctions\Main.class LastWriteTimeUtc: 2026-11-30T16:47:26.0053426Z after the first run, and the
+same after run 3, so runs 1 to 3 did not compile again.
+
+bash ./demo.sh in Git Bash, output to a scratch file (19698 MB before): exit 0. It compiled again, because demo.sh
+keeps its own marker, as section 5 says. .\demo.cmd through cmd /c redirection to a scratch file (19706 MB before):
+exit 0. Both files are 403 bytes, each line ending in a line feed only, because Main now ends each printed line
+itself; cmp found no difference, before and after tr -d '\r'.
+
+git status --porcelain in the clone after these runs: no output. Sections 1 to 3, 6 and 7 were not run again in this
+step. The scratch folders were deleted after this record was written.

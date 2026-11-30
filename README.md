@@ -74,6 +74,8 @@ Accrued interest per $1,000:
 
 Exit codes: 0 on success, whatever the classes; 2 for bad usage or a refused file, with one line naming the file, the line and the problem; 3 from the demo scripts when the JDK check or the compile fails.
 
+Timings, from `docs/evidence/timings.txt` (section 8): the median of three demo runs was 0.328 s, beside 0.242 s for `java Hello.java` on the same machine. The first run, which compiles the sources once, took 1.106 s.
+
 ## Limits
 
 - Fixed-rate notes and bonds only, with no bills, inflation-protected securities or floating-rate notes.

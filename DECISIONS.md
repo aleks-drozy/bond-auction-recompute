@@ -1789,3 +1789,14 @@ Non-obvious calls made while building this repo, with the date, written by the A
   2028-08-30), and `ScheduleGoldenTest` reads every line of that file.
 - What went with `CouponScheduleTest` and has no committed test is the schedule's refusals: a date on or after
   maturity, a date off the schedule, an end before its start, and the limit of 63 half-years on the search.
+
+### FR3. The demo timed again (2026-11-30)
+
+- Written with Claude Opus 5.5, in the fix round after the final review, after the commit `2916f4a` of FR1.
+- In a fresh `git clone` of `2916f4a` in a scratch folder, with JDK 26.0.2.1, by the timing rule of section 4 of
+  `docs/evidence/timings.txt`: the first run of `.\demo.cmd`, which compiles, took 1.106 s; the median of the next
+  three was 0.328 s, against a median of 0.242 s for `java Hello.java`. PASS. `Main.class` kept its time stamp over
+  the three runs, `bash ./demo.sh` gave the same 403 bytes as `.\demo.cmd`, and `git status --porcelain` printed
+  nothing. The figures are in section 8 of that file, and the README quotes them.
+- The demo timed prints the result sentence, the disclaimer and the hint, without the worked calculation (FR1). The
+  rest of the clean-clone pass (B13) was not run again.
