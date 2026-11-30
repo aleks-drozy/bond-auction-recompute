@@ -6,19 +6,29 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import auctions.GoldenCases;
 import auctions.dates.CouponSchedule;
 import auctions.exact.Fraction;
+import auctions.report.TracePrinter;
 import java.io.IOException;
 import java.nio.file.Files;
+import java.nio.file.Path;
 import java.time.LocalDate;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 
 /**
  * Every figure of cases/II.D/trace.txt, written by the oracle step, is the figure this repo's code gives, at the places
- * the file shows it. Two of them, the price rounded once and the exact-order accrued interest per $1,000, are not
- * printed in the regulation, so for those two this shows that two programs agree, and no more. Comparing the whole
- * file with the printed trace waits for the trace printer, which is not built (DECISIONS.md).
+ * the file shows it, and example II.D printed in the example form is that file once carriage returns are removed:
+ * every line, the line count and the final line feed. Two of its figures, the price rounded once and the exact-order
+ * accrued interest per $1,000, are not printed in the regulation, so for those two this shows that two programs agree,
+ * and no more.
  */
 class TraceGoldenTest {
+
+    @Test
+    void exampleIIDPrintedInTheExampleFormIsTraceTxt() throws IOException {
+        Path folder = GoldenCases.ROOT.resolve("II.D");
+        assertEquals(Files.readString(folder.resolve("trace.txt"), UTF_8).replace("\r", ""),
+                TracePrinter.example("II.D", folder));
+    }
 
     @Test
     void everyFigureOfTheTraceOfExampleIIDIsTheFigureTheCodeGives() throws IOException {
