@@ -34,9 +34,9 @@ Run it with `.\demo.cmd` on Windows or `./demo.sh` elsewhere. Tested on JDK 26 o
 
 **The data.** `data/auctions-fixed-rate.csv` is a dated public copy of the US Treasury's auction results for fixed-rate notes and bonds, taken from the Fiscal Data service on 2026-11-26 and converted to CSV once, outside this repo, with one column dropped: the CUSIP identifiers, which are licensed by a third party. Every other field is kept byte for byte as published. `docs/SOURCES.md` gives the query, the licence and the hash of the file.
 
-**The calculation.** For each auction the price per 100 is rebuilt from the published high yield with the formula of 31 CFR Part 356, Appendix B, section II.D (II.A when the issue date is a coupon date). C is the coupon per 100 a year and i the high yield as a decimal. r is the days from the issue date to the next coupon date, and s the days in that half-year. n is the number of full half-years after the next coupon. v^n is 1 / (1 + i/2)^n, a_n is (1 - v^n) / (i/2), and A, the interest accrued per 100, is ((s - r)/s)(C/2). The formula gives (P + A), the price with interest, and P is what is left after A.
+**The calculation.** For each auction the price per 100 is rebuilt from the published high yield with the formula of 31 CFR Part 356, Appendix B, section II.D (II.A when the issue date is a coupon date). The block at the top of this page is that calculation for the headline record that `docs/ASSUMPTIONS.md` A11 picks: in short, the most recent auction whose price matches only in the order modelled on the worked example, with its coupon, yield, price and accrued interest all published. Each line holds one figure, with its symbol and a plain label. C is the coupon per 100 a year and i the high yield as a decimal. r is the days from the issue date to the next coupon date, and s the days in that half-year. n is the number of full half-years after the next coupon. v^n is 1 / (1 + i/2)^n, a_n is (1 - v^n) / (i/2), and A, the interest accrued per 100, is ((s - r)/s)(C/2). The formula gives (P + A), the price with interest, and P is what is left after A. A figure marked `(10 places)` is the exact value rounded half up to ten places for display; the calculation keeps it exact. The last three lines set two computed prices and the accrued interest per $1,000 beside the published figures and say `same` or `differs`.
 
-**The orders.** The regulation says the price is rounded to six places, and its worked example rounds (P + A) and A to six places before it subtracts them. So a price is worked in two orders: rounded once, ((P + A) - A) rounded to six places (section II, the definition of P), and an order modelled on the worked example, (P + A) and A each rounded to six places first (II.D, Resolution). A third, the published interest stand-in, subtracts the published accrued interest instead of A. Accrued interest per $1,000 is worked in two orders from section I.D: the exact sum rounded to five places, and the nine-place daily decimals of Table 2 multiplied by the days. "Normal rounding" is read as round half up, an assumption (`docs/ASSUMPTIONS.md` A1). These orders were fixed in `docs/ASSUMPTIONS.md` before this repo's first run on the data, after an exploratory comparison of the same copy made outside this repo; the published interest stand-in and the daily decimal order were added or kept to account for named records.
+**The orders.** The regulation says the price is rounded to six places, and its worked example rounds (P + A) and A to six places before it subtracts them. So a price is worked in two orders: rounded once, ((P + A) - A) rounded to six places (section II, the definition of P), and an order modelled on the worked example, (P + A) and A each rounded to six places first (II.D, Resolution). A third, the published interest stand-in, subtracts the published accrued interest instead of A. In the block at the top, the price rounded once differs from the published price, and the order modelled on the worked example gives the same figure. Accrued interest per $1,000 is worked in two orders from section I.D: the exact sum rounded to five places, and the nine-place daily decimals of Table 2 multiplied by the days. "Normal rounding" is read as round half up, an assumption (`docs/ASSUMPTIONS.md` A1). These orders were fixed in `docs/ASSUMPTIONS.md` before this repo's first run on the data, after an exploratory comparison of the same copy made outside this repo; the published interest stand-in and the daily decimal order were added or kept to account for named records.
 
 **The classes.** Each auction gets one price class and one accrued interest class, the first order that matches naming the class. Price strings in the copy drop trailing zeros, and six-place prices begin on one date, the six-place boundary. From that date on a price is compared at six places; before it, at three.
 
@@ -55,6 +55,9 @@ More in `docs/MODEL.md`, `docs/FORMAT.md`, `docs/ASSUMPTIONS.md` and `docs/SOURC
 - Every record of the data file goes through the classifier in `WholeSliceTest`. The keys of the rarer classes are pinned from the first run, recorded in `DECISIONS.md`, and the six-place boundary and the class totals must equal those in `docs/NUMBERS.md`.
 - Four contrasts in `ContrastTest`, each the model with one choice changed, pin the named records for which each gives a different figure: the formula in binary floating point, the rounded-once order alone, a coupon schedule without the end-of-month rule, and rounding half to even.
 - `FractionTest` compares `Fraction` with `BigDecimal` at 200 significant digits in seeded runs, and says how many runs found no disagreement and how many used randomness.
+- `TraceGoldenTest` prints example II.D in the layout of the block at the top and compares it with `cases/II.D/trace.txt`: every line, the line count and the final line feed, once carriage returns are removed. It also compares each figure in that file with the figure the code gives.
+- `TracePrinterTest` prints the calculation of every record in the data file that has one, and checks that each is 15 lines, none longer than 100 characters and none ending in a space. It also checks fixed cases: the headline record, a record before the six-place boundary, a new issue with no published accrued interest, example II.D and a made-up record with the widest figures.
+- `ReadmeBlocksTest` checks that the block and the result sentence at the top of this page are what `sample` prints now, and that `docs/NUMBERS.md` is what `counts` prints now. `ReadmeFirstScreenTest` checks the layout of this page above its first heading, and `AsciiOutputTest` checks that every command prints ASCII only and exits with its own code.
 - Each folder under `src/test/resources/bad/` holds one file that the reader must refuse, with the refusal it must give.
 - Where a test and a case file disagreed, the disagreement and what was done are logged in `DECISIONS.md`.
 
@@ -87,13 +90,13 @@ Accrued interest per $1,000:
 
 - `demo` (or no argument): the worked calculation of the headline record and the result sentence, as at the top of this page, then the disclaimer and a hint.
 - `check [csv]`: the class totals for price and accrued interest, one line each with its words and count, then the result sentence. It reads `data/auctions-fixed-rate.csv`, or the file named, and writes no file.
-- `example II.D`: the regulation's worked example II.D in the same layout, with the figures it prints, from `cases/II.D/inputs.txt`. `TraceGoldenTest` checks that its output equals `cases/II.D/trace.txt`.
+- `example II.D`: the regulation's worked example II.D in the same layout, from `cases/II.D/inputs.txt` and the price the regulation prints in `cases/II.D/expected.txt`. A and (P + A) are shown at the six places the regulation prints, and `printed` takes the place of `published`. `TraceGoldenTest` checks that its output equals `cases/II.D/trace.txt`. No other example name is accepted.
 - `sample`: the worked calculation and the result sentence at the top of this page.
 - `counts`: the text of `docs/NUMBERS.md`.
 
-Exit codes: 0 on success, whatever the classes; 2 for bad usage or a refused file, with one line naming the file, the line and the problem; 3 from the demo scripts when the JDK check or the compile fails.
+Exit codes: 0 on success, whatever the classes; 2 for bad usage, which prints the usage line `usage: [demo] | check [csv] | example II.D | sample | counts`, or for a refused file, with one line naming the file, the line and the problem; 3 from the demo scripts when the JDK check or the compile fails.
 
-Timings, from `docs/evidence/timings.txt` (section 8): the median of three demo runs was 0.328 s, beside 0.242 s for `java Hello.java` on the same machine. The first run, which compiles the sources once, took 1.106 s.
+Timings, from `docs/evidence/timings.txt`, were taken before the demo printed the worked calculation, and have not been taken again since. In the latest pass (section 9.4) the median of three demo runs was 0.629 s, beside 0.405 s for `java Hello.java` on the same machine, and the first run, which compiles the sources once, took 2.205 s. An earlier pass on the same code (section 8) gave 0.328 s beside 0.242 s, and 1.106 s for the first run.
 
 ## Limits
 
@@ -104,6 +107,7 @@ Timings, from `docs/evidence/timings.txt` (section 8): the median of three demo 
 - The figures describe the copy taken on 2026-11-26, and records may be corrected later.
 - No CUSIPs.
 - No yield from price, duration, convexity or curves.
+- The worked calculation is printed for the headline record and for example II.D only. No command prints it for another auction, though `TracePrinterTest` prints it for every record that has one.
 - Built and run on JDK 26 only.
 - The computed expected figures come from a second program, written by a separate AI agent from the same model documents. Both programs were written by AI agents that may share one underlying model. A misreading of the regulation shared by both programs, or a slip written into the model documents both were built from, would pass unnoticed.
 - The regulation's printed examples and tables, transcribed as printed, are the check that depends on neither program. `month-end` and `i-zero` have no printed figure behind them. For a printed figure that the regulation computed from rounded figures (an `agree` line), the number of places asserted comes from a bound that the program computed.
@@ -114,6 +118,7 @@ Timings, from `docs/evidence/timings.txt` (section 8): the median of three demo 
 
 - Solving the yield from a price.
 - Long and short first periods.
+- A command that prints the worked calculation of any one auction in the copy.
 
 ## Licence and sources
 

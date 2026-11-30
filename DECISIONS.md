@@ -1987,3 +1987,24 @@ On 2026-11-30 the person who commissioned this repo raised the line cap from 3,0
 - Not done in this step: the security review of `Main` and the printers that FR1 item 8 asks for needs a separate
   review step, and acceptance and the demo timing were not run again. The timings in the README and in
   `docs/evidence/timings.txt` are those of the demo before it printed the trace.
+
+### L2. The README written from the finished code (2026-11-30)
+
+- Written with Claude Opus 5.5, in the step after L1. This step did not open the oracle step's scratch folder or the
+  copy made for its checks, and changed nothing under `cases/`, `data/`, `src/` or `tools/`. JDK 26.0.2.1. Free memory
+  was read before every Maven and demo run of this step and was above the floor each time.
+- The block and the result sentence at the top of the README are as `.\demo.cmd sample` prints them, and
+  `docs/NUMBERS.md` is as `.\demo.cmd counts` prints it, so neither needed a change.
+- "How it works" now says what the block at the top is (the headline record of A11), what `(10 places)` marks, what
+  the last three lines compare, and that in the block the price rounded once differs while the worked-example order
+  gives the same figure. "How the results were checked" adds `TraceGoldenTest`, `TracePrinterTest`,
+  `ReadmeBlocksTest`, `ReadmeFirstScreenTest` and `AsciiOutputTest`. "Commands" says what `example II.D` reads and
+  shows, and gives the usage line. The timing line says the timings were taken before the demo printed the trace, and
+  quotes section 9.4 of `docs/evidence/timings.txt` beside section 8. "Limits" adds that the trace is printed for the
+  headline record and example II.D only, and "Next step" a command that prints it for any one auction. The first
+  screen, the role line, the disclaimer and the five checking bullets are unchanged.
+- Every part of the stop line that lives in this repo is built and green, so the README has no paragraph saying the
+  repo is not finished.
+- Not done in this step: the demo timing and the security review of `Main` and the printers (L1).
+- `.\mvnw.cmd -B verify`: BUILD SUCCESS, 236 tests, 0 failures, 0 errors, 1 skipped (the drill). Counted lines: 2927
+  in 53 files, stop line 3000 (`.\demo.cmd counts`).
