@@ -854,3 +854,41 @@ Non-obvious calls made while building this repo, with the date, written by the A
 - Done: the class comment of `src/test/java/auctions/dates/CouponScheduleTest.java` now reads "Unit cases written
   from", the change O4 left for a later commit, made with Claude Opus 5.5 after `.\mvnw.cmd -B verify` ran green under
   the memory guard (46 tests, 0 failures, 0 errors, 0 skipped). B5 keeps its words.
+
+### O10. The oracle step's program was committed after the price code (2026-11-30)
+
+- Written with Claude Opus 5.5, at the size checkpoint (C1). The program was copied in and its SHA-256 and line count
+  taken. Its text was not read, and it was not run.
+- The commits that add the two classes exist. `git log --diff-filter=A` names `bac64d1`
+  (`feat: accrued interest in both orders, checked against the golden cases`) as the commit that added
+  `src/main/java/auctions/formula/AccruedInterest.java`, and `14d6c25`
+  (`feat: price formula and its trace, checked against the golden cases`) as the commit that added
+  `src/main/java/auctions/formula/PriceFormula.java`. Both come after `94d6517`, which added the cases.
+- The golden tests, run first on JDK 26.0.2.1 with free memory read first and above the floor:
+  `.\mvnw.cmd -B "-Dtest=*GoldenTest" test` printed BUILD SUCCESS, 142 tests, 0 failures, 0 errors, 0 skipped
+  (`ScheduleGoldenTest` 78, `AccruedInterestGoldenTest` 36, `PriceGoldenTest` 28).
+- The SHA-256 check, in Git Bash from this repo's root. `sha256sum /c/scratch/bond-auction-recompute-oracle/oracle.py`
+  printed `1f090fad723bf3ec7e64dda97b3b5ae565372c9eeedd0d4b556085527f8d29c9`, equal to the value recorded in O8, taken
+  at the checks before copy-back (O6). No change to the program has been logged since, so that value is the record.
+- Then:
+
+  ```
+  cp /c/scratch/bond-auction-recompute-oracle/oracle.py cases/oracle/oracle.py
+  git add cases/oracle/oracle.py
+  ```
+
+  After `git add`, `git ls-files --eol cases/oracle` shows `i/lf` and `w/lf` for `cases/oracle/oracle-output.txt` and
+  `cases/oracle/oracle.py`. `sha256sum cases/oracle/oracle.py`, and `sha256sum` of its staged copy read with
+  `git show`, each still print the recorded value. `wc -l` prints 334, as in O6.
+- No search was run again on the program. It was searched at the checks before copy-back (O6, check 4, which passed),
+  and the SHA-256 shows it is the same file.
+- Which model wrote which code: the program was written by Claude Fable 5.2 (O8). The accrued-interest code
+  (`bac64d1`, B7) and the price code (`14d6c25`, B8) were written with Claude Opus 5.5, and each of those commits
+  carries that model's co-author line.
+- The sessions that wrote the accrued-interest and price code were not given the program. Their briefs held no copy
+  of it and told them not to open the oracle step's folder, the copy made for its checks or any copy of the program,
+  and B7 and B8 record that they did not. That was an instruction to agents, not an enforced barrier. The files under
+  `cases/` were their only view of the oracle step.
+- After the commit, `git ls-files cases/oracle` prints exactly `cases/oracle/oracle-output.txt` and
+  `cases/oracle/oracle.py`. Nothing in the build, the tests or the demo runs the program.
+- The commit: `test: the oracle step's own program, added after the price code`.
