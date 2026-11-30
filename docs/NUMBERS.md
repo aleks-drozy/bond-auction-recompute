@@ -3,11 +3,11 @@
 Printed by the `counts` command. ReadmeBlocksTest fails the build when this file differs.
 
 ```text
-Java lines (non-blank, non-comment, src/main, src/test and tools): 2635 in 49 files (cap 3000)
+Java lines (non-blank, non-comment, src/main, src/test and tools): 2635 in 49 files (cap 3350)
 Drill headroom: 200 lines held back for practice drills
 Size slack: 150 lines kept unused for later fixes
-Build limit: 2800 lines (cap less drill headroom)
-Stop line: 2650 lines (build limit less size slack)
+Build limit: 3150 lines (cap less drill headroom)
+Stop line: 3000 lines (build limit less size slack)
 Longest line: 120 characters at src/main/java/auctions/report/LineCounter.java:134 (limit 120)
 Largest class: 163 lines in src/test/java/auctions/exact/FractionTest.java (limit 200)
 ```

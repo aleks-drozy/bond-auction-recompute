@@ -24,7 +24,7 @@ import java.util.stream.Stream;
  */
 public final class LineCounter {
 
-    public static final int MAX_TOTAL_LINES = 3000;
+    public static final int MAX_TOTAL_LINES = 3350;
     public static final int MAX_LINE_LENGTH = 120;
     public static final int MAX_CLASS_LINES = 200;
     /** Lines held back below the cap for drills. StructureTest fails above MAX_TOTAL_LINES less this. */

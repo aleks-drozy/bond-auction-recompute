@@ -18,12 +18,12 @@ class CountsTest {
         assertEquals(7, lines.length, block);
         assertTrue(lines[0].startsWith("Java lines (non-blank, non-comment, src/main, src/test and tools): "), block);
         assertTrue(lines[0].contains(": " + totals.codeLines() + " in " + totals.files() + " files"), block);
-        assertTrue(lines[0].endsWith(" files (cap 3000)"), block);
+        assertTrue(lines[0].endsWith(" files (cap 3350)"), block);
         // written out in full, so a changed limit fails here; a drill that sets the headroom to 0 changes these lines
         assertEquals(List.of("Drill headroom: 200 lines held back for practice drills",
                 "Size slack: 150 lines kept unused for later fixes",
-                "Build limit: 2800 lines (cap less drill headroom)",
-                "Stop line: 2650 lines (build limit less size slack)"), List.of(lines).subList(1, 5));
+                "Build limit: 3150 lines (cap less drill headroom)",
+                "Stop line: 3000 lines (build limit less size slack)"), List.of(lines).subList(1, 5));
         String longestAt = " characters at " + totals.longestLineAt() + " (limit";
         assertTrue(lines[5].startsWith("Longest line: " + totals.longestLine() + longestAt), block);
         String largestIn = " lines in " + totals.largestClassFile() + " (limit";

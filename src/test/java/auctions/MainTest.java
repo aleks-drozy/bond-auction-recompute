@@ -69,10 +69,10 @@ class MainTest {
     @Test
     void countsPrintsDocsNumbersWithTheStopLineAndExitsZero() {
         List<String> counts = lines(REPO, "counts");
-        assertEquals(List.of("# Numbers", "Stop line: 2650 lines (build limit less size slack)"),
+        assertEquals(List.of("# Numbers", "Stop line: 3000 lines (build limit less size slack)"),
                 List.of(counts.get(0), counts.get(9)));
         assertTrue(counts.get(5).startsWith("Java lines (non-blank, non-comment, src/main, src/test and tools): ")
-                && counts.get(5).endsWith(" (cap 3000)"), counts.get(5));
+                && counts.get(5).endsWith(" (cap 3350)"), counts.get(5));
     }
 
     @Test

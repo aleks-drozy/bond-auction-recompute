@@ -1935,3 +1935,7 @@ Non-obvious calls made while building this repo, with the date, written by the A
   programs were open during the runs, as `timings.txt` says, and none was closed. The scratch folders were deleted
   after the pass.
 - 2026-11-30: Final review: five reviewers, average 5.4, 0 of 5 approve; not approved.
+
+## Size limit raised
+
+On 2026-11-30 the person who commissioned this repo raised the line cap from 3,000 to 3,350, so that the output layer fits. The drill headroom (200) and the size slack (150) are unchanged, so the stop line moves from 2,650 to 3,000.
