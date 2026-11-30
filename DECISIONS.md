@@ -1678,6 +1678,117 @@ Non-obvious calls made while building this repo, with the date, written by the A
    Main code holds neither.
 10. Minor, the local account folder in O5: no change, as the finding says.
 
+### S3. Security review of the main code changed after S1, at fffd602 (2026-11-30)
+
+- Written with Claude Opus 5.5, in a separate review step that wrote none of the code it reviews. This step changed
+  no file but this one. It did not open the oracle step's scratch folder or the copy made for its checks. Nothing
+  under `cases/` changed after S1.
+- Scope: the files under `src/main` changed since `d3ab218`, the commit that added S1, in `94bedb3` (the review fixes
+  of F1 and S2) and `2916f4a` (the fix round after the final review, FR1): `Main`, `Classifier`, `Headline`,
+  `Auction`, `AuctionCsvReader`, `RowRules`, `CouponSchedule`, `Fraction`, `HalfYearPart`, `PriceTrace`, `Counts`
+  and `LineCounter`, and the new `Numbers` and `SampleOutput`. Nothing under `tools/`, the demo scripts, `pom.xml`,
+  the Maven Wrapper or the workflow file changed in that range. The focus is the one S1 names. The draft of the
+  output layer kept outside this repo (FR1) was not read.
+- How. In a fresh clone of `fffd602` in the scratch folder `C:\scratch\bond-auction-recompute-review-security2`, on
+  JDK 26.0.2.1, `.\mvnw.cmd -B "-DargLine=-Xmx512m" verify` printed BUILD SUCCESS, 230 tests, 0 failures, 0 errors,
+  1 skipped. A probe program kept outside this repo, compiled against the clone's `target/classes`, called
+  `Main.run` with crafted arguments and with files it wrote into the scratch folder; the `check` command was also run
+  as its own JVM. The figures below are from those runs. Free memory was read before every Maven, javac and java run
+  and was above the floor each time. The scratch folder was deleted afterwards.
+- Findings: 0 major and 4 minor, each with its file, the issue and the fix wanted. None is fixed in this step.
+
+#### Findings
+
+1. Minor. `src/main/java/auctions/Main.java`, line 66, with `src/main/java/auctions/report/LineCounter.java`, line 60.
+   - Issue: when there is no source tree to count, `counts` prints the exception message with only its backslashes
+     changed. `LineCounter` builds that message from the absolute paths of `src` and `tools`, so the line holds the
+     whole path of the folder the command ran on, and no printable-ASCII rule is used on it. The probe ran
+     `counts` on an empty folder whose name held a non-ASCII letter: exit 2, and the line held that letter. A fresh
+     clone of this repo under such a folder failed `MainTest`, 1 of its 5 tests
+     (`countsOnAFolderWithNoSourceTreeAndAnUnknownCommandExitTwo`, at its ASCII check), so the build cannot pass
+     there. On Linux a folder name may hold a line feed or an escape character, which would split the line or reach
+     the terminal as a control sequence: the case S1 finding 2 closed for file names.
+   - Fix wanted: print a fixed line with no path, such as "counts: no Java source tree to count here (run it from
+     the repo root)", with exit 2, as the `InvalidPathException` branch does, and have `MainTest` assert that whole
+     line. No counted line more.
+2. Minor. `src/main/java/auctions/Main.java`, line 48.
+   - Issue: `check` opens the path as typed. On Windows a network path such as `\\host\share\auctions.csv` makes the
+     operating system contact that host over its file-sharing protocol at the first file call
+     (`Files.isSymbolicLink`), before any rule of the reader applies, and Windows may offer the user's sign-in to
+     that host. So the one input that comes from the command line can make a run reach the network, though the code
+     opens no connection of its own. Read from the code, not run: this step made no network call.
+   - Fix wanted: no code change under the stop line. One sentence in `docs/FORMAT.md` section 2 and in the README's
+     line for `check`: a path given to `check` is opened as given, so a network path is read over the network. If
+     lines allow later: refuse a path whose root starts with two separators, with a fixed line and exit 2, before any
+     file call.
+3. Minor. `src/main/java/auctions/data/AuctionCsvReader.java`, line 33.
+   - Issue: a path with no last name gives the name `null` in the refusal line. In the probe, `check C:\` printed
+     `null line 0: not a regular file` and `check \\.\NUL` printed `null line 0: no such file`, and `check ""`
+     printed a refusal line that starts with a space. Each is still one line of printable ASCII with exit 2, so this
+     is a matter of wording, not of exposure.
+   - Fix wanted (optional): where `getFileName()` is null or empty, show the whole path through `RowRules.shown`.
+4. Minor, open from S1 finding 1. `src/main/java/auctions/Main.java` and the parts of the command line not built.
+   - Issue: S1 finding 1 is met for `check [csv]` (below). `example II.D`, `sample`, `TracePrinter` and the
+     main-side reader of the case files are still not built (FR1), so they have not been reviewed. `Headline` is not
+     called from main code yet, and `Headline.pick` throws `IllegalArgumentException` when no record qualifies, which
+     no command catches.
+   - Fix wanted: once any of them is committed, rerun this review on the new and changed classes before acceptance is
+     run again. The points of S1 finding 1 for `example` stand, and a command that calls `Headline.pick` turns its
+     refusal into one line and exit 2.
+
+#### Checked, with no finding
+
+- `check [csv]`, the one place where a typed path reaches the reader. An `InputException` gives its one refusal line
+  and exit 2; an `InvalidPathException` gives the fixed line "check: the file name is not a valid path here" and
+  exit 2, with the name not echoed. In the probe: a missing file whose name held a non-ASCII letter gave
+  `n?te.csv line 0: no such file`; a folder, `NUL`, `CON` and `\\.\NUL` were refused at line 0 before any byte was
+  read; a name holding a NUL character, and the data file's name with an alternate data stream suffix, gave the fixed
+  line; a file one byte over 2,097,152 bytes was refused by its size. Run as its own JVM, `check` with an invalid
+  name, a refused file and a good file exited 2, 2 and 0, with nothing on the error stream. No other argument builds
+  a path, and an unknown command or an extra argument prints the usage line with exit 2.
+- No exception escapes on an accepted file. Three seeds, 40 files of 500 random rows each that keep the format rules
+  (four-digit years from 0000 on, maturities from 6 months to 31 years after issue, month-end maturities, dated dates
+  at prev, on the issue date, up to 400 days back or as far back as year 0000, decimals of up to 20 characters and 12
+  places, and prices set to an order's value for some records): 120 files and 60,000 records, each file through
+  `Main.run` with `check`. Every run exited 0 and printed printable ASCII only, and nothing was thrown.
+  `Headline.pick`, called on each list, raised nothing. The classes reached were the price classes `ONCE`,
+  `WORKED_ORDER`, `DIFFERS`, `THREE_PLACE_DIFFERS`, `NOT_PUBLISHED` and `OUTSIDE_MODEL`, and the interest classes
+  `BOTH_ORDERS`, `EXACT_ONLY`, `NEITHER`, `NOT_PUBLISHED_BUT_ACCRUED` and `NOT_PUBLISHED_NONE_ACCRUED`.
+  `Classifier` now catches only the schedule's refusal of a dated date it cannot reach, around
+  `AccruedInterest.exactPer1000`; the daily decimal order then works on the same period, already split.
+- `BigInteger` growth. `Fraction.roundedHalfUp` goes through the same private method as `roundHalfUp`, which keeps
+  the limit of 0 to 200 places, and `pow` keeps its exponents of 0 to 200. `PriceTrace` and `HalfYearPart` no longer
+  read a value back through a `long`, so every order is worked out exactly for every record the reader makes. A file
+  of 5,000 crafted rows (915,291 bytes), each with a coupon, a high yield and accrued interest of 20 characters and
+  12 places, a maturity 31 years after issue and the dated date at prev, so that every row has a trace over the
+  longest schedule: `check` run with `java -Xmx64m` exited 0 in 9,089 ms, with nothing on the error stream.
+  `withPublishedInterest` refuses a figure of more than 12 places or 20 digits before writing it out (S2, finding 6);
+  the reader cannot make such a figure.
+- Row and field limits. A file of 2,097,152 bytes whose data line is all commas: `check` run with `java -Xmx64m`
+  refused it as "19 fields expected, found 2096861", exit 2 in 1,012 ms, with nothing on the error stream; the commas
+  are counted before the line is split (S2, finding 5). A file whose data line holds 18 commas and a first field of
+  about 2 MB was refused as "security_type is longer than 32 characters": the message does not quote the field, so
+  the refusal line stays short.
+- Links and non-regular files. The reader's rules are unchanged. A good file reached through a junction was accepted,
+  and so was a hard link to it, as `docs/FORMAT.md` section 2 and S1 finding 3 say. A symbolic link still cannot be
+  made on this PC (`AccessDeniedException`), so the link refusal, and `LinkOption.NOFOLLOW_LINKS` in `LineCounter`
+  (S2, finding 7), were read and not run.
+- No recursion on input. No method of the changed or new classes calls itself; `SampleOutput.result()` calls its
+  overload that takes a list.
+- No network. No `java.net`, socket, URL, process or environment call in `src/main`, and `tools/JavaCheck.java` reads
+  only `Runtime.version()`. The one property read is `auctions.root`, in `SampleOutput.ROOT`.
+- Writes. No call in `src/main` writes a file. Every file of the clone outside the probe's folder, 321 files with
+  `target/` among them, had the same size and time stamp after all the `check`, `demo` and `counts` runs as before
+  them. The new test writes are under `target/main-tests`. S2 finding 8 is unchanged.
+- No wall clock, default time zone or default locale. `String.format` is called only with `Locale.ROOT`, in `Counts`
+  and `Numbers`; dates are printed in their ISO form; the keys in `Numbers.page` are sorted in string order. The one
+  `PrintStream` that main code prints to is named `out`. `DeterminismRulesTest` passed in the verify run above.
+- Console output. `demo`, `check` and `counts` print fixed words, class names and their words, counts, dates and keys
+  made of checked fields; a refusal line passes its file name and any quoted value through the printable-ASCII rule;
+  the `counts` block names files relative to the repo root. Finding 1 is the one exception found.
+- Secrets. A search of the lines added since `d3ab218` for key, token, password, private-key and e-mail shapes, and
+  for the local account folder, found nothing.
+
 ## Final review fix round
 
 ### FR1. The final review's reasons and what was done (2026-11-30)
