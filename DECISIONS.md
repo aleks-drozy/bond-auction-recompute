@@ -412,6 +412,34 @@ Non-obvious calls made while building this repo, with the date, written by the A
 - `.\demo.cmd counts` after this step: 1801 Java lines in 33 files, stop line 2650. That is 184 counted lines more
   than after the removal in C2 (1617).
 
+### B10. The hygiene tests copied; the command line waits for the printers (2026-11-30)
+
+- Written with Claude Opus 5.5, in the command line step. This step did not open the oracle step's folder, the copy
+  made for its checks or any copy of its program. `AsciiSourceTest` reads the bytes of `cases/oracle/oracle.py` and
+  `cases/oracle/oracle-output.txt` to check that they are ASCII; no test runs or parses the program.
+- Copied from route-reconcile at `57cb35e`, read with `git show`, package renamed, with these changes only:
+  - `RepoFiles`: none.
+  - `DeterminismRulesTest`: the criterion number in its class comment. The scan found nothing in the main code.
+  - `AsciiSourceTest`: `.py` added to the text suffixes, and the walk must reach `cases/oracle/oracle.py` and
+    `cases/oracle/oracle-output.txt` as well as `ci.yml` and `mvnw`, so those two files are scanned.
+  - `FixturePathCaseTest`: the fixed paths are the ones this repo's code and tests open by name. A case folder holds
+    `inputs.txt` and `expected.txt`, and its name may hold capitals and points, as `II.D` does. `cases/oracle` is not
+    a case and must hold `oracle.py` and `oracle-output.txt`. A refusal folder holds `auctions.csv` and `refusal.txt`
+    and has a lower-case name; none exists yet, so that part checks nothing until the refusal folders are added.
+- Counted lines, by an awk copy of the `LineCounter` rule: 195 as copied, 199 after the changes (`RepoFiles` 38,
+  `AsciiSourceTest` 47, `DeterminismRulesTest` 57, `FixturePathCaseTest` 57).
+- Seen to fail for the right reasons once, with a temporary folder `src/test/resources/bad/Upper` holding only a
+  `refusal.txt` with a byte above 127: `AsciiSourceTest` reported that byte and its offset, and `FixturePathCaseTest`
+  reported the name and the missing `auctions.csv`. The folder was removed and not committed.
+- Not built in this step: `Main` with its commands, `MainTest`, `AsciiOutputTest`, `docs/NUMBERS.md` and the totals
+  check of `WholeSliceTest`. Each calls or is written from `TracePrinter`, `SampleOutput` or `Numbers.page()`, and
+  the step that builds them stopped before its commit because it did not fit its line limit. `Main` and `MainTest`
+  stay as the skeleton left them until those classes are committed.
+- `.\mvnw.cmd -B verify`: BUILD SUCCESS, 186 tests, 0 failures, 0 errors, 0 skipped. Free memory was read before every
+  Maven and demo run of this step and was above the floor each time.
+- `.\demo.cmd counts` after this step: 2000 Java lines in 37 files, stop line 2650. That is 199 counted lines more
+  than after B9 (1801).
+
 ## Size checkpoint
 
 ### C1. 1749 counted lines at core green, over 1,650: the cut order applies (2026-11-30)
