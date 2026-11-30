@@ -1,0 +1,1 @@
+auctions.csv line 2: inflation_index_security must be No, not Yes

@@ -1,0 +1,1 @@
+auctions.csv line 2: high_yield is not digits with one optional point, at most 12 places and 20 characters: 5.44E0

@@ -440,6 +440,183 @@ Non-obvious calls made while building this repo, with the date, written by the A
 - `.\demo.cmd counts` after this step: 2000 Java lines in 37 files, stop line 2650. That is 199 counted lines more
   than after B9 (1801).
 
+### B11. The test step: seeded runs, contrasts, cross-field and classifier tests, refusal folders (2026-11-30)
+
+- Written with Claude Opus 5.5, in a test step that wrote none of the modules under test. This step did not open the
+  oracle step's folder, the copy made for its checks or `cases/oracle/oracle.py`. It changed no file under `cases/`
+  and no file under `src/main`.
+- JDK 26.0.2.1. Free memory was read before every Maven and demo run of this step and was above the floor each time.
+  The first run of the new tests: `.\mvnw.cmd -B "-DargLine=-Xmx512m"
+  "-Dtest=FractionTest,CrossFieldTest,ClassifierTest,RefusalCaseTest,ContrastTest" test`, with every contrast pinning
+  nothing yet, printing what it found and failing. Every pin below is that run's output.
+
+#### Seeded runs of Fraction (criterion 7)
+
+- `FractionTest` has one more test, so it holds the 10 fixed cases and the seeded runs. One `java.util.Random` with a
+  fixed seed, 600 runs. Each run draws two fractions, a numerator of up to 12 digits with either sign over a
+  denominator from 1 to 10^6, except that in one run of three the first is a tie at a drawn number of places from 0 to
+  8; and an exponent from 0 to 6. The first fraction and the results of `plus`, `minus`, `times`, `dividedBy` and
+  `pow` must be in lowest terms with a positive denominator, must equal the same operations worked in `BigDecimal` at
+  200 significant digits to within 10^-180 of the sizes involved, and must give, at every place from 0 to 12, the same
+  half-up rounding and the same tie test as `BigDecimal` gives from the fraction's own value. Every run draws from the
+  generator. The test prints:
+
+  ```
+  FractionTest: no disagreement found in 600 seeded runs against BigDecimal at 200 digits; all 600 of them used randomness (seed 20261130).
+  ```
+
+#### The four contrasts (criterion 10)
+
+- `ContrastTest`, with three classes for tests only under `src/test/java/auctions/`: `DoubleRecompute`,
+  `NoMonthEndSchedule` and `HalfEvenOrders`. Each contrast changes one choice of the model and pins by key the records
+  it gets wrong, with the value it gives there.
+- **The double version.** `DoubleRecompute` follows the fixed path of the build spec, kept outside this repo: the steps
+  of `PriceFormula` in `double`, with i = yield / 100, v = 1 / (1 + i / 2), v^n by `Math.pow`, a_n = (1 - v^n) / (i / 2)
+  or n at i = 0, A = ((s - r) / (double) s) * (C / 2) and (P + A) = (C / 2 + (C / 2) * a_n + 100 * v^n) /
+  (1 + (r / (double) s) * (i / 2)), rounded only at the end through `BigDecimal.valueOf(d).setScale(6,
+  RoundingMode.HALF_UP)`, for both price orders. r, s and n are whole numbers, taken from the exact trace. The contrast
+  takes every record whose exact price class is `ONCE` or `WORKED_ORDER` and compares the double version's price for
+  that same order with the published price. The first run printed `first run double: checked 1520` and these 2:
+
+  ```
+  double | 2018-10-10 9-Year 10-Month 2018-10-15 | WORKED_ORDER published 97.065145 double 97.065146 (other order 97.065146, exact once 97.065146, exact worked 97.065145)
+  double | 2019-07-11 29-Year 10-Month 2019-07-15 | WORKED_ORDER published 104.742265 double 104.742266 (other order 104.742266, exact once 104.742266, exact worked 104.742265)
+  ```
+
+  On both records A is a tie at six places: their exact accrued interest per $1,000, ten times A, is a tie at five
+  places (the half-to-even contrast below lists both). The test pins the two keys with their class, published price
+  and double price.
+- **Rounded once only.** A classifier with the rounded-once order only, over the records decided at six places. The
+  first run printed `first run once-only: later 175 differs 175 equal true`: the 175 records that are not `ONCE` (the
+  174 `WORKED_ORDER` and the 1 `PUBLISHED_INTEREST` of B9) are exactly the 175 whose rounded-once price differs from
+  the published one, so with that order alone each goes to `DIFFERS`. It printed one line for each; the lines behind
+  the two pinned keys:
+
+  ```
+  once-only | 2015-09-10 29-Year 11-Month 2015-09-15 | PUBLISHED_INTEREST published 97.927845 once 97.927844
+  once-only | 2026-10-08 29-Year 10-Month 2026-10-15 | WORKED_ORDER published 92.889131 once 92.889130
+  ```
+
+  The second is the headline record of B9. The test pins the equality of the two sets, the count 175 and the
+  rounded-once value of these two keys.
+- **No end-of-month rule.** `NoMonthEndSchedule` puts every coupon date on the maturity's day of the month, moved to
+  the month's last day only when the month is shorter, even for a month-end maturity. The contrast compares its prev
+  and next with the coupon schedule's for every record. The first run printed 340 records, one line each, and
+  `first run no-month-end by maturity day: {02-28=51, 02-29=18, 04-30=69, 06-30=69, 09-30=68, 11-30=65}`: every one
+  matures on February 28 or 29 or on the 30th of a 30-day month. The lines behind the six pinned keys, one for each
+  of those maturity days:
+
+  ```
+  no-month-end | 1998-02-24 2-Year 1998-03-02 | maturity 2000-02-29 prev 1998-02-28 next 1998-08-29 r 180 s 182 (real prev 1998-02-28 next 1998-08-31 r 182 s 184, dated 1998-02-28, eom true, class THREE_PLACE)
+  no-month-end | 2012-02-21 2-Year 2012-02-29 | maturity 2014-02-28 prev 2012-02-28 next 2012-08-28 r 181 s 182 (real prev 2012-02-29 next 2012-08-31 r 184 s 184, dated 2012-02-29, eom true, class ONCE)
+  no-month-end | 2012-04-24 2-Year 2012-04-30 | maturity 2014-04-30 prev 2012-04-30 next 2012-10-30 r 183 s 183 (real prev 2012-04-30 next 2012-10-31 r 184 s 184, dated 2012-04-30, eom true, class ONCE)
+  no-month-end | 2012-06-26 2-Year 2012-07-02 | maturity 2014-06-30 prev 2012-06-30 next 2012-12-30 r 181 s 183 (real prev 2012-06-30 next 2012-12-31 r 182 s 184, dated 2012-06-30, eom true, class ONCE)
+  no-month-end | 2012-09-25 2-Year 2012-10-01 | maturity 2014-09-30 prev 2012-09-30 next 2013-03-30 r 180 s 181 (real prev 2012-09-30 next 2013-03-31 r 181 s 182, dated 2012-09-30, eom true, class ONCE)
+  no-month-end | 2012-11-27 2-Year 2012-11-30 | maturity 2014-11-30 prev 2012-11-30 next 2013-05-30 r 181 s 181 (real prev 2012-11-30 next 2013-05-31 r 182 s 182, dated 2012-11-30, eom true, class ONCE)
+  ```
+
+  The test pins the count by maturity day and the wrong prev, next, r and s of these six keys. The 2012-02-21 record
+  is the one where prev moves too: its dated date, 2012-02-29, would no longer be prev.
+- **Half to even.** `HalfEvenOrders` rounds the daily decimal to nine places and both orders to five places half to
+  even in place of half up, and classes the published accrued interest in the order of `docs/MODEL.md` section 7. The
+  first run printed 17 records whose exact accrued interest is a tie at five places:
+
+  ```
+  tie | 2002-06-28 2-Year 2002-07-01 | BOTH_ORDERS published 0.0781300000 exact up 0.07813
+  tie | 2013-06-13 29-Year 11-Month 2013-06-17 | BOTH_ORDERS published 2.5781300000 exact up 2.57813
+  tie | 2013-07-11 29-Year 10-Month 2013-07-15 | BOTH_ORDERS published 4.7656300000 exact up 4.76563
+  tie | 2015-09-10 29-Year 11-Month 2015-09-15 | TIE_LOWER_NEIGHBOUR published 2.4218700000 exact up 2.42188
+  tie | 2015-10-08 29-Year 10-Month 2015-10-15 | BOTH_ORDERS published 4.7656300000 exact up 4.76563
+  tie | 2018-06-11 9-Year 11-Month 2018-06-15 | BOTH_ORDERS published 2.4218800000 exact up 2.42188
+  tie | 2018-09-12 9-Year 11-Month 2018-09-17 | BOTH_ORDERS published 2.5781300000 exact up 2.57813
+  tie | 2018-10-10 9-Year 10-Month 2018-10-15 | BOTH_ORDERS published 4.7656300000 exact up 4.76563
+  tie | 2019-06-13 29-Year 11-Month 2019-06-17 | BOTH_ORDERS published 2.5781300000 exact up 2.57813
+  tie | 2019-07-11 29-Year 10-Month 2019-07-15 | BOTH_ORDERS published 4.7656300000 exact up 4.76563
+  tie | 2022-05-11 10-Year 2022-05-16 | BOTH_ORDERS published 0.0781300000 exact up 0.07813
+  tie | 2022-05-12 30-Year 2022-05-16 | BOTH_ORDERS published 0.0781300000 exact up 0.07813
+  tie | 2022-06-08 9-Year 11-Month 2022-06-15 | BOTH_ORDERS published 2.4218800000 exact up 2.42188
+  tie | 2022-06-09 29-Year 11-Month 2022-06-15 | BOTH_ORDERS published 2.4218800000 exact up 2.42188
+  tie | 2022-07-12 9-Year 10-Month 2022-07-15 | BOTH_ORDERS published 4.7656300000 exact up 4.76563
+  tie | 2022-07-13 29-Year 10-Month 2022-07-15 | BOTH_ORDERS published 4.7656300000 exact up 4.76563
+  tie | 2026-10-21 19-Year 10-Month 2026-10-23 | DAILY_DECIMAL_ONLY published 9.6093700000 exact up 9.60938
+  ```
+
+  and 12 whose class changes, each the half-to-even value of the exact order, then of the daily decimal order:
+
+  ```
+  half-even | 2002-06-28 2-Year 2002-07-01 | BOTH_ORDERS to NEITHER exact 0.07812 daily 0.07812 (published 0.0781300000)
+  half-even | 2013-06-13 29-Year 11-Month 2013-06-17 | BOTH_ORDERS to NEITHER exact 2.57812 daily 2.57812 (published 2.5781300000)
+  half-even | 2013-07-11 29-Year 10-Month 2013-07-15 | BOTH_ORDERS to NEITHER exact 4.76562 daily 4.76562 (published 4.7656300000)
+  half-even | 2015-10-08 29-Year 10-Month 2015-10-15 | BOTH_ORDERS to NEITHER exact 4.76562 daily 4.76562 (published 4.7656300000)
+  half-even | 2018-09-12 9-Year 11-Month 2018-09-17 | BOTH_ORDERS to NEITHER exact 2.57812 daily 2.57812 (published 2.5781300000)
+  half-even | 2018-10-10 9-Year 10-Month 2018-10-15 | BOTH_ORDERS to NEITHER exact 4.76562 daily 4.76562 (published 4.7656300000)
+  half-even | 2019-06-13 29-Year 11-Month 2019-06-17 | BOTH_ORDERS to NEITHER exact 2.57812 daily 2.57812 (published 2.5781300000)
+  half-even | 2019-07-11 29-Year 10-Month 2019-07-15 | BOTH_ORDERS to NEITHER exact 4.76562 daily 4.76562 (published 4.7656300000)
+  half-even | 2022-05-11 10-Year 2022-05-16 | BOTH_ORDERS to NEITHER exact 0.07812 daily 0.07812 (published 0.0781300000)
+  half-even | 2022-05-12 30-Year 2022-05-16 | BOTH_ORDERS to NEITHER exact 0.07812 daily 0.07812 (published 0.0781300000)
+  half-even | 2022-07-12 9-Year 10-Month 2022-07-15 | BOTH_ORDERS to NEITHER exact 4.76562 daily 4.76562 (published 4.7656300000)
+  half-even | 2022-07-13 29-Year 10-Month 2022-07-15 | BOTH_ORDERS to NEITHER exact 4.76562 daily 4.76562 (published 4.7656300000)
+  ```
+
+  The other 5 ties round half up to a figure ending in 8, which half to even keeps, so their class does not change.
+  The test pins the 12 keys, each with its change of class and its two half-to-even values.
+
+#### Cross-field, classifier and refusal tests
+
+- `CrossFieldTest` (criterion 9): over every record, each `PUBLISHED_INTEREST` record has the interest class
+  `TIE_LOWER_NEIGHBOUR` or `NEITHER`, and the class is not empty. It holds on this copy: the one such record, auctioned
+  on 2015-09-10, is `TIE_LOWER_NEIGHBOUR` (B9). Nothing is logged under the cross-field check.
+- `ClassifierTest`, six tests on eight made-up records, written under `target/` and read with the reader. Each is a new
+  issue on a coupon date with a coupon and a high yield of 4.5, so A is 0 and P is 100 exactly, and the records differ
+  in term, auction date, dated date, first period and published strings. The tests: the six-place boundary is the
+  earliest auction date with a six-place price string, not the first row's, and with no such string there is none;
+  from the boundary on, a price string of `100` is zero-padded and matches rounded once, and `99.999999` differs; before
+  the boundary, or with no boundary, a price is compared at three places (`THREE_PLACE` and `THREE_PLACE_DIFFERS`);
+  where rounded once and the worked-example order both match, the class is `ONCE`, and a `Short` record with no
+  published price is `NOT_PUBLISHED` before it is `OUTSIDE_MODEL`; a dated date that is not prev is `OUTSIDE_MODEL`
+  with no trace; and so is a `Short` first period.
+- `RefusalCaseTest` (criterion 13), adapted from route-reconcile's at `57cb35e` for the one file kind here: it lists
+  the folders under `src/test/resources/bad/`, needs at least 15, and for each compares the whole refusal line, file
+  name, line and message, with the folder's `refusal.txt`. There are 26 folders. Each `auctions.csv` is the header and
+  one to three rows copied from lines 2 and 3 of the data file, with one thing changed. Against the refusals of
+  `docs/FORMAT.md` section 2:
+  - the six whole-file refusals and the 5,001st row: `AuctionCsvReaderTest`, with files made under `target/`;
+  - an empty file: `empty-file`; a line 1 that is not the header: `header-renamed` (the file of criterion 5); a last
+    line with no line feed: `no-final-line-feed`;
+  - the field count: `eighteen-fields`, `twenty-fields`; an empty field: `empty-field`; a field over 32 characters:
+    `field-too-long`;
+  - dates: `date-not-iso`, `date-not-real`; decimals: `decimal-signed`, `decimal-exponent`, `decimal-too-many-places`,
+    `decimal-too-long`; `null` where it is not allowed: `null-not-allowed`;
+  - values outside their allowed values: `type-not-note-or-bond`, `inflation-indexed`, `floating-rate`,
+    `frequency-not-semi-annual`, `first-period-unknown`, `reopening-not-yes-or-no`; the term pattern:
+    `term-not-matched`;
+  - the order checks: `issue-not-after-auction`, `maturity-too-soon`, `maturity-too-late`, `dated-after-issue`; a
+    repeated key: `key-repeated`.
+  - `FixturePathCaseTest` now checks these folders too: each holds both files and has a plain lower-case name.
+
+#### The golden tests, both ways
+
+- Read in `GoldenCases`, `ScheduleGoldenTest`, `AccruedInterestGoldenTest` and `PriceGoldenTest`, no change needed.
+  For `table1`, `table2` and `month-end`, each expected line is one test, and the tool's values for it must hold
+  exactly the line's keys. For `I.D-1`, `I.D-2`, `II.A`, `II.D` and `i-zero`, each expected line is one test against
+  the tool's line in the same place, and a tool line past the last expected line is a failing test of its own; every
+  key of these five `inputs.txt` files is read. `GoldenCasesTest` pins the listing of cases to the eight that these
+  tests read. `cases/II.D/trace.txt` is read by no test yet: `TraceGoldenTest` comes with the printers, not built yet.
+- Disagreement log: nothing to add. Every expected line matched, and no new test disagreed with a case file.
+
+#### Runs and size
+
+- No run against a changed main class was made: a temporary change to main code, to see the new tests fail against
+  it, was refused by this session's permission check and not made. Each contrast above is itself a change of one
+  choice that fails on named records.
+- `.\mvnw.cmd -B verify`: BUILD SUCCESS, 224 tests, 0 failures, 0 errors, 0 skipped. That is the 186 of B10 and 38
+  more: the seeded runs, 6 classifier tests, the cross-field test, 4 contrasts and 26 refusal folders.
+- Counted lines of the new and changed files, by an awk copy of the `LineCounter` rule: `ContrastTest` 112,
+  `HalfEvenOrders` 41, `DoubleRecompute` 25, `NoMonthEndSchedule` 20, `ClassifierTest` 82, `CrossFieldTest` 20,
+  `RefusalCaseTest` 35, and `FractionTest` 166, 55 more than before.
+- `.\demo.cmd counts` after this step: 2390 Java lines in 44 files, stop line 2650. That is 390 counted lines more
+  than after B10 (2000), and 260 under the stop line.
+
 ## Size checkpoint
 
 ### C1. 1749 counted lines at core green, over 1,650: the cut order applies (2026-11-30)

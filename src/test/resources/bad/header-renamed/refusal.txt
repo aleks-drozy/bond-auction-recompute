@@ -1,0 +1,1 @@
+auctions.csv line 1: line 1 is not the header of the 19 column names in docs/FORMAT.md

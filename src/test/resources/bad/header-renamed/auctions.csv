@@ -1,0 +1,2 @@
+security_type,security_term,auction_date,issue_date,maturity_date,dated_date,first_int_payment_date,first_int_period,int_rate,high_yield,price_per_100,accrued_int_per1000,accrued_int_per100,reopening,inflation_index_security,floating_rate,int_payment_frequency,back_dated,original_issue_date
+Note,2-Year,1998-01-27,1998-02-02,2000-01-31,1998-01-31,1998-07-31,Normal,5.375000,5.4400,99.878,0.2969600000,null,No,No,No,Semi-Annual,Yes,null

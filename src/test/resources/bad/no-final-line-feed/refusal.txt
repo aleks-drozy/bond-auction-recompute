@@ -1,0 +1,1 @@
+auctions.csv line 3: the last line has no line feed after it

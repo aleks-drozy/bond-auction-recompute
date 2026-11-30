@@ -1,0 +1,1 @@
+auctions.csv line 3: maturity_date is not a real date written yyyy-mm-dd: 2003-02-29

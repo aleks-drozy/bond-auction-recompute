@@ -1,0 +1,1 @@
+auctions.csv line 2: int_payment_frequency must be Semi-Annual, not Annual

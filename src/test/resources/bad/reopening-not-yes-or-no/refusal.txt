@@ -1,0 +1,1 @@
+auctions.csv line 2: reopening must be Yes or No, not Y

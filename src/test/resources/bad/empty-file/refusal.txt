@@ -1,0 +1,1 @@
+auctions.csv line 1: the file is empty; line 1 must be the header

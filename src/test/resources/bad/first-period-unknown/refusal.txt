@@ -1,0 +1,1 @@
+auctions.csv line 2: first_int_period must be Normal or Short or Long, not Odd

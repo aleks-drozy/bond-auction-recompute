@@ -1,0 +1,1 @@
+auctions.csv line 4: the key 1998-01-27 2-Year 1998-02-02 is used already at line 2

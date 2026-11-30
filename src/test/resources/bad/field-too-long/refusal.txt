@@ -1,0 +1,1 @@
+auctions.csv line 2: high_yield is longer than 32 characters
