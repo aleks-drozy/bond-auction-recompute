@@ -194,6 +194,53 @@ Non-obvious calls made while building this repo, with the date, written by the A
   digits inside a ten-place decimal.
 - `.\demo.cmd counts` after this step: 1285 Java lines in 19 files, stop line 2650.
 
+### B7. Accrued interest and the golden case reader (2026-11-30)
+
+- Written with Claude Opus 5.5, after the cases of the oracle step were committed in `94d6517`. This step did not open
+  the oracle step's folder or any copy of its program: the files under `cases/` were its only view of that step.
+- `auctions.formula.AccruedInterest` splits the accrual period at the coupon dates of the schedule into one
+  `HalfYearPart` for each half-year it touches, in date order. `exactPer1000` sums the parts exactly, `exactOrder`
+  rounds that sum half up to five places (A3(a)), and `dailyDecimalOrder` sums each part's nine-place daily decimal
+  times its days, then rounds to five places (A3(b)). A period of no days has no parts and accrues 0. A period that
+  ends before it starts is refused, and so is one that runs past maturity, where the schedule has no coupon date to
+  end its last half-year.
+- `HalfYearPart` holds the coupon, the half-year and the part of the period inside it. Its nine-place daily decimal is
+  read back from the rounded value as a whole number of 10^-9 units held in a `long`, so no decimal arithmetic is done
+  on it. Known limit: a coupon so large that this number does not fit in a `long` (a daily decimal above 9 x 10^9) is
+  refused with an exception, never cut.
+- The golden case reader, `GoldenCases` under `src/test`, lists the folders under `cases/`, skips the one named
+  `oracle` by exact name, fails when any other folder has no `expected.txt`, and leaves out `II.B` and `II.C`, kept
+  for practice only. It reads the `key value` lines of `docs/FORMAT.md` section 3, with a closing `agree <k>`. Every
+  golden test first checks that the listing holds its case.
+- A line is compared both ways. The expected line and the tool's values for it must hold the same keys, so no expected
+  figure goes unchecked and no tool value goes without an expected line. A figure the tool holds as a fraction is
+  compared on both sides rounded half up to the `agree` places, or else to the places printed, and `agree` must be
+  below the places printed. A date or a whole number must read as printed, and so must a final five-place figure,
+  which may not carry `agree`. Where the tool gives its lines in order, as for the I.D examples, each tool line past
+  the last expected line is a failing test of its own.
+- The I.D examples print a sum only where there are two products or more, so the tool's lines for `I.D-1`, with one
+  half-year, have no sum line. Its one product is checked on its own line.
+- `ScheduleGoldenTest`: `table1`, 48 lines (a schedule maturing on the end date gives the start as the coupon date on
+  or before the day before the end, and the days from start to end) and `month-end`, 30 lines (prev, next, r, s and n
+  from the issue and maturity dates). `AccruedInterestGoldenTest`: `table2`, 24 lines (the exact daily decimal at the
+  nine places printed), `I.D-1`, 4 lines, and `I.D-2`, 7 lines (each half-year with its days and daily decimal, each
+  part of the period with its days and product, the sum, and both orders), and one unit test of a period of no days,
+  a reversed period and one past maturity. `GoldenCasesTest`: the listing of `cases/` is `I.D-1`, `I.D-2`, `II.A`,
+  `II.D`, `i-zero`, `month-end`, `table1` and `table2` (the price code, not built yet, is to read `II.A`, `II.D` and
+  `i-zero`); a made-up folder without `expected.txt` fails the listing; and an `agree` line is compared at its places.
+- `.\mvnw.cmd -B "-Dtest=ScheduleGoldenTest,AccruedInterestGoldenTest" test`: 114 tests, 0 failures, 0 errors,
+  0 skipped. Every expected line of the five cases matched at its printed places; no line of these cases carries
+  `agree`. Disagreement log: nothing to add.
+- The tests were seen to fail for the right reasons with three temporary changes, run once together and not
+  committed: coupon dates without the month-end rule, products made from the exact daily decimal, and a sum line
+  added for a single half-year. They failed 22 of the 78 schedule tests, and 7 of the accrued interest tests: in
+  `I.D-1` the product line, the two expected lines the added sum line put out of step, and one tool line left with
+  no expected line; in `I.D-2` both product lines and the sum.
+- `.\mvnw.cmd -B verify`: 162 tests, 0 failures, 0 errors, 0 skipped. Free memory was read before every Maven and
+  demo run of this step and was above the floor each time.
+- `.\demo.cmd counts` after this step: 1619 Java lines in 25 files, stop line 2650. That is 334 counted lines more
+  than after the reader (B6).
+
 ## Oracle step
 
 ### O1. The folder given to the oracle step (2026-11-26)
