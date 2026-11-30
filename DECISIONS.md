@@ -706,3 +706,7 @@ Non-obvious calls made while building this repo, with the date, written by the A
 - The company-name, publish wording, dash and non-ASCII searches of the build spec were also typed on the command
   line and run on this file with this entry in it, and on the message of the commit that adds this entry. They
   printed nothing.
+- Commit hash: `94d6517`, `test: worked examples and tables transcribed and computed by the oracle step`, added by
+  the commit after it. `git log --diff-filter=A` names `94d6517` as the commit that added `cases/II.D/expected.txt`
+  and `cases/oracle/oracle-output.txt`. In that commit, `sha256sum` of each of the 23 files, read with `git show`,
+  equals its line in O6, and `DECISIONS.md` holds both SHA-256 above.
