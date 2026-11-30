@@ -1,8 +1,5 @@
 package auctions.formula;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-
 import auctions.GoldenCases;
 import auctions.dates.CouponSchedule;
 import auctions.exact.Fraction;
@@ -12,7 +9,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.DynamicTest;
-import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestFactory;
 
 /**
@@ -38,21 +34,6 @@ class AccruedInterestGoldenTest {
     @TestFactory
     List<DynamicTest> exampleTwo() throws IOException {
         return example("I.D-2");
-    }
-
-    @Test
-    void aPeriodOfNoDaysAccruesNothingAndAReversedOrOverlongPeriodIsRefused() {
-        CouponSchedule schedule = CouponSchedule.fromMaturity(LocalDate.parse("2036-08-15"));
-        LocalDate day = LocalDate.parse("2026-11-26");
-        Fraction coupon = Fraction.of(4);
-        assertEquals(List.of(), AccruedInterest.parts(coupon, day, day, schedule));
-        assertEquals("0.00000", AccruedInterest.exactOrder(coupon, day, day, schedule).toPlainString());
-        assertEquals("0.00000", AccruedInterest.dailyDecimalOrder(coupon, day, day, schedule).toPlainString());
-        LocalDate dayBefore = day.minusDays(1);
-        assertThrows(IllegalArgumentException.class, () -> AccruedInterest.parts(coupon, day, dayBefore, schedule));
-        // past maturity there is no coupon date to end the last half-year
-        LocalDate pastMaturity = day.plusYears(10);
-        assertThrows(IllegalArgumentException.class, () -> AccruedInterest.parts(coupon, day, pastMaturity, schedule));
     }
 
     /** The tool's lines for an I.D example, in the order the example prints its figures. */

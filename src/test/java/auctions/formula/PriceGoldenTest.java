@@ -6,13 +6,11 @@ import auctions.GoldenCases;
 import auctions.dates.CouponSchedule;
 import auctions.exact.Fraction;
 import java.io.IOException;
-import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.DynamicTest;
-import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestFactory;
 
 /**
@@ -35,20 +33,6 @@ class PriceGoldenTest {
     @TestFactory
     List<DynamicTest> yieldOfZero() throws IOException {
         return example("i-zero");
-    }
-
-    @Test
-    void theThreeOrdersRoundOnlyWhereTheySay() {
-        // made-up figures: (P + A) is 100.0000001 and A is 0.0000016, so (P + A) - A is 99.9999985, a tie at six places
-        LocalDate day = LocalDate.parse("2026-11-26");
-        Fraction zero = Fraction.of(0);
-        PriceTrace trace = new PriceTrace(zero, zero, day, day, day, 0, 1, 0, zero, zero, Fraction.of(16, 10_000_000),
-                Fraction.of(1_000_000_001L, 10_000_000L));
-        assertEquals("99.999999", trace.roundedOnce().toPlainString());
-        // 100.000000 less 0.000002
-        assertEquals("99.999998", trace.workedOrder().toPlainString());
-        // 100.000000 less 0.0000015, not rounded: the published figure over 10 has eleven places here
-        assertEquals("99.99999850000", trace.withPublishedInterest(new BigDecimal("0.0000150000")).toPlainString());
     }
 
     /**

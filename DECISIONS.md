@@ -332,6 +332,59 @@ Non-obvious calls made while building this repo, with the date, written by the A
 - 901 lines remain under the stop line (2650 less 1749) and 1051 under the build limit (2800 less 1749). Nothing on
   the never-cut list of section 17 of the build spec is cut.
 
+### C2. The checkpoint run again, and the committed unit tests beyond the minimum set removed (2026-11-30)
+
+- Written with Claude Opus 5.5. Run after the commit that adds the oracle step's program (O10, `0489444`), which adds
+  no Java file. JDK 26.0.2.1. Free memory was read before every Maven and demo run of this step and was above the
+  floor each time.
+- `.\mvnw.cmd -B verify`: BUILD SUCCESS, 190 tests, 0 failures, 0 errors, 0 skipped. Then `.\demo.cmd counts`
+  printed "1749 in 28 files (cap 3000)" and "Stop line: 2650 lines (build limit less size slack)", the figure of C1.
+  It is over 1,650, so the cut order of C1 stands.
+- Why the rest of cut item 2 is taken now. The files still to be copied from route-reconcile at `57cb35e` (the two
+  ASCII tests, `DeterminismRulesTest`, `FixturePathCaseTest`, `RepoFiles`, the two README tests and
+  `RefusalCaseTest`) count 358 lines, by an awk copy of the `LineCounter` rule run on `git show` output of that
+  commit. Those come on top of the classes and classifier, the printers, the command line and the test engineer's
+  tests, so the 901 lines left under the stop line do not hold the remaining work at the sizes set for it.
+- Cut item 2 on the tests already committed. Each one below is outside the minimum set of section 11 of the build
+  spec, kept outside this repo. The build was green before the removal. The tests were removed for size under the
+  cut order, not to make a test pass, and no code under `src/main` changed.
+  - `src/test/java/auctions/dates/CouponScheduleTest.java`, 8 tests, 91 counted lines: the file is removed. The
+    schedule's tests in the minimum set are the golden ones, `ScheduleGoldenTest` over `table1` and `month-end`. No
+    committed test now covers a February 28 maturity in a leap year, which is not month-end (B5); a maturity on the
+    30th, whose February coupon moves without carrying into later months; or the schedule's refusals (a date on or
+    after maturity, a date off the schedule, an end before its start, and the limit of 63 half-years on the search).
+  - `GoldenCasesTest`: the test of the `agree` comparison, 13 counted lines. The four `agree 8` lines of `II.A` and
+    `II.D` still go through that comparison in `PriceGoldenTest`. The test of the listing stays: the folder named
+    `oracle` is skipped by exact name, `II.B` and `II.C` are left out, and a folder without `expected.txt` fails,
+    which section 11 requires of the golden tests.
+  - `AccruedInterestGoldenTest`: the unit test of a period of no days, a reversed period and a period past maturity,
+    16 counted lines.
+  - `PriceGoldenTest`: the unit test of the three price orders on made-up figures, 12 counted lines. Until the
+    classifier and the contrasts are built, no committed test tells the rounded-once order from the worked order or
+    reaches the published-interest order (B8).
+  - B5, B7 and B8 keep their words.
+- After the removal: `.\mvnw.cmd -B verify`: BUILD SUCCESS, 179 tests, 0 failures, 0 errors, 0 skipped.
+  `.\demo.cmd counts` printed:
+
+  ```
+  Java lines (non-blank, non-comment, src/main, src/test and tools): 1617 in 27 files (cap 3000)
+  Drill headroom: 200 lines held back for practice drills
+  Size slack: 150 lines kept unused for later fixes
+  Build limit: 2800 lines (cap less drill headroom)
+  Stop line: 2650 lines (build limit less size slack)
+  Longest line: 120 characters at src/main/java/auctions/formula/PriceTrace.java:46 (limit 120)
+  Largest class: 126 lines in src/test/java/auctions/data/AuctionCsvReaderTest.java (limit 200)
+  ```
+
+  That is 132 counted lines fewer (1749 less 1617). 1033 lines remain under the stop line (2650 less 1617).
+- The whole cut order as it now stands: item 1 (no `trace` command, no criterion 34), item 3 (`MainTest`, one test
+  per command and exit code) and item 5 (`TracePrinterTest`, four fixed cases) hold for the later steps as C1 says;
+  item 2 is taken on the committed tests above and holds for every later step, which writes no unit test beyond the
+  minimum set; item 4 is not taken, for the reason C1 gives. Nothing on the never-cut list is cut.
+- Each later step is given a line limit in its brief, kept outside this repo, so that together they stay inside the
+  stop line with lines left for the fixes after the reviews. A step that cannot keep to its limit stops and reports
+  before it commits.
+
 ## Oracle step
 
 ### O1. The folder given to the oracle step (2026-11-26)
