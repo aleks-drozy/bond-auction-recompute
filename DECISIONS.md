@@ -1268,3 +1268,151 @@ Non-obvious calls made while building this repo, with the date, written by the A
 - After the commit, `git ls-files cases/oracle` prints exactly `cases/oracle/oracle-output.txt` and
   `cases/oracle/oracle.py`. Nothing in the build, the tests or the demo runs the program.
 - The commit: `test: the oracle step's own program, added after the price code`.
+
+## Security review
+
+### S1. Security review of the tree at b3fcd76 (2026-11-30)
+
+- Written with Claude Opus 5.5, in a separate review step that wrote none of the code it reviews. This step changed
+  no file but this one. It did not open the oracle step's scratch folder or the copy made for its checks. It read
+  `cases/oracle/oracle.py` as text, from this repo, and did not run it.
+- Scope, the security focus of the build spec, kept outside this repo: input size, row and field limits; symbolic
+  links and non-regular files (`LinkOption.NOFOLLOW_LINKS`); bounded `pow` exponents and decimal lengths, so that a
+  crafted file cannot make `BigInteger` values grow without limit; no recursion on input; no network; no secrets; no
+  writes outside `target/`; no wall clock, default time zone or default locale in main code; and
+  `cases/oracle/oracle.py`, read as text.
+- How. Every class under `src/main`, `tools/JavaCheck.java`, `demo.cmd`, `demo.sh`, the tests that write files and
+  `cases/oracle/oracle.py` were read. In a fresh clone in the scratch folder
+  `C:\scratch\bond-auction-recompute-review-security`, on JDK 26.0.2.1, `.\mvnw.cmd -B "-DargLine=-Xmx512m" verify`
+  printed BUILD SUCCESS, 224 tests, 0 failures, 0 errors, 0 skipped. A probe program kept outside this repo was then
+  run with `java -Xmx64m` against the clone's `target/classes`: it wrote crafted files into the scratch folder, read
+  them with `AuctionCsvReader` and classified them with `Classifier`. The figures below are from those runs. Free
+  memory was read before every Maven and Java run and was above the floor each time. The scratch folder was deleted
+  afterwards.
+- Findings: 1 major and 9 minor, each with its file, the issue and the fix wanted. None is fixed in this step.
+
+#### Findings
+
+1. Major. `src/main/java/auctions/Main.java` and the command line step, not committed yet.
+   - Issue: this review covers commit `b3fcd76`, where `Main` is still the skeleton, with `demo` and `counts` only.
+     The commands `check [csv]` and `example II.D`, the main-side reader of `cases/II.D/inputs.txt`, `TracePrinter`,
+     `SampleOutput` and `Numbers` are not built (B10). `check [csv]` is the one place where a path typed on the
+     command line reaches `AuctionCsvReader`, and `example <id>` is the one place where main code reads a case file,
+     so neither has been reviewed. Criterion 30 checks only that the first commit holding this heading comes before
+     acceptance, so it would pass with that code unreviewed.
+   - Fix wanted: once the command line step is committed, rerun this review on `Main` and on every new or changed
+     class under `src/main` (and on the demo scripts, if they change), add the result to this section and commit it
+     before acceptance starts. For that step: `example` maps the one allowed id, `II.D`, to the fixed path
+     `cases/II.D/inputs.txt` and refuses any other argument with exit 2 before any file is opened, so no path is built
+     from the argument and `example oracle`, `example ../data` or an absolute path cannot reach another file; the case
+     file is read under the reader's whole-file rules (a regular file, opened with `LinkOption.NOFOLLOW_LINKS`, its
+     size checked before it is read, UTF-8 stated); and `check [csv]` turns every `InputException` into its one
+     `refusalLine()` and exit 2, with no stack trace.
+2. Minor. `src/main/java/auctions/data/AuctionCsvReader.java`, line 32.
+   - Issue: the file name in a refusal line is printed as it is. Every quoted field value goes through
+     `RowRules.shown`, which shows any character outside printable ASCII as `?`, but the name does not. The probe read
+     a file whose name held two non-ASCII letters and whose line 1 was not the header: `refusalLine()` held both
+     letters, so `check` would print them to the console, against the ASCII rule for console output. On Linux a file
+     name may hold a line feed or an escape character, which would split the one-line refusal or reach the terminal
+     as a control sequence.
+   - Fix wanted: pass the name through the same rule (`RowRules.shown`, made visible to the reader). About one
+     counted line.
+3. Minor. `src/main/java/auctions/data/AuctionCsvReader.java`, lines 73 to 96.
+   - Issue: the link and regular-file checks look at the last name of the path only, and run before the file is
+     opened. A file reached through a linked folder is read: the probe made a junction to a folder holding a good
+     file, and the path through the junction was accepted (1 record). A hard link is a regular file and is accepted
+     (1 record). A link put in place of the file after the checks is still refused, because the open uses
+     `LinkOption.NOFOLLOW_LINKS`, and a file that grows after the size check is refused by the bounded read. A FIFO
+     put in place of the file between the checks and the open would be opened, and on Linux that waits for a writer.
+     Each of these needs someone who can change the folder while the command runs. `docs/FORMAT.md` names the file
+     itself, and the code keeps that rule.
+   - Fix wanted: no code change. The limit is recorded here; at the fixer's choice, one sentence in `docs/FORMAT.md`
+     section 2 says that only the last name of the path is checked and that folders on the path are followed.
+     Comparing `toRealPath()` with the absolute, normalised path would refuse linked folders, but it costs lines
+     under the stop line and is not wanted.
+4. Minor. `src/test/java/auctions/data/AuctionCsvReaderTest.java`, lines 119 to 133.
+   - Issue: on this PC no symbolic link can be made by these runs: the probe's `Files.createSymbolicLink` failed with
+     `AccessDeniedException`, for a file and for a folder. So this test's link case takes its folder check here, and
+     the link refusal (`Files.isSymbolicLink`) is not run by a build on this PC. B6 says the link case itself ran;
+     that was on the machine the build used on 2026-11-26. Criterion 13 allows the fallback, and the test never
+     skips.
+   - Fix wanted: no code change, and no change to system settings to allow links. The acceptance checker reads
+     criterion 13 with this record.
+5. Minor. `src/main/java/auctions/data/RowRules.java`, line 37.
+   - Issue: a data line is split at its commas before anything bounds its length. The probe's file of 2,097,152
+     bytes, whose one data line was 2,096,860 commas, was refused as "19 fields expected, found 2096861" after 38 ms,
+     with a peak heap of 54 MB under `-Xmx64m`. The 2 MB limit bounds it, so nothing grows without limit, but one
+     line costs about the heap a whole test is meant to stay within.
+   - Fix wanted (optional): count the commas before splitting, and refuse the line with the same message when there
+     are not 18. About one counted line.
+6. Minor. `src/main/java/auctions/formula/PriceTrace.java`, line 50.
+   - Issue: `withPublishedInterest(BigDecimal)` calls `toPlainString()` before `Fraction.parseDecimal` applies its
+     20-character limit. Given `new BigDecimal("1E+50000000")`, the probe got `OutOfMemoryError` under `-Xmx64m`
+     after 39 ms, and `Classifier` catches only `ArithmeticException` around that call. The reader cannot make such a
+     figure, since its `BigDecimal` values come from strings of at most 20 characters with 0 to 12 places, so this is
+     reachable only through the public method.
+   - Fix wanted: before `toPlainString()`, refuse a figure whose scale is outside 0 to 12 or whose precision is above
+     20 with an `ArithmeticException`, so that `Classifier` treats it as an order that cannot be worked out. About
+     one counted line.
+7. Minor. `src/main/java/auctions/report/LineCounter.java`, line 132.
+   - Issue: `Files.isRegularFile(p)` follows links, so `counts` would read a linked file named `*.java` under `src/`
+     or `tools/`, wherever its target is, and count it as one of this repo's files. `Files.walk` itself does not
+     follow linked folders.
+   - Fix wanted: `Files.isRegularFile(p, LinkOption.NOFOLLOW_LINKS)`, with one import line more.
+8. Minor. `src/test/java/auctions/GoldenCasesTest.java`, line 18, and
+   `src/test/java/auctions/report/LineCounterTest.java`, lines 48, 63 and 75.
+   - Issue: these tests use JUnit's `@TempDir`, which makes its folders in the system temporary folder
+     (`java.io.tmpdir`), outside `target/`; JUnit deletes them after each test. Every other test that writes does so
+     under `target/`, and main code writes nothing.
+   - Fix wanted: make these folders under `target/`, cleared at the start of each test, as `AuctionCsvReaderTest` and
+     `ClassifierTest` write under `target/`; or record that folders made and deleted by JUnit are the one exception.
+     The fixer chooses; the second costs no line.
+9. Minor. `src/test/java/auctions/DeterminismRulesTest.java`, lines 24 to 31.
+   - Issue: the banned list has no entry for `GregorianCalendar`, whose constructor with no arguments reads the
+     clock, the default time zone and the default locale, or for `ofLocalized`, as in
+     `DateTimeFormatter.ofLocalizedDate`, which formats in the default locale. `.format(` is caught only on streams
+     named `out` or `err`, so a `PrintStream` under another name would pass. Main code uses none of these today (a
+     search of `src/main`).
+   - Fix wanted: add `GregorianCalendar` and `ofLocalized` to the list, each with a made-up line in the self-test,
+     and keep any `PrintStream` in the printers to come named `out` or `err`. About two counted lines.
+10. Minor. `DECISIONS.md`, entry O5, line 929.
+    - Issue: the interpreter path recorded there names the local account folder of this PC. It is not a secret. A
+      search of every tracked file for key, token, password, private-key and e-mail shapes found none; its only hits
+      are the Maven Wrapper's `MVNW_USERNAME` and `MVNW_PASSWORD` variable names and the workflow file's
+      `persist-credentials: false`.
+    - Fix wanted: none here, because earlier entries are not rewritten. Noted for whoever publishes this repo.
+
+#### Checked, with no finding
+
+- Size and limits. The size is read with `Files.size` before any byte is read, and the read stops one byte past
+  2,097,152. Line 5002 is refused before it is parsed. 19 fields, at most 32 characters a field, and decimals of at
+  most 20 characters and 12 places; each field's length is checked before any pattern runs on it. A 2 MB file of one
+  long field was refused in 12 ms with a peak heap of 12 MB.
+- Non-regular files. A folder is refused as not a regular file. On this PC the device names `NUL` and `CON`, the path
+  `\\.\NUL` and the path of a named pipe with a listening server were each refused at line 0 as "no such file", with
+  nothing read and no wait.
+- `BigInteger` growth. `Fraction.pow` takes exponents 0 to 200, `roundHalfUp` and `isTieAt` 0 to 200 places, and
+  `parseDecimal` at most 20 characters; the reader allows 12 places. n is at most 62 by the 31-year rule, and the
+  schedule searches at most 63 half-years, so an accrual period has at most 64 parts. Each record takes a fixed number
+  of operations. The probe's 5,000 crafted rows, with coupons and yields of 20 characters and 12 places and maturities
+  31 years after issue, were read and classified in 5,415 ms; the longest fraction, written out, was 2,529
+  characters; the peak heap was 55 MB under `-Xmx64m`. 5,000 rows with accrual periods of 63 half-years, or with dated
+  dates in year 0000, took 511 ms and 40 MB.
+- No exception escapes on an accepted file. 120 files of 500 random rows that keep the format rules, from 3 seeds,
+  were read and classified: 58,500 records, with nothing thrown. `Headline.pick`, called on each list, raised nothing
+  but its refusal of a list with no qualifying record (B9). 3 generated files were refused for a date before year 0.
+- No recursion on input. No method in `src/main` calls itself. Patterns run only on fields of at most 32 characters,
+  the line is split on a single character, which runs no pattern, and the keys are held in a `TreeMap`.
+- No network. No `java.net`, socket, URL or process call in `src/main`, `tools/JavaCheck.java` or the demo scripts,
+  and `DeterminismRulesTest` bans them in main code. The Maven Wrapper downloads Maven 3.9.16 from Maven Central with
+  `distributionSha256Sum` set. The workflow file is not run.
+- No wall clock, default time zone or default locale in main code. None was found. `String.format` is used only with
+  `Locale.ROOT`, and dates are read with `LocalDate.parse`, whose ISO form is fixed digits and hyphens.
+  `DeterminismRulesTest` passed in the run above.
+- Writes. Main code writes no file. `demo.cmd` writes only `target\demo-classes`, `target\demo-sources` and
+  `target\demo-sources-next`, and `demo.sh` only `target/demo-classes` and `target/demo-compiling`. Maven's own
+  downloads go to its local repository, outside this repo.
+- `cases/oracle/oracle.py`, read as text and not run. Its only imports are `fractions` and `datetime`. It has one
+  `open(` call, which writes `oracle-output.txt` in the folder it is run from (mode `w`, so a second run replaces
+  it). It reads no file and uses no network, `os`, `subprocess`, `eval` or `exec`. Its loops run on its own
+  constants only.
