@@ -532,3 +532,28 @@ Non-obvious calls made while building this repo, with the date, written by the A
 - The company-name, publish wording, dash and non-ASCII searches of the build spec were typed on the command line
   in Git Bash and run on this file with this entry in it, and on the message of the commit that adds this entry.
   They printed nothing.
+
+### O7. The program-based run was accepted with one check not passed (2026-11-30)
+
+- One check made before copy-back did not pass for this run (the entry above): the check of the recorded commands of
+  the agent that wrote the cases. What the record shows: 63 tool calls were read. No file outside the agent's folder
+  was read or written; one command sent its error text to the shell's null device. Python was run three times, each
+  time as `python -I oracle.py`. No other interpreter, no network program and no git command was run.
+- Against its brief, which allowed only that Python command and its file tools, the agent also ran shell text
+  commands in its folder to list, read, search, write and compare its files, and one of those commands used shell
+  arithmetic as two line counters.
+- What is known about why: the session the agent ran in carried a general instruction to do file work through shell
+  commands. The agent's own report says it followed that instruction and names most of the commands; the entry above
+  lists them all. That instruction does not account for the shell arithmetic. The report gives no reason for it and
+  says the counters counted lines and computed no figure.
+- The person who commissioned this repo was told on 2026-11-29 what this check found and accepted the run. The check
+  stays recorded as not passed.
+- What the acceptance rests on: the program, run again in a copy of the folder, gave the same output byte for byte,
+  and every expected line of the eight cases the program backs, and each of the two figures of
+  `cases/II.D/trace.txt` that the regulation does not print, is matched against the program's output before the
+  cases are committed. The import entry gives the result of both matches.
+- The three comparisons made on 2026-11-30 in Git Bash before anything was copied, with no Java or Python run, found
+  no change since O6: `sha256sum` of `oracle.py` and of `oracle-output.txt` in the oracle folder prints the two values
+  listed in O6; the name, size (`wc -c`) and SHA-256 of each of the 29 files that `find` lists there equal the listing
+  in O6 line for line, and `diff` of the two listings prints nothing; and `cmp` of `oracle-output.txt` against the one
+  in `/c/scratch/bond-auction-recompute-oracle-check` prints nothing.
