@@ -1939,3 +1939,51 @@ Non-obvious calls made while building this repo, with the date, written by the A
 ## Size limit raised
 
 On 2026-11-30 the person who commissioned this repo raised the line cap from 3,000 to 3,350, so that the output layer fits. The drill headroom (200) and the size slack (150) are unchanged, so the stop line moves from 2,650 to 3,000.
+
+## Output layer
+
+### L1. The output layer, taken from the draft of the fix round (2026-11-30)
+
+- Written with Claude Opus 5.5, in the step after the size limit was raised. This step did not open the oracle step's
+  scratch folder or the copy made for its checks, and changed nothing under `cases/` or `data/` and no expected
+  figure. JDK 26.0.2.1. Free memory was read before every Maven, demo and java run of this step and was above the
+  floor each time.
+- The commit `1f79921` sets `MAX_TOTAL_LINES` to 3350 and names the new figures in `StructureTest`, `CountsTest` and
+  `MainTest`; `docs/NUMBERS.md` was written again from `counts`.
+- The draft of FR1, kept outside this repo in `C:\scratch\bond-auction-recompute-output-layer-draft`, was compared
+  file by file with this repo's tree with `git diff --no-index`. It was made from the tree before the last commits of
+  the fix round, so every change committed since was kept and only the output layer was taken from it, one class
+  with its test to a commit, each after a green `.\mvnw.cmd -B verify`:
+  - `TracePrinter` with `TracePrinterTest`, and `AuctionCsvReader.text`, which reads a case file under the reader's
+    whole-file rules (`bcf3621`).
+  - `TraceGoldenTest` now also compares example II.D, printed in the example form, with `cases/II.D/trace.txt` once
+    carriage returns are removed: every line, the line count and the final line feed. Its check of each figure stays.
+    The draft held that comparison in a second class of the same name in `auctions.report`; here it is a second test
+    of the one class in `auctions.formula` (`2dd3082`).
+  - `SampleOutput.block`, the `sample` and `example II.D` commands of `Main`, and the trace above the result sentence
+    in `demo`, whose hint is now `more: example II.D, check`. `example` takes only the name `II.D`, so no path is made
+    from the argument. `MainTest` adds a case for `sample` and for `example` (`II.D` exits 0; `II.Z`, `oracle` and
+    `../data` exit 2) and keeps every earlier case: the draft had dropped the case of a name that is not a valid path
+    and the case of a file with no data row, and both stay. `ReadmeBlocksTest` compares the README block between the
+    sample markers, with the result sentence under it, against the output of `sample`, and keeps its check of the
+    disclaimer and the role line. The README carries the block (`3f1e91a`).
+  - `ReadmeFirstScreenTest`, as in the draft; its made-up counts line names the new cap (`c8f1d23`).
+  - `AsciiOutputTest` was not in the draft. It was written in this step after route-reconcile's at `57cb35e`: every
+    command, on good and refused input, prints only bytes below 128 with no carriage return, and exits with its own
+    code; the sample and counts texts equal `SampleOutput` and `Numbers.page()` (`29b5b28`).
+- Cut item 5 of C1 no longer holds. `TracePrinterTest` checks the trace of every record of the data file that has one
+  (15 lines, none over 100 characters, none ending in a space), and checks first that the records with a trace are as
+  many as those whose price class is not `NOT_PUBLISHED`, so the loop cannot pass by skipping. Its fixed cases stay. Cut item 1 still
+  holds: there is no `trace` command.
+- README: the sample block now heads the page, between its markers, as `.\demo.cmd sample` prints it, and the
+  paragraph that said the repo was not finished is removed, since every part of the stop line of the build spec,
+  kept outside this repo, is built and green. Its list of commands names `example II.D` and `sample` as built, and
+  "Next step" no longer lists them. The role line, the disclaimer and the five checking bullets are unchanged.
+- Model documents: the A11 bullet of `docs/ASSUMPTIONS.md` on the trace, section 4 of `docs/FORMAT.md` and section 8
+  of `docs/MODEL.md` again say that the demo and the commands print the trace, as before FR1. A1, A2, A3 and A8 are
+  unchanged.
+- Counted lines after each commit of this step, from `.\demo.cmd counts`: 2635, 2792, 2800, 2827, 2890 and 2927, all
+  in the stop line of 3000.
+- Not done in this step: the security review of `Main` and the printers that FR1 item 8 asks for needs a separate
+  review step, and acceptance and the demo timing were not run again. The timings in the README and in
+  `docs/evidence/timings.txt` are those of the demo before it printed the trace.

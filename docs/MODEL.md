@@ -144,11 +144,10 @@ as a price that differs. The check: every record whose price class is `PUBLISHED
 
 ## 8. The headline record (A11)
 
-The headline record is the one whose calculation the demo and the README are to show; the trace printer that prints
-it is not built yet (`DECISIONS.md`, Final review fix round). It is the most recent auction whose price class is
-`WORKED_ORDER` and whose coupon, high yield, price and accrued interest are all published. If no record qualifies, it
-is the most recent reopening with all four published, and the result sentence then says nothing about the
-worked-example order. `ASSUMPTIONS.md` A11 gives the full rule.
+The headline record is the one whose calculation the demo and the README show. It is the most recent auction whose
+price class is `WORKED_ORDER` and whose coupon, high yield, price and accrued interest are all published. If no record
+qualifies, it is the most recent reopening with all four published, and the result sentence then says nothing about
+the worked-example order. `ASSUMPTIONS.md` A11 gives the full rule.
 
 ## 9. Counts
 
