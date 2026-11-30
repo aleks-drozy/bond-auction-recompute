@@ -1789,6 +1789,112 @@ Non-obvious calls made while building this repo, with the date, written by the A
 - Secrets. A search of the lines added since `d3ab218` for key, token, password, private-key and e-mail shapes, and
   for the local account folder, found nothing.
 
+### S4. Security review of the output layer, at fee6260 (2026-11-30)
+
+- Written with Claude Opus 5.5, in a separate review step that wrote none of the code it reviews. This step changed
+  no file but this one. It did not open the oracle step's scratch folder or the copy made for its checks. Nothing
+  under `cases/`, `data/` or `tools/`, and neither the demo scripts, `pom.xml`, the Maven Wrapper nor the workflow
+  file, changed after `7f3c5ed`, so S1's reading of `cases/oracle/oracle.py` stands and the file was not read again.
+- Scope: the changes since `7f3c5ed`, the commit that recorded the final review: `Main` (the `example II.D` and
+  `sample` commands, and the trace in `demo`), the new `TracePrinter`, `AuctionCsvReader.text`,
+  `SampleOutput.block`, the cap in `LineCounter`, the tests added or changed with them, and the text of the model
+  documents and the README on the commands; and what the new code calls: `Headline`, `Classifier`, `PriceFormula`,
+  `PriceTrace`, `AccruedInterest`, `CouponSchedule`, `Fraction` and `RowRules`. The focus is the one S1 names. This
+  is the review that S3 finding 4, FR1 item 8 and L1 ask for.
+- How. In a fresh clone of `fee6260` in the scratch folder `C:\scratch\bond-auction-recompute-review-security`, on
+  JDK 26.0.2.1, `.\mvnw.cmd -B "-DargLine=-Xmx512m" verify` printed BUILD SUCCESS, 236 tests, 0 failures, 0 errors,
+  1 skipped. A probe program kept outside this repo, run with `java -Xmx64m` against the clone's `target/classes`,
+  wrote crafted data and case files into folders of its own under the scratch folder and called `Main.run` with each
+  folder as the repo root. `demo`, `sample`, `example II.D` and `counts` were also run as their own JVM, with
+  `-Dauctions.root` naming those folders. The figures below are from those runs. Free memory was read before every
+  Maven and java run and was above the floor each time. The scratch folder was deleted afterwards.
+- Findings: 0 major and 4 minor, each with its file, the issue and the fix wanted. None is fixed in this step.
+
+#### Findings
+
+1. Minor. `src/main/java/auctions/Main.java`, lines 44 to 50, with `src/main/java/auctions/check/Headline.java`,
+   line 32.
+   - Issue: `demo` and `sample` now call `Headline.pick`, which throws `IllegalArgumentException` when no record
+     qualifies, and `Main` catches only `InputException`, `InvalidPathException` and `UncheckedIOException`. S3
+     finding 4 asked that a command that calls `Headline.pick` turn its refusal into one line and exit 2. With a root
+     whose data file holds only the header, `demo` and `sample`, each run as its own JVM, printed nothing on the
+     output stream and a stack trace on the error stream, and exited 1; `check` on the same file exited 0. The
+     README gives the exit codes 0, 2 and 3 only. The committed data file has a record that qualifies, so this is
+     reached only with another data file at the root: the folder named in `auctions.root`, or the folder the class
+     is run from.
+   - Fix wanted: catch the refusal in `Main` and print one fixed line, such as "demo: no record in this file
+     qualifies for the headline", with exit 2, and add that case to `MainTest`. The catch of finding 2 can cover it.
+     About two counted lines.
+2. Minor. `src/main/java/auctions/report/TracePrinter.java`, lines 61 to 76, with `Main.java`, lines 58 to 61.
+   - Issue: `example II.D` reads its two case files under the reader's whole-file rules, but the values it takes
+     from them are not checked before use, and nothing turns a problem with them into a refusal line. In the probe, a
+     missing `coupon` line, a maturity in year 999999999, a dated date after the issue date and a dated date followed
+     by an escape character each ended the run with an uncaught exception: a stack trace on the error stream and
+     exit 1. The last one's message, from `LocalDate.parse`, quotes the case-file text as it is, so the escape
+     character reached the terminal. The whole-file rules refuse a carriage return, a byte above 127 and a byte order
+     mark, so the other control characters pass them. The case files are committed, so this needs someone who can
+     change them or point the root at other files.
+   - Fix wanted: in the `example` branch of `Main`, turn `IllegalArgumentException` and `DateTimeException` into one
+     fixed line that echoes nothing from the files, such as "example: cases/II.D does not hold the figures the
+     example needs", with exit 2. About two counted lines.
+3. Minor. `src/main/java/auctions/report/TracePrinter.java`, lines 97 to 103.
+   - Issue: the printed price from `cases/II.D/expected.txt` is read with `new BigDecimal(String)`, twice, so the
+     decimal rule that every other figure keeps (digits with one optional point, at most 20 characters, through
+     `Fraction.parseDecimal`) does not hold for it. It takes a sign and an exponent: `1E+999999999` and `-0.5e-3`
+     were printed as given, with `differs`, and exit 0. Its length is bounded only by the file limit of 2,097,152
+     bytes: a price of 2,000,000 characters, in an `expected.txt` of 2,000,257 bytes, took 70,251 ms under
+     `-Xmx64m`, printed 4,001,103 characters and exited 0. So no value grows without limit, but one figure costs
+     more than a minute.
+   - Fix wanted: read the printed price with `Fraction.parseDecimal` first, so that it keeps the same rule, and make
+     the `BigDecimal` only after that check; with the catch of finding 2, a refused price gives the fixed line and
+     exit 2. About one counted line.
+4. Minor, open from S3. `src/main/java/auctions/Main.java`, lines 73 to 76, `docs/FORMAT.md` section 2 and the
+   README's line for `check`.
+   - Issue: S3 finding 1 (`counts` with no source tree prints the absolute paths of `src` and `tools`, with no
+     printable-ASCII rule on them) and S3 finding 2 (a path given to `check` is opened as given, so a network path is
+     read over the network, and no doc says so) are as S3 found them. The probe's `counts` on a folder with no
+     source tree printed both whole paths, `MainTest` still asserts that form of the line, and neither
+     `docs/FORMAT.md` nor the README mentions a network path. No entry records what was done with the findings of
+     S3.
+   - Fix wanted: the fixes S3 gives for both, or an entry after this one that says, for each finding of S3 and of
+     this entry, what was done and why.
+
+#### Checked, with no finding
+
+- `example` takes only the name `II.D`, compared with `equals`, and reads the fixed folder `cases/II.D` under the
+  root, so no path is made from the argument. In the probe, `ii.d`, `./II.D`, `II.D/../II.D`, an empty name, `II.D`
+  with one more argument, and `sample x` each printed the usage line with exit 2 and opened no file. `MainTest` covers
+  `II.Z`, `oracle` and `../data`.
+- Case files under the whole-file rules. `AuctionCsvReader.text` is the reader's own check, so `inputs.txt` and
+  `expected.txt` are opened only as regular files with `LinkOption.NOFOLLOW_LINKS`, the size is checked before any
+  byte is read, at most 2,097,152 bytes are read, and a byte order mark, a carriage return or a byte above 127 is
+  refused. In the probe, a missing case folder gave `inputs.txt line 0: no such file`, an `inputs.txt` that is a
+  folder gave `inputs.txt line 0: not a regular file`, and an `inputs.txt` with CRLF line ends gave
+  `inputs.txt line 0: the file holds a carriage return at byte 36`, each with exit 2. A case folder reached through a
+  junction was read, as `docs/FORMAT.md` section 2 says: only the last name of the path is checked (S1 finding 3).
+- `BigInteger` growth on the new paths. The coupon and the yield of `example` go through `Fraction.parseDecimal` (20
+  characters), and the dates through `LocalDate.parse`. `CouponSchedule` still searches at most 63 half-years, so n
+  stays at most 63, within the `pow` limit of 200, even when a case file gives a maturity in year 999999999: the
+  schedule refused it after 7 ms (finding 2). `TracePrinter.auction` rounds the yield at its published places plus
+  two, at most 14, within the limit of 200 places. Finding 3 is the one figure read without the decimal rule.
+- Console output. The trace prints fixed labels, the record's checked fields, dates in ISO form and figures written
+  out with `toPlainString`. `example` prints the coupon, the yield and the maturity only after they have been
+  parsed, and the price only after `new BigDecimal` has parsed it. `AsciiOutputTest` checks every command on the
+  committed files. The exception messages of finding 2 are the exception found.
+- No recursion on input. No method of `Main`, `TracePrinter`, `SampleOutput` or `AuctionCsvReader` calls itself. The
+  case files are split into lines and then at single spaces, and the pairs are held in a `TreeMap`.
+- No network. No `java.net`, socket, URL, process or environment call in `src/main`. The one property read is still
+  `auctions.root`.
+- Writes. No call in `src/main` writes a file. Every file of the clone outside `.git`, 335 files with `target/` among
+  them, had the same size and time stamp after all the probe's runs as before them, and the probe's folders held only
+  the files the probe wrote. Of the tests added or changed since `7f3c5ed`, only `MainTest` writes, under
+  `target/main-tests`, as before.
+- No wall clock, default time zone or default locale. Every `String.format` in `TracePrinter` names `Locale.ROOT`,
+  and so does its one `toLowerCase`. The one `PrintStream` that main code prints to is still named `out`.
+  `DeterminismRulesTest` passed in the verify run above.
+- Secrets. A search of the lines added since `7f3c5ed` for key, token, password, private-key and e-mail shapes, and
+  for the local account folder, found nothing.
+
 ## Final review fix round
 
 ### FR1. The final review's reasons and what was done (2026-11-30)
