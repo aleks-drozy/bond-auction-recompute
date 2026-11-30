@@ -617,6 +617,20 @@ Non-obvious calls made while building this repo, with the date, written by the A
 - `.\demo.cmd counts` after this step: 2390 Java lines in 44 files, stop line 2650. That is 390 counted lines more
   than after B10 (2000), and 260 under the stop line.
 
+### B12. The co-author line of each commit, by date, as `git log` shows it (2026-11-30)
+
+- Written with Claude Opus 5.5, in the step that fixes the review findings (F1). No earlier entry is changed.
+- Read with `git log --reverse` on 2026-11-30, with each commit's date and co-author line:
+  - 2026-11-26: 9 commits, `d148529` to `0befd04`, each with the Claude Opus 5.5 line.
+  - 2026-11-29: 4 commits, `77c11b5`, `d6c52da`, `245d1fd` and `cc895a9`, each with the Claude Fable 5.2 line.
+  - 2026-11-30: 12 commits, `b9f0dc5` to `d3ab218`, each with the Claude Opus 5.5 line. The commits of the step that
+    fixes the review findings carry the same line.
+- O3 says that commits from 2026-11-29 on carry the co-author line of the model of that day's run, and that the
+  earlier commits keep theirs. That sentence held for the commits of 2026-11-29 only. The steps from 2026-11-30 on
+  were run with Claude Opus 5.5 again, as the "Written with" line of each entry from then on says (B7 to B11, C2, O8
+  to O10, S1). O8 names `d6c52da`, `245d1fd` and `cc895a9` as commits of the run of 2026-11-29; `77c11b5`, of the
+  same day, carries the same line. The earlier commits keep their lines, and O3 and O8 stay as written.
+
 ## Size checkpoint
 
 ### C1. 1749 counted lines at core green, over 1,650: the cut order applies (2026-11-30)
@@ -1269,6 +1283,199 @@ Non-obvious calls made while building this repo, with the date, written by the A
   `cases/oracle/oracle.py`. Nothing in the build, the tests or the demo runs the program.
 - The commit: `test: the oracle step's own program, added after the price code`.
 
+## Review findings
+
+### F1. The code, honesty and adversarial reviews, and what was done (2026-11-30)
+
+- Written with Claude Opus 5.5, in a step that fixes the findings of the four reviews and wrote none of them. This step
+  did not open the oracle step's scratch folder or the copy made for its checks, and read and changed nothing under
+  `cases/`. JDK 26.0.2.1. Free memory was read before every Maven and demo run of this step and was above the floor
+  each time.
+- The code, honesty and adversarial reviews read the tree at `b3fcd76` and `d3ab218`. Their findings are recorded here
+  for the first time, each with what was done. The findings of the security review are in S1, and what was done with
+  each is in S2.
+- Each behaviour fix has a test where a test can show it. Each such test was seen to fail for the right reason in a
+  temporary run with the fix taken out of main code, which was then put back and compared with `cmp`: the headline
+  with the old class filter, the term order not reversed, the published interest stand-in rounded to six places, the
+  check in `withPublishedInterest` removed, the old term pattern, the file name not passed through `RowRules.shown`,
+  and `DRILL_HEADROOM` set to 0.
+- The code and test fixes are in commit `94bedb3`; the model documents and these entries are in the docs commit after
+  it.
+- After this step: `.\mvnw.cmd -B verify`: BUILD SUCCESS, 227 tests, 0 failures, 0 errors, 1 skipped (the drill).
+  `.\demo.cmd counts`: 2453 Java lines in 45 files, stop line 2650. That is 63 counted lines more than after B11
+  (2390), and 197 under the stop line.
+
+#### Code review
+
+1. Blocker. `Main` is still the skeleton: there is no `TracePrinter`, `SampleOutput`, `Numbers` or main-side case
+   reader and no `check [csv]`, `example II.D` or `sample`; `counts` could exit 1, a code outside 0, 2 and 3; and
+   `MainTest` compared the output with `Main.DEMO_LINE`, `Main.USAGE` and `Counts.block()`, the same constants and
+   method the code prints, so a wrong text could not fail it.
+   - Done in part. `Main.run` takes the repo root, `counts` exits 2 on a source tree it cannot read, and the class
+     comment gives 0 and 2 only. `MainTest` has one case per command and exit code, each against text written out in
+     the test: `demo` and no arguments (the skeleton line, exit 0), `counts` (seven lines, the stop-line line and the
+     start and end of the first line, exit 0), `counts` on `target/main-tests/no-sources` (exit 2) and an unknown
+     command (the usage line, exit 2).
+   - Not done: the printers, the case reader and the commands `check [csv]`, `example II.D` and `sample`. They do not
+     fit inside the stop line together with the rest of the work that is never cut (finding 2).
+2. Blocker. Size: the work left on the stop-line and never-cut lists of the build spec, kept outside this repo, does
+   not fit under the stop line.
+   - Confirmed with this step's figures. 197 counted lines remain under the stop line (2650 less 2453). The work left,
+     sized by its measured analogues in route-reconcile at `57cb35e` (an awk copy of the `LineCounter` rule run on
+     `git show` output):
+     - `TracePrinter`, `SampleOutput`, `Numbers` and the case reader: about 199, route-reconcile's `CaseRun`,
+       `GridPrinter`, `Numbers`, `PlanPrinter` and `SampleOutput` (54, 56, 34, 38 and 17); the build spec's own figure
+       is about 200;
+     - `Main` with its five commands: about 20 more than its 40 now (route-reconcile's measures 60);
+     - `MainTest` with a case for each command and exit code: at least 6 more than its 46 now (52);
+     - `AsciiOutputTest`, `ReadmeBlocksTest` and `ReadmeFirstScreenTest`: 117 to copy (26, 24 and 67);
+     - `TraceGoldenTest`, the four fixed cases of `TracePrinterTest` and the totals check of `WholeSliceTest`: at least
+       about 40.
+   - That is about 380 against 197, so about 185 short. Under the build limit of 2800 it would still be about 35
+     short. The cut order has no item left that frees a line: items 1, 2, 3 and 5 are taken (C1, C2), and item 4 frees
+     no counted line (C1). The printers, the commands, the two README tests and `docs/NUMBERS.md` are on the stop-line
+     or never-cut lists.
+   - So the build stops here, before the printer step, as section 17 of the build spec says, and this step reports
+     that to the build's orchestrator. No agent of this build lowers the size slack. Code finding 1, and the parts of
+     other findings that need the command line, wait on that.
+   - This step's own share: 63 counted lines, of which 23 are the drill test (finding 4); the rest are the fixes and
+     their tests below, less the lines the simplifications freed.
+3. Major. No test pinned the 2,650 stop line: `DRILL_HEADROOM` set to 0 left every test green.
+   - Fixed in `CountsTest` and `MainTest`. `CountsTest` asserts the four lines of the size limits written out in full
+     ("Drill headroom: 200 lines held back for practice drills", "Size slack: 150 lines kept unused for later fixes",
+     "Build limit: 2800 lines (cap less drill headroom)" and "Stop line: 2650 lines (build limit less size slack)"),
+     and `MainTest` asserts the stop-line line of `counts`. With `DRILL_HEADROOM` set to 0, both failed.
+   - Declined in `StructureTest`: the build spec has it pin the other three limits and the size slack but not the
+     drill headroom, so that a drill can set the headroom to 0. A drill that does so now changes the lines of the two
+     tests above as well, and `docs/NUMBERS.md` once it exists.
+4. Major. The bisection drill test of the test plan was missing, so verify showed 0 skipped.
+   - Fixed. `YieldFromPriceTest`, with `@Disabled("A practice exercise left unimplemented on purpose.")`, pins the
+     record `2026-10-08 29-Year 10-Month 2026-10-15` (line 1693 of the data file) and its published high yield
+     `5.6180`, and compares the drill's result with it at four places. Its solver throws until the drill is written.
+     23 counted lines.
+5. Minor. To round and then go on exactly, `PriceTrace.sixPlaces` and `HalfYearPart.ninePlaceDecimal` went through
+   `BigDecimal` and `longValueExact()`, with a `long` limit, two unit constants and `Classifier.matches`, which caught
+   any `ArithmeticException` as "does not match".
+   - Fixed. `Fraction.roundedHalfUp(places)` returns the half-up value as a fraction, its unscaled `BigInteger` over
+     10^places, from one private method that `roundHalfUp` uses too. `PriceTrace`, `HalfYearPart` and `HalfEvenOrders`
+     use it. `SIX_PLACES`, `NINE_PLACES` and `Classifier.matches` are removed, and `Classifier` compares with
+     `compareTo`. B9's reading 2, a figure too large for a `long`, no longer applies: no order goes through a `long`,
+     so every order can be worked out for a record the reader made. The seeded runs of `FractionTest` also check
+     `roundedHalfUp` against `BigDecimal`, at 0 to 12 places.
+6. Minor. `Classifier` turned any `IllegalArgumentException` of the published-interest block into `NEITHER`.
+   - Fixed. Only `AccruedInterest.exactPer1000` is inside the `try`. The daily decimal order works on the same period,
+     which has then been split. No test: no other `IllegalArgumentException` can come from a record the reader made.
+7. Minor. The reopening fallback of `Headline` accepted a record outside the model, which has no trace to print.
+   - Fixed. `Headline.qualifies` needs a trace, which means the high yield and price are published and the record
+     fits the model. `docs/ASSUMPTIONS.md` A11 says so (below). The headline of the data file is unchanged.
+8. Minor. In `ContrastTest`, the equality of the records that are not `ONCE` with the records whose rounded-once
+   price differs could not fail, as the classifier gives `ONCE` exactly where the two match. The tools of the golden
+   tests echo input keys back.
+   - Fixed. The set equality is gone. The test pins the count of each class among the records whose rounded-once
+     price differs, `WORKED_ORDER` 174 and `PUBLISHED_INTEREST` 1, the totals of B9's first run, and the two
+     rounded-once values it pinned before; its comment says these are the pins. `GoldenCases.assertLine` says in a
+     comment that input keys are echoed so that the key sets match, and that only the computed keys can fail.
+9. Minor. Two choices were untested: the published interest stand-in left exact, and the last tie-break of A11.
+   - Fixed. `ClassifierTest` has a made-up record whose stand-in is 99.99999895 and whose price string is `99.999999`:
+     it is `DIFFERS`, and with the stand-in rounded to six places it was `PUBLISHED_INTEREST`. Its headline test holds
+     one record under two terms with the same auction and issue dates, and the headline is the term first in text
+     order; with the term order not reversed it was the other.
+10. Minor. `HalfEvenOrders` rounded half to even with `BigDecimal` arithmetic and read the nine-place value back
+    through `parseDecimal`.
+    - Fixed. `halfEven` returns a fraction: a tie whose half-up value ends in an odd digit goes one unit of the last
+      place lower, to its lower neighbour, and the nine-place value stays a fraction. The contrast's pins are
+      unchanged and pass.
+11. Minor. Plainness: the class choices are chains of conditional expressions, and the reversed term order in
+    `Headline` had no comment.
+    - The comment is added: `max()` takes the last record in the order, so the term order is reversed to make that
+      the term first in text order. The chains stay, for lines: one line for each class, in the order of the classes,
+      with a comment in `priceClass`. Written as `if` statements they would cost about 12 counted lines more.
+12. Minor. Misleading comments and names.
+    - (a) The comment of `NoMonthEndSchedule` now says that where `CouponSchedule` refuses a date it cannot reach,
+      this contrast returns the date 63 half-years back, and that every issue date of the data file is within reach.
+      (b) The comments of `PriceTrace` say the value is exact and the last call only writes it out. (c)
+      `CouponSchedule.couponBefore(int)` is renamed `couponDate(int halfYearsBack)`. (d) The components of
+      `HalfYearPart` are renamed `halfYearStart`, `halfYearEnd`, `accruedFrom` and `accruedTo`. (e) The comment of
+      `Auction` says the typed accessors cannot fail for a record the reader made. (f) The variable went with
+      finding 8.
+13. Minor. Dead and duplicate code.
+    - (a) `Counts.block()` is removed; `CountsTest` calls `block(Path.of(""))`. (b) The `throws IOException` of
+      `WholeSliceTest` and its import are removed. (c) `CouponSchedule.endOfMonth()` stays untested: it is in the
+      public interface of the build spec, nothing in main code calls it yet, and a check against the last-day columns
+      of Table 1 would cost about 3 counted lines that the stop line does not have. (d) `RefusalCaseTest` uses
+      `refusalLine()`.
+14. Minor. `FractionTest` read the numerator and denominator by parsing `toString()`.
+    - Fixed. `Fraction` has package-private `numerator()` and `denominator()`, which `FractionTest` uses. The public
+      interface is unchanged.
+
+#### Honesty review
+
+1. Major. O3 says that commits from 2026-11-29 on carry the co-author line of that day's model, which `git log` does
+   not bear out for the commits of 2026-11-30, and O8 leaves out `77c11b5`.
+   - Fixed by B12, a new dated entry that gives each date's co-author line as `git log` shows it. O3 and O8 stay as
+     written. The README history, when it is written, is to say the same and nothing more.
+2. Major. `README.md`, `docs/NUMBERS.md` and the two evidence files do not exist yet, so none of their figures or
+   fixed words could be checked, and `docs/ASSUMPTIONS.md` and `docs/MODEL.md` section 9 point to `docs/NUMBERS.md`.
+   - Not done in this step: those files come after the command line, which waits on the stop line (code finding 2).
+     The honesty review is to be run again on them before acceptance, with their figures checked against the
+     first-run totals of B9, which the review's own run on `d3ab218` matched, and their commit-order sentence against
+     `git log`. The two pointers to `docs/NUMBERS.md` stay, as that file is on the stop-line list; if the build ends
+     without it, they change.
+3. Minor. `docs/FORMAT.md` section 4 named a `trace` command, which cut item 1 removed.
+   - Fixed in this step's docs commit: `docs/FORMAT.md` section 4 now follows cut item 1, and says the trace layout is
+     printed by `demo` and `sample`, and in its `example` form by `example II.D`.
+4. Minor. One sentence of O3 records more than the fixed sentences of O4 and O7 allow, and its wording must not
+   spread.
+   - No change to O3, which is dated history. The entries and commit messages of this step repeat none of it.
+5. Minor. B11 says each `auctions.csv` of the refusal folders is the header and one to three rows copied from the data
+   file, with one thing changed.
+   - B11 stays. Its description covers 24 of its 26 folders: `empty-file` is an empty file, and `header-renamed`
+     changes line 1, the header. The folder `term-leading-zero`, added in this step, holds the header, line 2 of the
+     data file, and the same line with `02-Year` in place of `2-Year`.
+
+#### Adversarial review
+
+1. Minor. A record whose published accrued interest is the lower neighbour of a tie could be the headline when it
+   also matches the nine-place daily decimal order, as it is then `DAILY_DECIMAL_ONLY` and not `TIE_LOWER_NEIGHBOUR`.
+   The review's input: line 1694 of the data file with a high yield of 5.0001 and a price of 101.544283 filled in.
+   - Fixed. `Headline.qualifies` leaves out any record whose exact sum is a tie at five places and whose published
+     figure is the lower neighbour, whatever its interest class (`Classifier.lowerNeighbourOfTie`, which the interest
+     class uses too). The A11 bullet says this in the build spec's words again (below). The headline check of
+     `WholeSliceTest` uses the same rule and checks that the headline meets it. `ClassifierTest` reads the review's
+     record with line 1693: it is `WORKED_ORDER` and `DAILY_DECIMAL_ONLY`, and the headline is the record of
+     2026-10-08; with the old filter it was `2026-10-21 19-Year 10-Month 2026-10-23`.
+2. Minor. Before the boundary, a price string of more than three places is compared by value with a three-place
+   figure, so it differs, while the class words speak of three places.
+   - Fixed as asked, with A8 unchanged. `WholeSliceTest` checks that no price string before the boundary has more
+     than three places, and `docs/MODEL.md` section 7 says that a longer one is compared by value and so differs. It
+     holds on the data file.
+3. Minor. `first_int_payment_date` was never compared with the coupon schedule, so a copy that broke the reading of
+   A4 would pass unnoticed.
+   - Fixed as asked. `WholeSliceTest` checks that every record's first interest payment date is a coupon date of its
+     schedule (`halfYearsAfter` refuses any other date), and that for a record that is not a reopening it is the
+     coupon date after the dated date. It holds for all 1693 records.
+4. Minor. The term pattern took a leading zero, so `2-Year` and `02-Year` gave the same auction two keys.
+   - Fixed. The pattern is `[1-9][0-9]?-Year( [1-9][0-9]?-Month)?`. The refusal folder `term-leading-zero` holds the
+     review's two lines and is refused at line 3. `docs/FORMAT.md` section 1 records it as a clarification. No record
+     of the data file is affected: every term there starts with a digit from 1 to 9 (`cut -d, -f2` of the file), and
+     `WholeSliceTest` reads all 1693 records with the new pattern.
+5. Minor. For a file in which no record qualifies, `Headline.pick` throws, so `check [csv]` would end on a stack
+   trace.
+   - Not done here: the `check` command is not built (code finding 2). For that step: print the class totals and
+     leave out the result sentence, or refuse with one line and exit 2, with a `MainTest` case for a header-only file.
+     `docs/FORMAT.md` asks for no data row, and the reader accepts a header-only file (`AuctionCsvReaderTest`).
+
+#### Model documents changed in this step
+
+- `docs/ASSUMPTIONS.md` A11, two clarifications. The bullet on the lower neighbour of a tie says again, in the build
+  spec's words, that such a record is never the headline, whatever its interest class (adversarial finding 1). A new
+  bullet says the headline record fits the model and so has a trace (code finding 7). A1, A2, A3 and A8 are unchanged.
+- `docs/FORMAT.md` section 1: the term pattern, clarified (adversarial finding 4). Section 2: only the last name of
+  the path is checked, and a file name in a refusal is shown in printable ASCII (S2). Section 4: the commands that
+  print the trace layout (honesty finding 3).
+- `docs/MODEL.md` section 7: a sentence on price strings longer than three places before the boundary (adversarial
+  finding 2).
+
 ## Security review
 
 ### S1. Security review of the tree at b3fcd76 (2026-11-30)
@@ -1416,3 +1623,39 @@ Non-obvious calls made while building this repo, with the date, written by the A
   `open(` call, which writes `oracle-output.txt` in the folder it is run from (mode `w`, so a second run replaces
   it). It reads no file and uses no network, `os`, `subprocess`, `eval` or `exec`. Its loops run on its own
   constants only.
+
+### S2. What was done with the findings of S1 (2026-11-30)
+
+- Written with Claude Opus 5.5, in the step that fixes the review findings (F1). Each item has the number of its
+  finding in S1.
+
+1. Major, the command line not yet reviewed: not done in this step. The command line is not built (F1, code finding
+   2), so there is nothing new to review. The review is still to be run again on `Main` and on every new or changed
+   class under `src/main` once the command line is committed, and before acceptance. The points S1 gives for that
+   step stand, and so does keeping every `PrintStream` of the printers named `out` or `err` (finding 9).
+2. Minor, the file name in a refusal: fixed. `AuctionCsvReader` passes the name through `RowRules.shown`, now visible
+   in its package, with no counted line more. `AuctionCsvReaderTest` refuses a missing file whose name holds a
+   non-ASCII letter with `n?te.csv line 0: no such file`; with the name not passed through `shown`, the test failed
+   and the refusal held the letter itself. `docs/FORMAT.md` section 2 says so.
+3. Minor, the checks look at the last name of the path only: no code change. `docs/FORMAT.md` section 2 says that
+   only the last name of the path is checked and that folders on the path are followed, linked folders included.
+4. Minor, no symbolic link can be made on this PC: no change, as the finding says. Criterion 13 is read with S1,
+   finding 4.
+5. Minor, a line split before its length is bounded: fixed. `RowRules` counts the commas first and refuses a line
+   without exactly 18 with the same message as before; the line is split only after that. One counted line more. No
+   test can show the heap within the test rules; the folders `eighteen-fields` and `twenty-fields` give the same
+   refusal lines as before.
+6. Minor, `withPublishedInterest` writing out any `BigDecimal`: fixed. It throws `ArithmeticException` for a figure
+   with a scale outside 0 to 12 or more than 20 digits, before `toPlainString()`. `Classifier` no longer catches
+   `ArithmeticException` (F1, code finding 5), so such a figure, which the reader cannot make, ends the run with that
+   exception. `ClassifierTest` checks the exception for `1E+50000000`. Without the check, under `-Xmx512m`, the figure
+   was written out in full and `parseDecimal` refused it with an `IllegalArgumentException`, and the test failed.
+7. Minor, `LineCounter` following a linked file: fixed with `LinkOption.NOFOLLOW_LINKS`, one import line more. No
+   test, as no link can be made on this PC (finding 4).
+8. Minor, `@TempDir` outside `target/`: recorded as the one exception. The folders that JUnit makes in the system
+   temporary folder for `GoldenCasesTest` and `LineCounterTest`, and deletes after each test, are the only test
+   writes outside `target/`. No change and no line.
+9. Minor, the determinism scan: fixed. `GregorianCalendar` and `ofLocalized` are on the banned list, each with a
+   made-up line in the self-test (`new GregorianCalendar()` and `ofLocalizedDate(style)`). Three counted lines more.
+   Main code holds neither.
+10. Minor, the local account folder in O5: no change, as the finding says.

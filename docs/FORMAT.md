@@ -28,7 +28,10 @@ converted to CSV (`SOURCES.md`).
   `inflation_index_security` and `floating_rate` are `No` only; `int_payment_frequency` is `Semi-Annual` only;
   `first_int_period` is `Normal`, `Short` or `Long`. Only `Normal` is modelled; the other two go to the class
   `OUTSIDE_MODEL`.
-- `security_term` matches `[0-9]{1,2}-Year( [0-9]{1,2}-Month)?`.
+- `security_term` matches `[1-9][0-9]?-Year( [1-9][0-9]?-Month)?`. A number of years or months has no leading zero,
+  so one term has one spelling and one key. (Clarified after the first run: the earlier pattern,
+  `[0-9]{1,2}-Year( [0-9]{1,2}-Month)?`, let `02-Year` and `2-Year` stand for the same term under two keys. No record
+  of the data file is affected.)
 - Order checks: the issue date is after the auction date; the maturity date is at least 6 months and at most 31 years
   after the issue date; the dated date is on or before the issue date.
 - The key (auction date, security term, issue date) is unique.
@@ -70,8 +73,10 @@ reads:
 - the file holds a carriage return;
 - the file holds a byte above 127.
 
-The reader opens only regular files that are not symbolic links (`LinkOption.NOFOLLOW_LINKS`). Every other refusal
-names the line it found:
+The reader opens only regular files that are not symbolic links (`LinkOption.NOFOLLOW_LINKS`). Only the last name
+of the path is checked: folders on the path are followed, linked folders included. The file name in a refusal is
+shown as a field value is, with any character outside printable ASCII written as `?`. Every other refusal names the
+line it found:
 
 - an empty file, or a line 1 that is not exactly the header: line 1;
 - a last line with no line feed after it: that line;
@@ -140,8 +145,8 @@ reads them.
 
 ## 4. The trace layout
 
-One record's calculation, printed by the `demo`, `sample` and `trace` commands, and in its `example` form by
-`example II.D`. Placeholders are in angle brackets:
+One record's calculation, printed by the `demo` and `sample` commands, and in its `example` form by `example II.D`.
+Placeholders are in angle brackets:
 
 ```
 <term> <note|bond>, <new issue|reopening>, auctioned <date>, issued <date>, due <date>

@@ -114,6 +114,10 @@ The six-place boundary is the earliest auction date in the file whose published 
   - `THREE_PLACE` ("matches at three places, before six-place prices began");
   - `THREE_PLACE_DIFFERS` ("differs at three places").
 
+  A price string with more than three places before the boundary is still compared by value with that three-place
+  figure, so it differs unless its extra places are zeros. On the copy read on 2026-11-26 no price string before the
+  boundary has more than three places, and `WholeSliceTest` checks that.
+
 ### Accrued interest per $1,000
 
 Where it is published, it is compared with the two orders of section 6:

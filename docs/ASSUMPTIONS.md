@@ -113,7 +113,14 @@ the latest issue date, then the security term that comes first in text order.
 
 - If no record qualifies, the headline is the most recent reopening with all four published, and the README result
   sentence says nothing about the worked-example order.
-- A record whose interest class is `TIE_LOWER_NEIGHBOUR` is never the headline.
+- A record whose accrued interest is published as the lower neighbour of a tie is never the headline: its exact sum
+  is a tie at five places and the published figure is the lower of the two neighbours, whatever its interest class.
+  (Clarified after the first run: this entry first said "a record whose interest class is `TIE_LOWER_NEIGHBOUR`",
+  which leaves out such a record when it also matches the nine-place daily decimal order and is classed
+  `DAILY_DECIMAL_ONLY`.)
+- Either record also fits the model and so has a trace, the calculation the demo prints: its first interest period
+  is `Normal` and its dated date is prev (A6). (Clarified after the first run; on the copy read on 2026-11-26 the
+  headline is the same.)
 - The README result sentence never rests on a record with a `null` yield or price.
 
 ## A12. A dated copy
