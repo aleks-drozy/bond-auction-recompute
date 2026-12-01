@@ -649,6 +649,17 @@ Non-obvious calls made while building this repo, with the date, written by the A
   programs were open during the runs, as `timings.txt` says, and none was closed. The scratch folders were deleted
   after the pass.
 
+### B14. The author and committer fields of every commit (2026-12-01)
+
+- Written with Claude Fable 5.2, in the step that fixes the review findings of the output layer (F2). No earlier
+  entry is changed.
+- `git log --format='%an|%cn'` shows one author name and one committer name, the same, on every commit. The author
+  and committer of every commit is the git identity set on the machine the AI agents ran on. Each commit was made by
+  an AI agent, and its co-author line names the model.
+- B12 gives the co-author lines by date up to `d3ab218`. Read again with `git log` on 2026-12-01: of the 44 commits
+  up to `41c11e8`, 40 carry the Claude Opus 5.5 line and 4 the Claude Fable 5.2 line. The commits of this step carry
+  the Claude Fable 5.2 line.
+
 ## Size checkpoint
 
 ### C1. 1749 counted lines at core green, over 1,650: the cut order applies (2026-11-30)
@@ -1895,6 +1906,58 @@ Non-obvious calls made while building this repo, with the date, written by the A
 - Secrets. A search of the lines added since `7f3c5ed` for key, token, password, private-key and e-mail shapes, and
   for the local account folder, found nothing.
 
+### S5. What was done with the findings of S3 and S4 (2026-12-01)
+
+- Written with Claude Fable 5.2, in the step that fixes the review findings of the output layer (F2), which wrote
+  none of the reviews. Each item has the number of its finding. Every code change named here is in commit `0252e8d`.
+- Each fix has a case in `MainTest`. Each case was seen to fail for the right reason in a temporary run with the fix
+  taken out of main code, which was then put back and compared with `cmp` (F2).
+
+The findings of S4:
+
+1. Minor, `demo` and `sample` on a data file with no headline record: fixed. `Headline.pick` ends in
+   `orElseThrow()`, so a list in which no record qualifies raises a `NoSuchElementException`, where it raised an
+   `IllegalArgumentException` before. `Main` catches it and prints
+   `<command>: no record in this file qualifies for the headline`, with exit 2. `MainTest` runs `demo` and `sample`
+   on a root whose data file holds only the header and expects that one line and exit 2 for each. With the catch
+   taken out, the test ended on the `NoSuchElementException`.
+2. Minor, the values `example II.D` takes from its case files: fixed. The `example` branch of `Main` catches
+   `IllegalArgumentException` and `DateTimeException` around the call and prints the fixed line
+   `example: cases/II.D does not hold the figures the example needs`, with exit 2. Nothing from the files is echoed.
+   The catch sits in that branch only, so a refusal of that kind raised by another command is not given this line.
+   A case file with no line for a key the example needs is refused before that, at line 0, with the file and the key
+   (F2, code finding 4). `MainTest` writes six pairs of case files under `target/main-tests/bad-case` and expects
+   one line and exit 2 for each: no `coupon` line, an escape character after the dated date, the dated date after
+   the issue date, a maturity in year 999999999, a price with an exponent and a price of 21 characters. With the
+   catch taken out, the test ended on the `DateTimeParseException` of the second pair, whose message quotes the date
+   with the escape character after it.
+3. Minor, the printed price read with `new BigDecimal(String)`: fixed. `TracePrinter.prices` reads the price with
+   `Fraction.parseDecimal`, the rule every other figure keeps, and writes that fraction out at 20 places, which hold
+   any decimal of at most 20 characters. No `BigDecimal` is made from the string. A sign, an exponent or a 21st
+   character is refused and gives the fixed line of finding 2. With `new BigDecimal(price)` put back, the pair with
+   `price 1E+5` printed the 15 lines with exit 0 and the test failed there.
+4. Minor, open from S3: the items below.
+
+The findings of S3:
+
+1. Minor, `counts` with no source tree printing the whole path of the folder: fixed. `Main` prints the fixed line
+   `counts: cannot read Java sources under src and tools (run it from the repo root)`, with exit 2, and `MainTest`
+   asserts the whole line. With the fixed text swapped for one made from the exception, the test failed on that
+   line.
+2. Minor, a network path given to `check`: no code change, as the finding asks for a tree at the stop line.
+   `docs/FORMAT.md` section 2 and the README's line for `check` now say that a path given to `check` is opened as
+   given, so a network path is read over the network. A refusal of such a path before any file call is not built:
+   one counted line is left under the stop line (F2).
+3. Minor and optional, the name `null` in the refusal for a path with no last name: not done. It is a matter of
+   wording, as the finding says: each such refusal is still one line of printable ASCII with exit 2, and the change
+   would cost counted lines that the stop line does not have.
+4. Minor, the parts of the command line not yet reviewed: met by S4, which reviewed them, and by the items above.
+
+- Main code changed in this step: `Main`, `Headline`, `Classifier`, `RowRules`, `SampleOutput` and `TracePrinter`
+  (F2 has every change). Nothing under `tools/` changed, and neither did the demo scripts, `pom.xml`, the Maven
+  Wrapper or the workflow file. These changes have not been read by a separate security review; this step cannot
+  start one.
+
 ## Final review fix round
 
 ### FR1. The final review's reasons and what was done (2026-11-30)
@@ -2114,3 +2177,199 @@ On 2026-11-30 the person who commissioned this repo raised the line cap from 3,0
 - Not done in this step: the demo timing and the security review of `Main` and the printers (L1).
 - `.\mvnw.cmd -B verify`: BUILD SUCCESS, 236 tests, 0 failures, 0 errors, 1 skipped (the drill). Counted lines: 2927
   in 53 files, stop line 3000 (`.\demo.cmd counts`).
+
+## Review findings (output layer)
+
+### F2. The four reviews of the output layer, and what was done (2026-12-01)
+
+- Written with Claude Fable 5.2, in a step that fixes the findings of the four reviews and wrote none of them. This
+  step did not open the oracle step's scratch folder or the copy made for its checks. Under `cases/` it read only
+  `cases/II.D`, and it changed nothing under `cases/` or `data/` and no expected figure. JDK 26.0.2.1. Free memory
+  was read before every Maven and java run of this step and was above the floor each time.
+- The code, honesty and adversarial reviews read the tree at `41c11e8`. Their findings are recorded here for the
+  first time, each with what was done. The findings of the security review are in S4, and what was done with each is
+  in S5.
+- The commits of this step, each made after a green `.\mvnw.cmd -B verify`, with the counted lines after it
+  (`docs/NUMBERS.md`, which `ReadmeBlocksTest` holds equal to what `counts` prints) and the tests run:
+  - `7b85a25`, the trace printer and its test: 2943 lines, 236 tests;
+  - `66da432`, the first-screen test: 2948 lines, 236 tests;
+  - `0252e8d`, the refusals of the command line: 2993 lines, 238 tests;
+  - `269dd3e`, the two new refusals of the reader: 2994 lines, 240 tests;
+  - `1b52bf7`, the result sentence and A11: 2999 lines, 240 tests;
+  - `d0bc95d`, the README wording and one sentence in `docs/evidence/timings.txt`: 2999 lines, 240 tests;
+  - `c5402a1`, the wording of the dated date check: 2999 lines, 240 tests.
+- Each behaviour fix has a test where a test can show it. Each such test was seen to fail for the right reason in one
+  of three temporary runs with the fix taken out, after which every file was put back and compared with `cmp`. What
+  each run showed is given with its finding.
+- Size: 2999 counted lines in 53 files, 1 under the stop line of 3000. No item of the cut order was needed. To stay
+  inside the line: the two `MainTest` cases on made-up data files share one test method; the trace of the made-up
+  daily decimal record is checked on its interest line and not on the 15-line rule, which every other fixed case and
+  every record of the data file still goes through; `Headline.pick` ends in `orElseThrow()` with no message of its
+  own; the reader's dated date check is one date comparison (adversarial finding 1); and two short names stay in
+  `TracePrinter` (code finding 9).
+- After this step: `.\mvnw.cmd -B verify`: BUILD SUCCESS, 240 tests, 0 failures, 0 errors, 1 skipped (the drill).
+- Not done in this step, and waiting on steps this one cannot start: the clean-clone pass with the demo timing, the
+  acceptance run (honesty finding 4, adversarial finding 5), and a security review of the main code changed here
+  (S5).
+
+#### Code review
+
+1. Major. Nothing tested the order word of the interest line, and nothing held the 44-column label rule.
+   - Fixed. `TracePrinterTest` has a fixed case for the `DAILY_DECIMAL_ONLY` class: line 1694 of the data file,
+     `2026-10-21 19-Year 10-Month 2026-10-23`, which publishes no high yield and no price, with `5.0000` and
+     `101.000000` made up for it. Its interest line must be
+     `accrued interest per $1,000, daily decimal  9.60937      published 9.60937      same`, after eight spaces.
+     With the printer made to treat every record as not `DAILY_DECIMAL_ONLY`, the line read
+     `exact          9.60938      published 9.60937      differs` and the test failed.
+   - `TracePrinter.line` throws `IllegalArgumentException` for a label longer than 44 characters, so every trace a
+     test builds, the one for each record of the data file included, holds the rule. With the order word made six
+     characters longer, the fixed case above ended on "a label longer than 44 characters". No test calls `line`
+     with a long label directly: it is private, and the tests use no reflection.
+2. Major. `ReadmeFirstScreenTest` read two code blocks on the first screen as one.
+   - Fixed. The fence logic of route-reconcile's test at `57cb35e` is back: every line starting with three backticks
+     is collected, any count other than 2 is flagged as "N fence lines, not one code block", and the block and the
+     lines after it are measured from those two fences. The acronym list and "not a live feed" stay. The new case
+     puts a second code block above the first heading of the real README and expects exactly
+     "4 fence lines, not one code block". It is not put into the made-up README: with a count other than 2 the
+     checks of the block are skipped, so that README would no longer show the messages for a block of 21 lines and
+     a code line of 101 characters. With `!= 2` changed to `< 2`, the new case got an empty list and failed.
+3. Minor. Nothing tested the zero-padding of a published accrued interest to five places.
+   - Fixed. `TracePrinterTest` asserts the whole interest line of `1998-03-24 2-Year 1998-03-31`, which ends
+     `exact          0.00000      published 0.00000      same`. With the padding taken out, the line ended
+     `published 0            same` and the test failed.
+4. Minor. `example II.D` ended in a stack trace and exit 1 when a case file lacked a key or held a bad value.
+   - Fixed, with S4 finding 2. The reader of the case files takes the keys its caller needs and refuses a file with
+     no line for one of them at line 0, as in `inputs.txt line 0: no coupon line`. A value that cannot be used is
+     not wrapped in a refusal naming the file, as this finding asked: its message can quote the file, so `Main`
+     prints the fixed line of S5 for it. Both exit 2, and `MainTest` has the cases (S5). With the check of the keys
+     taken out, the case with no `coupon` line got the fixed line and failed.
+5. Minor. The README block was put together in two places, and `SampleOutput.block()` was dead in main code.
+   - Fixed. `SampleOutput.block(List<Outcome>)` is beside `result(List<Outcome>)`, `block()` calls it, and `Main`
+     prints `SampleOutput.block(all)` and `SampleOutput.result(all)` from one read of the data file. The comment
+     says so. `AsciiOutputTest` already compares the output of `sample` with `block()` and `result()`.
+6. Minor. No test compared the output of the `example II.D` command with `cases/II.D/trace.txt`.
+   - Fixed. `MainTest` compares the lines the command prints with the lines of that file, and the README's line for
+     the command names `MainTest`.
+7. Minor. A comment and a count in `TracePrinterTest` were true of this copy of the data, not of the code.
+   - Fixed. The count of records with a trace is compared with the records whose price class is neither
+     `NOT_PUBLISHED` nor `OUTSIDE_MODEL`, and the comment says that.
+8. Minor. `docs/FORMAT.md` did not say that the first P line's label reads `3 places` before the boundary.
+   - Fixed in section 4 of that file, which also says that the printer refuses a label longer than 44 characters.
+9. Minor. Lines and names in `TracePrinter` and `Main` that are hard to explain line by line.
+   - Done: `kind` holds the reopening or new-issue word; the interest line is built from the locals `order`,
+     `published` and `verdict`; the loop over a case file takes one line at a time, with the comment lines filtered
+     in its header; `Main` prints the disclaimer and the hint in an `if` block for `demo`, with no empty string for
+     `sample`; `before` is `beforeBoundary`, the String `i` is `yieldDecimal`, `w` is `words`, and `shown` is
+     `publishedInterest` in `auction` and `price` in `prices`. The name `publishedPrice` would have put the
+     signature of `prices` over 120 characters, and that method also takes the printed price of the example.
+   - Not done: `a` and `t` keep their names. Each is declared on the first two lines of its method, and longer names
+     would wrap lines that the stop line has no room for. The `continue` form asked for in the loop was not used:
+     with braces it costs three counted lines more than the filter.
+
+#### Security review
+
+- The four findings are findings 1 to 4 of S4. S5 says what was done with each, and with the findings of S3 that
+  finding 4 lists as open: three fixed with tests, one of S3's fixed with a test, one met by a sentence in
+  `docs/FORMAT.md` and one in the README, and one, optional, not done.
+
+#### Honesty review
+
+1. Major. The README said the price is rebuilt "for each auction", and that the first order that matches names the
+   class, which does not hold for a record with no published figures.
+   - Fixed. "How it works" now says: for each auction in the copy read on 2026-11-26 whose high yield and price are
+     both published, the price is rebuilt from that yield, and the others are classed `NOT_PUBLISHED` with no price
+     rebuilt for them. The classes paragraph says that where the figures are published, the first order that
+     matches names the class. `docs/NUMBERS.md` has the count of `NOT_PUBLISHED`, 8, and of `OUTSIDE_MODEL`, 0.
+2. Major. L1 and L2 say that every part of the stop line is built and green, which reads as if the workflow file
+   had run.
+   - L1 and L2 stay as written. F3 corrects them, and the commit that adds this entry says the same.
+3. Minor. The README listed the exit codes 0, 2 and 3 while two commands could exit 1, and its exit-2 sentence left
+   out two cases.
+   - Fixed with S5: no command of the review's cases exits 1 now. The README sentence lists every exit-2 case: bad
+     usage, a refused file, a file name that is not a valid path, a data file in which no record qualifies as the
+     headline, case files the example cannot use, and `counts` run where there is no source tree. `MainTest` has a
+     case for each, and `AsciiOutputTest` now also runs `check` with a name that is not a valid path.
+4. Minor. `docs/evidence/acceptance.txt` and lines 13 to 15 of `docs/evidence/timings.txt` describe earlier commits.
+   - Not done in this step. The clean-clone pass with the demo timing and the acceptance run are separate steps
+     that follow this one, and each replaces or adds to its own evidence file. Until then no README or model
+     document cites an acceptance result: `grep -n -i acceptance README.md docs/*.md` in Git Bash printed nothing.
+     The README's timing line is unchanged and still says the timings were not taken again.
+5. Minor. Every commit shows one person as author and committer, which a host would show as the writer of each.
+   - No history is rewritten. B14 says what those fields are. This step reports the point to the step that started
+     it, to be put to the person who commissioned this repo before anything is published.
+6. Minor. L1 says `MainTest` "keeps every earlier case", though one earlier case changed.
+   - L1 stays as written. F3 says what changed.
+7. Minor. The README said `TraceGoldenTest` and `TracePrinterTest` "print" the calculation, though both build it in
+   memory and print nothing.
+   - Fixed. The two lines under "How the results were checked" say "builds", the second "in memory", and "Limits"
+     says that `TracePrinterTest` lays the calculation out, in memory, for every record that has one. The second
+     line also names the two fixed cases of code findings 1 and 3.
+
+#### Adversarial review
+
+1. Minor. A record the reader accepted got the interest class `NEITHER` though both orders matched it: its dated
+   date lay further back than the coupon schedule is searched, and the classifier turned the schedule's refusal into
+   that class (B5's known gap, B9's reading 1).
+   - Fixed, with a plainer rule than the one proposed. The reader refuses a dated date more than 31 years before
+     the maturity date, at its line: one date comparison in `RowRules.orderProblem`, with no call into the schedule
+     and no exception caught. The schedule is searched back 31 years and one half-year, so it reaches every dated
+     date that passes, and the catch in `Classifier.interestClass` is gone. The rule also refuses a dated date
+     between 31 years and 31 years and a half-year back, which the schedule could reach.
+   - The folder `src/test/resources/bad/dated-too-far-back` holds line 1693 of the data file with the dated date
+     2025-08-14, one day past the limit for its maturity of 2056-08-15. With the check taken out, `RefusalCaseTest`
+     reported that nothing was thrown for that folder. The review's own file (the header, line 1693 and its made-up
+     30-Year line) was run through `check`: it printed
+     `auctions.csv line 3: the dated date 1990-02-15 is more than 31 years before the maturity date 2050-02-15` and
+     exited 2.
+   - No record of the data file is refused: `WholeSliceTest` reads all of them, and an `awk` pass in Git Bash found
+     366 months as the longest gap from a dated date to its maturity. B5 and B9 keep their words; their gap and
+     reading 1 no longer describe a record the reader makes. `docs/FORMAT.md` section 1 and `docs/MODEL.md`
+     section 7 state the rule.
+2. Minor. The reader accepted a price written with seven to twelve places, so one value could get two classes by how
+   it was written.
+   - Fixed. `price_per100` has at most six decimal places, and a string with more is refused at its line, even when
+     the extra places are zeros. The folder `src/test/resources/bad/price-seven-places` holds line 1693 with its
+     price written `92.8891310`. With the check taken out, `RefusalCaseTest` reported that nothing was thrown for
+     it. No record of the data file is refused: an `awk` pass found price strings of one to six places only.
+     `docs/FORMAT.md` sections 1 and 2 and `docs/MODEL.md` section 7 state the rule. A8 is unchanged.
+3. Minor. With a `WORKED_ORDER` record that cannot be the headline, the headline is a reopening and the result
+   sentence still names the worked-example order, against the first bullet of A11 as it read.
+   - The second fix offered was taken: A11 is clarified and the code stays. The sentence counts every price compared
+     at six places, whichever record is the headline. Leaving one clause out when the headline is a reopening would
+     give a sentence whose counts no longer add up to the total it names: on the review's file, "Of 2 auctions" with
+     one match and nothing said of the other. So the sentence says nothing about the worked-example order when no
+     record is `WORKED_ORDER`, which is the case the bullet was written for. `docs/ASSUMPTIONS.md` A11 and
+     `docs/MODEL.md` section 8 say so.
+   - `MainTest` pins the case on the review's file: lines 1692 and 1693 of the data file, the second with its
+     accrued interest taken out. `sample` prints the trace of the reopening of 2026-10-07 and then "Of 2 auctions
+     priced from 2026-10-07 on, 1 match the price rounded once, and 1 more match only when the price with interest
+     and the interest are each rounded to six places first."
+4. Minor. The memory readings in `docs/evidence/timings.txt` are printed through a PowerShell call that rounds a
+   value exactly halfway to the even neighbour, and the file did not say so.
+   - Done now, not left for a later pass: one sentence, marked as added on 2026-12-01, at the end of the paragraph
+     on the memory guard in that file. Checked first on this machine: `[math]::Round(13085184 / 1024)` printed
+     12778, for 12778.5. The same holds for the readings quoted in this file. They are machine readings, not figures
+     of the model.
+5. Minor. The demo timings in the README are those of the demo before it printed the trace.
+   - Not done in this step: it needs the timing rule run again in a fresh clone, which is the DevOps step's work.
+     The README line still says so.
+
+#### Model documents changed in this step
+
+- `docs/ASSUMPTIONS.md` A11: the first bullet is clarified (adversarial finding 3). A1, A2, A3 and A8 are unchanged.
+- `docs/FORMAT.md` section 1: `price_per100` has at most six decimal places, and the dated date is at most 31 years
+  before the maturity date (adversarial findings 2 and 1). Section 2: a path given to `check` is opened as given,
+  and the list of line refusals names the price rule (S5). Section 4: the printer refuses a label longer than 44
+  characters, the first P line's label ends in `3 places` before the boundary, and what the `example II.D` command
+  needs from its case files and prints when it cannot use them (code findings 1, 8 and 4).
+- `docs/MODEL.md` section 7: the two reader rules above, each in one sentence. Section 8: what the result sentence
+  counts (adversarial finding 3).
+
+### F3. What L1 and L2 mean by built and green, and what changed in MainTest (2026-12-01)
+
+- Written with Claude Fable 5.2, in the step of F2. L1 and L2 stay as written.
+- L1 and L2 say that every part of the stop line is built and green. That means every part in this repo is built and
+  `.\mvnw.cmd -B verify` is green. The workflow file has not run.
+- L1 says that `MainTest` keeps every earlier case. In `MainTest` the bad-usage case `example II.D` became `example`
+  with no name, since `example II.D` now runs, and the demo case now expects the 20-line output with the hint
+  `more: example II.D, check`.
