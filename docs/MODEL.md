@@ -152,8 +152,9 @@ as a price that differs. The check: every record whose price class is `PUBLISHED
 
 The headline record is the one whose calculation the demo and the README show. It is the most recent auction whose
 price class is `WORKED_ORDER` and whose coupon, high yield, price and accrued interest are all published. If no record
-qualifies, it is the most recent reopening with all four published, and the result sentence then says nothing about
-the worked-example order. `ASSUMPTIONS.md` A11 gives the full rule.
+qualifies, it is the most recent reopening with all four published. The result sentence counts every price compared
+at six places, whichever record is the headline, and says nothing about the worked-example order when no record is
+`WORKED_ORDER`. `ASSUMPTIONS.md` A11 gives the full rule.
 
 ## 9. Counts
 

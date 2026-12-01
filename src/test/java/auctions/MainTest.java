@@ -60,13 +60,21 @@ class MainTest {
     }
 
     @Test
-    void demoAndSampleOnADataFileWithNoHeadlineRecordExitTwoWithOneLine() throws IOException {
+    void aDataFileWithNoHeadlineRecordExitsTwoAndOneWithAReopeningHeadlineStillCountsEveryOrder() throws IOException {
         List<String> data = Files.readAllLines(Path.of("data", "auctions-fixed-rate.csv"), UTF_8);
         Path headerOnly = rootWith("no-headline", "data/auctions-fixed-rate.csv", data.get(0) + "\n");
         for (String command : List.of("demo", "sample")) {
             assertEquals(List.of(2, List.of(command + ": no record in this file qualifies for the headline")),
                     run(headerOnly, command));
         }
+        // lines 1692 and 1693 of the data file, the second with its accrued interest not published, so that it cannot
+        // be the headline though its price class is WORKED_ORDER; the headline is then the reopening of line 1692, and
+        // the result sentence still counts the price that matches only the worked-example order (A11)
+        List<String> got = lines(rootWith("reopening", "data/auctions-fixed-rate.csv", data.get(0) + "\n"
+                + data.get(1691) + "\n" + data.get(1692).replace(",8.4952400000,", ",null,") + "\n"), "sample");
+        assertTrue(got.get(0).startsWith("9-Year 10-Month note, reopening, auctioned 2026-10-07, "), got.get(0));
+        assertEquals("Of 2 auctions priced from 2026-10-07 on, 1 match the price rounded once, and 1 more match only"
+                + " when the price with interest and the interest are each rounded to six places first.", got.get(16));
     }
 
     @Test

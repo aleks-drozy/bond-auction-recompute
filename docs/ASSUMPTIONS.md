@@ -112,7 +112,12 @@ coupon, high yield, price and accrued interest are all published. "Most recent" 
 the latest issue date, then the security term that comes first in text order.
 
 - If no record qualifies, the headline is the most recent reopening with all four published, and the README result
-  sentence says nothing about the worked-example order.
+  sentence says nothing about the worked-example order. (Clarified after the review of the output layer: the result
+  sentence counts every price compared at six places, whichever record is the headline, and leaves out a clause whose
+  count is 0. So it says nothing about the worked-example order when no record is `WORKED_ORDER`, which is the case
+  this bullet was written for. Where a record is `WORKED_ORDER` but none qualifies as the headline, the headline is a
+  reopening and the sentence still gives that count, so that its counts add up to the total it names. On the copy
+  read on 2026-11-26 a `WORKED_ORDER` record qualifies.)
 - A record whose accrued interest is published as the lower neighbour of a tie is never the headline: its exact sum
   is a tie at five places and the published figure is the lower of the two neighbours, whatever its interest class.
   (Clarified after the first run: this entry first said "a record whose interest class is `TIE_LOWER_NEIGHBOUR`",
