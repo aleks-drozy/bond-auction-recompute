@@ -24,12 +24,13 @@ public final class Headline {
 
     /**
      * The most recent record whose price class is WORKED_ORDER, or else the most recent reopening, of the records
-     * that qualify below. The reader refuses a record with no coupon. A list where no record qualifies is refused.
+     * that qualify below. The reader refuses a record with no coupon. A list where no record qualifies is refused:
+     * orElseThrow() then throws a NoSuchElementException, for which the command line prints one line and exits 2.
      */
     public static Outcome pick(List<Outcome> outcomes) {
         return mostRecent(outcomes, o -> o.price() == PriceClass.WORKED_ORDER)
                 .or(() -> mostRecent(outcomes, o -> o.auction().isReopening()))
-                .orElseThrow(() -> new IllegalArgumentException("no record qualifies for the headline (A11)"));
+                .orElseThrow();
     }
 
     /**

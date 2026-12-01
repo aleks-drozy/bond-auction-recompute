@@ -5,6 +5,7 @@ import auctions.check.Outcome;
 import auctions.check.PriceClass;
 import auctions.data.Auction;
 import auctions.data.AuctionCsvReader;
+import auctions.data.InputException;
 import auctions.dates.CouponSchedule;
 import auctions.exact.Fraction;
 import auctions.formula.AccruedInterest;
@@ -60,10 +61,12 @@ public final class TracePrinter {
     /**
      * A worked example in the example form, from the figures it starts from in its folder's inputs.txt and the price
      * the regulation prints in its expected.txt. A and (P + A) are shown at the six places the regulation prints, and
-     * the interest line shows the exact order with nothing printed to compare.
+     * the interest line shows the exact order with nothing printed to compare. A case file with no line for a key the
+     * example needs is refused with an InputException. A value that cannot be used is refused by its parser or by the
+     * schedule, with an IllegalArgumentException or a DateTimeException whose message may quote the file.
      */
     public static String example(String id, Path folder) {
-        Map<String, String> in = pairs(folder.resolve("inputs.txt"));
+        Map<String, String> in = pairs(folder.resolve("inputs.txt"), "coupon", "yield", "dated", "issue", "maturity");
         Fraction coupon = Fraction.parseDecimal(in.get("coupon"));
         LocalDate dated = LocalDate.parse(in.get("dated"));
         CouponSchedule schedule = CouponSchedule.fromMaturity(LocalDate.parse(in.get("maturity")));
@@ -73,7 +76,7 @@ public final class TracePrinter {
         StringBuilder out = new StringBuilder(String.format(Locale.ROOT, "Worked example %s: %s%% note, interest from"
                 + " %s, issued %s, due %s\n", id, in.get("coupon"), dated, t.issue(), in.get("maturity")));
         figures(out, t, in.get("coupon"), in.get("yield"), 6);
-        prices(out, t, "printed", pairs(folder.resolve("expected.txt")).get("price"), false);
+        prices(out, t, "printed", pairs(folder.resolve("expected.txt"), "price").get("price"), false);
         compared(out, "", "accrued interest per $1,000, exact", AccruedInterest.exactOrder(coupon, dated, t.issue(),
                 schedule), "printed", "none", "");
         return out.toString();
@@ -100,7 +103,9 @@ public final class TracePrinter {
      * worked-example order not used.
      */
     private static void prices(StringBuilder out, PriceTrace t, String word, String price, boolean beforeBoundary) {
-        BigDecimal published = new BigDecimal(price);
+        // read under the decimal rule every other figure keeps: digits with one optional point, at most 20 characters,
+        // so no sign and no exponent. 20 places hold any such decimal, and this roundHalfUp only writes it out.
+        BigDecimal published = Fraction.parseDecimal(price).roundHalfUp(20);
         BigDecimal once = beforeBoundary ? t.pPlusA().minus(t.accrued()).roundHalfUp(3) : t.roundedOnce();
         compared(out, "P", "price, rounded once: (P+A) - A, " + once.scale() + " places", once, word, price,
                 verdict(once, published));
@@ -132,13 +137,21 @@ public final class TracePrinter {
         return value.compareTo(published) == 0 ? "same" : "differs";
     }
 
-    /** The key value pairs of a case file (docs/FORMAT.md section 3), read under the reader's whole-file rules. */
-    private static Map<String, String> pairs(Path file) {
+    /**
+     * The key value pairs of a case file (docs/FORMAT.md section 3), read under the reader's whole-file rules. A key
+     * the caller needs that has no line is refused at line 0, as a refusal of the whole file.
+     */
+    private static Map<String, String> pairs(Path file, String... needed) {
         Map<String, String> pairs = new TreeMap<>();
         for (String line : AuctionCsvReader.text(file).lines().filter(l -> !l.startsWith("#")).toList()) {
             String[] words = line.split(" ");
             for (int k = 0; k + 1 < words.length; k += 2) {
                 pairs.put(words[k], words[k + 1]);
+            }
+        }
+        for (String key : needed) {
+            if (!pairs.containsKey(key)) {
+                throw new InputException(file.getFileName().toString(), 0, "no " + key + " line");
             }
         }
         return pairs;

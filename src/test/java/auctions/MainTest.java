@@ -1,5 +1,6 @@
 package auctions;
 
+import static java.nio.charset.StandardCharsets.UTF_8;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -7,7 +8,6 @@ import auctions.data.AuctionCsvReader;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.PrintStream;
-import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
@@ -22,8 +22,8 @@ class MainTest {
     /** The exit code, then each printed line. */
     private static List<Object> run(Path root, String... args) {
         ByteArrayOutputStream bytes = new ByteArrayOutputStream();
-        int code = Main.run(args, root, new PrintStream(bytes, true, StandardCharsets.UTF_8));
-        String text = bytes.toString(StandardCharsets.UTF_8);
+        int code = Main.run(args, root, new PrintStream(bytes, true, UTF_8));
+        String text = bytes.toString(UTF_8);
         // decoded from UTF-8, so a byte above 127 shows as a character above 127
         assertTrue(text.endsWith("\n") && text.chars().allMatch(c -> c < 128), text);
         return List.of(code, text.lines().toList());
@@ -34,6 +34,14 @@ class MainTest {
         List<Object> got = run(root, args);
         assertEquals(0, got.get(0), got.toString());
         return ((List<?>) got.get(1)).stream().map(String::valueOf).toList();
+    }
+
+    /** The folder target/main-tests/name, to use as a repo root, after the given text is written to a file in it. */
+    private static Path rootWith(String name, String file, String text) throws IOException {
+        Path root = Path.of("target", "main-tests", name);
+        Files.createDirectories(root.resolve(file).getParent());
+        Files.writeString(root.resolve(file), text, UTF_8);
+        return root;
     }
 
     @Test
@@ -52,12 +60,39 @@ class MainTest {
     }
 
     @Test
-    void exampleIIDPrintsTheWorkedExampleAndAnyOtherNameIsBadUsage() {
-        List<String> example = lines(REPO, "example", "II.D");
-        assertEquals(List.of(15, "Worked example II.D: 9.50% note, interest from 1985-11-15, issued 1985-11-29, due"
-                + " 1995-11-15"), List.of(example.size(), example.get(0)));
+    void demoAndSampleOnADataFileWithNoHeadlineRecordExitTwoWithOneLine() throws IOException {
+        List<String> data = Files.readAllLines(Path.of("data", "auctions-fixed-rate.csv"), UTF_8);
+        Path headerOnly = rootWith("no-headline", "data/auctions-fixed-rate.csv", data.get(0) + "\n");
+        for (String command : List.of("demo", "sample")) {
+            assertEquals(List.of(2, List.of(command + ": no record in this file qualifies for the headline")),
+                    run(headerOnly, command));
+        }
+    }
+
+    @Test
+    void exampleIIDPrintsCasesTraceTxtAndAnyOtherNameIsBadUsage() throws IOException {
+        assertEquals(Files.readAllLines(Path.of("cases", "II.D", "trace.txt"), UTF_8), lines(REPO, "example", "II.D"));
         for (String name : List.of("II.Z", "oracle", "../data")) {
             assertEquals(List.of(2, USAGE), run(REPO, "example", name));
+        }
+    }
+
+    @Test
+    void caseFilesTheExampleCannotUseExitTwoWithOneLineThatQuotesNothingFromThem() throws IOException {
+        String inputs = Files.readString(Path.of("cases", "II.D", "inputs.txt"), UTF_8);
+        String fixed = "example: cases/II.D does not hold the figures the example needs";
+        // each case: the text to change in inputs.txt (an empty text changes nothing), what it becomes, the one line of
+        // expected.txt, and the line printed. In turn: no coupon line, an escape character after a date, the dated date
+        // after the issue date, a maturity the schedule cannot reach, a price with an exponent, one of 21 characters
+        List<List<String>> cases = List.of(List.of("coupon 9.50\n", "", "price 1", "inputs.txt line 0: no coupon line"),
+                List.of("dated 1985-11-15", "dated 1985-11-15\u001b", "price 1", fixed),
+                List.of("dated 1985-11-15", "dated 1985-12-15", "price 1", fixed),
+                List.of("maturity 1995", "maturity +999999999", "price 1", fixed),
+                List.of("", "", "price 1E+5", fixed), List.of("", "", "price 99." + "0".repeat(18), fixed));
+        for (List<String> c : cases) {
+            rootWith("bad-case", "cases/II.D/inputs.txt", inputs.replace(c.get(0), c.get(1)));
+            Path root = rootWith("bad-case", "cases/II.D/expected.txt", c.get(2) + "\n");
+            assertEquals(List.of(2, List.of(c.get(3))), run(root, "example", "II.D"), c.toString());
         }
     }
 
@@ -75,7 +110,7 @@ class MainTest {
     @Test
     void checkOnAFileWithNoDataRowPrintsZeroTotalsAndSaysNoPriceIsComparedAtSixPlaces() throws IOException {
         Path file = Files.createDirectories(Path.of("target", "main-tests")).resolve("header-only.csv");
-        Files.writeString(file, AuctionCsvReader.HEADER + "\n", StandardCharsets.UTF_8);
+        Files.writeString(file, AuctionCsvReader.HEADER + "\n", UTF_8);
         List<String> check = lines(REPO, "check", file.toString());
         assertEquals(List.of("     0  ONCE (matches rounded once)", "No price in this file is compared at six places."),
                 List.of(check.get(3), check.get(17)));
@@ -92,11 +127,8 @@ class MainTest {
 
     @Test
     void countsOnAFolderWithNoSourceTreeAndAnUnknownCommandExitTwo() throws IOException {
-        List<Object> got = run(Files.createDirectories(Path.of("target", "main-tests", "no-sources")), "counts");
-        String line = ((List<?>) got.get(1)).get(0).toString();
-        assertEquals(2, got.get(0));
-        assertTrue(line.startsWith("counts: cannot read Java sources under "), line);
-        assertTrue(line.endsWith("/tools (run it from the repo root)"), line);
+        assertEquals(List.of(2, List.of("counts: cannot read Java sources under src and tools (run it from the repo"
+                + " root)")), run(Files.createDirectories(Path.of("target", "main-tests", "no-sources")), "counts"));
         for (String[] args : List.of(new String[] {"nonsense"}, new String[] {"example"}, new String[] {"demo", "x"},
                 new String[] {"sample", "x"})) {
             assertEquals(List.of(2, USAGE), run(REPO, args));

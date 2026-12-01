@@ -24,7 +24,7 @@ class AsciiOutputTest {
     private static final List<List<String>> COMMANDS = List.of(List.of("0"), List.of("0", "demo"),
             List.of("0", "check"), List.of("2", "check", "src/test/resources/bad/header-renamed/auctions.csv"),
             List.of("0", "example", "II.D"), List.of("2", "example", "II.Z"), List.of("0", "sample"),
-            List.of("0", "counts"), List.of("2", "no-such-command"));
+            List.of("0", "counts"), List.of("2", "no-such-command"), List.of("2", "check", "a\0b"));
 
     @Test
     void everyCommandPrintsOnlyAsciiAndExitsWithItsCode() {

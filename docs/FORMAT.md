@@ -74,9 +74,9 @@ reads:
 - the file holds a byte above 127.
 
 The reader opens only regular files that are not symbolic links (`LinkOption.NOFOLLOW_LINKS`). Only the last name
-of the path is checked: folders on the path are followed, linked folders included. The file name in a refusal is
-shown as a field value is, with any character outside printable ASCII written as `?`. Every other refusal names the
-line it found:
+of the path is checked: folders on the path are followed, linked folders included. A path given to `check` is opened
+as given, so a network path is read over the network. The file name in a refusal is shown as a field value is, with
+any character outside printable ASCII written as `?`. Every other refusal names the line it found:
 
 - an empty file, or a line 1 that is not exactly the header: line 1;
 - a last line with no line feed after it: that line;
@@ -204,6 +204,11 @@ price the regulation prints read from `cases/II.D/expected.txt`:
   three spaces and `(10 places)`; A and (P + A) to six places, followed by three spaces and `(6 places)`. Their
   "rounded to 6 places" lines repeat the six-place value.
 - II.D prints no accrued interest per $1,000, so the last line shows the computed value and `printed none`.
+- The command needs the keys `coupon`, `yield`, `dated`, `issue` and `maturity` in `inputs.txt` and `price` in
+  `expected.txt`, and reads the price under the decimal rule of section 1: digits with one optional point, at most 20
+  characters. A file with no line for one of those keys is refused at line 0, as in `inputs.txt line 0: no coupon
+  line`. A value the example cannot use gives the one line `example: cases/II.D does not hold the figures the
+  example needs`, which quotes nothing from the files. Both exit with code 2.
 
 So every figure in `cases/II.D/trace.txt` is either printed in the regulation or computed by the oracle step's program
 (`cases/NOTES.md` says which), and the output of `example II.D` equals that file byte for byte once carriage returns

@@ -89,12 +89,12 @@ Accrued interest per $1,000:
 ## Commands
 
 - `demo` (or no argument): the worked calculation of the headline record and the result sentence, as at the top of this page, then the disclaimer and a hint.
-- `check [csv]`: the class totals for price and accrued interest, one line each with its words and count, then the result sentence. It reads `data/auctions-fixed-rate.csv`, or the file named, and writes no file.
-- `example II.D`: the regulation's worked example II.D in the same layout, from `cases/II.D/inputs.txt` and the price the regulation prints in `cases/II.D/expected.txt`. A and (P + A) are shown at the six places the regulation prints, and `printed` takes the place of `published`. `TraceGoldenTest` checks that its output equals `cases/II.D/trace.txt`. No other example name is accepted.
+- `check [csv]`: the class totals for price and accrued interest, one line each with its words and count, then the result sentence. It reads `data/auctions-fixed-rate.csv`, or the file named, and writes no file. A path given to it is opened as given, so a network path is read over the network.
+- `example II.D`: the regulation's worked example II.D in the same layout, from `cases/II.D/inputs.txt` and the price the regulation prints in `cases/II.D/expected.txt`. A and (P + A) are shown at the six places the regulation prints, and `printed` takes the place of `published`. `MainTest` checks that its output equals `cases/II.D/trace.txt`. No other example name is accepted.
 - `sample`: the worked calculation and the result sentence at the top of this page.
 - `counts`: the text of `docs/NUMBERS.md`.
 
-Exit codes: 0 on success, whatever the classes; 2 for bad usage, which prints the usage line `usage: [demo] | check [csv] | example II.D | sample | counts`, or for a refused file, with one line naming the file, the line and the problem; 3 from the demo scripts when the JDK check or the compile fails.
+Exit codes: 0 on success, whatever the classes; 2, with one line, for bad usage (the usage line `usage: [demo] | check [csv] | example II.D | sample | counts`), a refused file (the line names the file, the line and the problem), a file name that is not a valid path, a data file in which no record qualifies as the headline, case files that `example II.D` cannot use, or `counts` run where there is no source tree; 3 from the demo scripts when the JDK check or the compile fails.
 
 Timings, from `docs/evidence/timings.txt`, were taken before the demo printed the worked calculation, and have not been taken again since. In the latest pass (section 9.4) the median of three demo runs was 0.629 s, beside 0.405 s for `java Hello.java` on the same machine, and the first run, which compiles the sources once, took 2.205 s. An earlier pass on the same code (section 8) gave 0.328 s beside 0.242 s, and 1.106 s for the first run.
 

@@ -27,7 +27,12 @@ public final class SampleOutput {
 
     /** The README code block: the trace of the headline record. */
     public static String block() {
-        return TracePrinter.auction(Headline.pick(outcomes(ROOT)));
+        return block(outcomes(ROOT));
+    }
+
+    /** The trace of the headline record of the given outcomes (A11). */
+    public static String block(List<Outcome> outcomes) {
+        return TracePrinter.auction(Headline.pick(outcomes));
     }
 
     /** The result sentence printed under the block. */
