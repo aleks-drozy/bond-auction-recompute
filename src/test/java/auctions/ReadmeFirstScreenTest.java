@@ -10,6 +10,7 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.regex.Pattern;
+import java.util.stream.IntStream;
 import org.junit.jupiter.api.Test;
 
 /**
@@ -24,6 +25,9 @@ class ReadmeFirstScreenTest {
     void theReadmeKeepsTheFirstScreenContractAndEachBrokenRuleIsCaught() throws IOException {
         String readme = Files.readString(Path.of("README.md"), StandardCharsets.UTF_8);
         assertEquals(List.of(), problems(readme, SampleOutput.result()));
+        // a second code block above the first heading is caught, and the checks that need one block are then skipped
+        assertEquals(List.of("4 fence lines, not one code block"), problems(readme.replaceFirst("\n## ",
+                "```\nx\n```\n\n## "), SampleOutput.result()));
         String madeUp = "# Title\n\nA CUSIP " + "word ".repeat(24) + "end. Short.\n\n```text\n" + "x\n".repeat(20)
                 + "y".repeat(101) + "\n```\n\nDone.\n\nCommissioned by no one.\n\nIt is a live feed.\n\n"
                 + "What this shows: Java lines (cap 3350), seed 0123456789abcdef.\n" + "\n".repeat(10)
@@ -45,19 +49,21 @@ class ReadmeFirstScreenTest {
                 .orElse("").split("(?<=[.!?])\\s+")[0];
         flag(found, first.split("\\s+").length > 25, "first sentence of " + first.split("\\s+").length + " words");
         SYMBOLS.matcher(first).results().forEach(m -> found.add("first sentence names " + m.group()));
-        int open = screen.indexOf("```text");
-        int close = screen.lastIndexOf("```");
-        flag(found, open < 0 || close < open, "no code block");
-        List<String> block = open < 0 || close < open ? List.of() : screen.subList(open + 1, close);
-        flag(found, block.size() > 20, "a code block of " + block.size() + " lines");
-        block.stream().filter(line -> line.length() > 100).forEach(l -> found.add("a code line of " + l.length()
-                + " characters"));
-        // the prose after the block, with the sample marker left out
-        List<String> after = screen.subList(close + 1, screen.size()).stream()
-                .filter(line -> !line.isBlank() && !line.startsWith("<!--")).toList();
-        flag(found, after.size() < 3 || !after.get(0).equals(result) || !after.get(1).contains("not a live feed")
-                || !after.get(2).startsWith("Commissioned by "), "after the block: not the result sentence, the"
-                + " disclaimer and the role line");
+        List<Integer> fences = IntStream.range(0, screen.size()).filter(i -> screen.get(i).startsWith("```"))
+                .boxed().toList();
+        flag(found, fences.size() != 2, fences.size() + " fence lines, not one code block");
+        if (fences.size() == 2) {
+            List<String> block = screen.subList(fences.get(0) + 1, fences.get(1));
+            flag(found, block.size() > 20, "a code block of " + block.size() + " lines");
+            block.stream().filter(line -> line.length() > 100).forEach(l -> found.add("a code line of " + l.length()
+                    + " characters"));
+            // the prose after the block, with the sample marker left out
+            List<String> after = screen.subList(fences.get(1) + 1, screen.size()).stream()
+                    .filter(line -> !line.isBlank() && !line.startsWith("<!--")).toList();
+            flag(found, after.size() < 3 || !after.get(0).equals(result) || !after.get(1).contains("not a live feed")
+                    || !after.get(2).startsWith("Commissioned by "), "after the block: not the result sentence, the"
+                    + " disclaimer and the role line");
+        }
         String text = String.join("\n", screen);
         flag(found, text.contains("Java lines ("), "a counts block");
         flag(found, text.contains("What this shows"), "a What this shows list");
