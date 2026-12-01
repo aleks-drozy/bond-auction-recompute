@@ -2413,3 +2413,4 @@ On 2026-11-30 the person who commissioned this repo raised the line cap from 3,0
 - L1 says that `MainTest` keeps every earlier case. In `MainTest` the bad-usage case `example II.D` became `example`
   with no name, since `example II.D` now runs, and the demo case now expects the 20-line output with the hint
   `more: example II.D, check`.
+- 2026-12-01: Final review after the output layer: five reviewers, average 7.9, 5 of 5 approve; approved.
