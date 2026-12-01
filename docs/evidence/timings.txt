@@ -21,6 +21,9 @@ Memory guard: free memory was read before every Maven, demo and java run with
 [math]::Round((Get-CimInstance Win32_OperatingSystem).FreePhysicalMemory / 1024), against a floor of 1536 MB. No
 reading was under the floor, so no run waited. Each reading is given in MB beside its run below. MAVEN_OPTS was
 -Xmx512m, every Maven command line also carried "-DargLine=-Xmx512m", and one run went at a time.
+(Added on 2026-12-01, in the step that fixed the review findings of the output layer: [math]::Round rounds a value
+exactly halfway to the even neighbour, not half up; these MB figures, in every section of this file, are machine
+readings, not figures of the model.)
 
 
 1. Git Bash, in the clone
