@@ -1,60 +1,72 @@
 bond-auction-recompute: acceptance
 
-Run on 2026-11-30 by an AI agent (Claude Opus 5.5) in the acceptance step after the final review fix round, on one
-Windows 11 machine, with JDK 26.0.2.1 set as JAVA_HOME and first on PATH for every run (java -version: openjdk
-version "26.0.2.1" 2026-08-18, Temurin-26.0.2.1+1). Python 3.12.10 (python -I --version) for criteria 31 and 35 only.
-This record replaces the one of the first acceptance run, made at cd7fe6d.
+Run on 2026-12-01 by an AI agent (Claude Fable 5.2) in the acceptance step after the output layer and the fixes of
+its reviews, on one Windows 11 machine, with JDK 26.0.2.1 set as JAVA_HOME and first on PATH for every run
+(java -version: openjdk version "26.0.2.1" 2026-08-18, Temurin-26.0.2.1+1). Python 3.12.10 (python -I --version)
+for criteria 31 and 35 only. This record replaces the one of the acceptance run made at bd688ad, when the worked
+calculation was not yet printed.
 
-Starting commit, taken with git rev-parse --short HEAD before anything was written: bd688ad.
+Starting commit, taken with git rev-parse --short HEAD before anything was written: 9ddb3c1.
 
-Criteria about a clean checkout (2, 3, 4, 19, 21 and 35) ran in fresh git clones of bd688ad; the others ran in this
-working tree at bd688ad. Free memory was read before every Maven, demo and java run, from 11897 MB to 12982 MB, so
-no run waited. MAVEN_OPTS was -Xmx512m, every Maven command line also carried "-DargLine=-Xmx512m", and one run went
-at a time.
+Where each criterion ran. Criteria 2 to 5, the demo commands of criteria 16, 17 and 34, and criterion 21 ran in one
+fresh git clone of 9ddb3c1 in a scratch folder; criterion 19 ran in a second fresh clone and criterion 35 in a third.
+Every other command ran in this working tree at 9ddb3c1, where git status --porcelain printed nothing before the
+runs and after them. Free memory was read at the start of every Maven, demo and java run (the java -version check of
+a run was made beside its reading). The readings taken for this record ran from 18652 MB to 18741 MB against a floor
+of 1536 MB, so no run waited. MAVEN_OPTS was -Xmx512m, every Maven command line also carried "-DargLine=-Xmx512m",
+and one run went at a time.
 
-Result over criteria 1 to 31, 33, 34 and 35: 29 PASS, 4 FAIL, 1 CUT. Criterion 32 is not used.
+Result over criteria 1 to 31, 33, 34 and 35: 33 PASS, 0 FAIL, 1 CUT. Criterion 32 is not used.
 
-The four FAILs (criteria 2, 5, 15 and 17) come from one gap. The trace printer is not built, and with it the worked
-calculation that the demo and the top of the README are to show, the example and sample commands, TracePrinterTest
-and ReadmeFirstScreenTest. DECISIONS.md (Final review fix round) records that this output layer, written and run but
-not committed, came to 2841 counted lines, over the stop line of 2650, and that only the person who commissioned this
-repo may change that limit. .\demo.cmd counts prints 2635 counted lines at this commit.
+Three things to read beside that result:
+- Size. 2999 counted Java lines against a stop line of 3000: one line is left (criterion 16).
+- Security review. DECISIONS.md says that the main code changed after its last security review has not been read by
+  a separate one (criterion 30).
+- One machine. Every run of this record was made on one Windows 11 machine with JDK 26.0.2.1, and the workflow file
+  has not run.
 
 
-Criterion 1. PASS. .\mvnw.cmd -B verify in the repo: exit 0, BUILD SUCCESS, "Tests run: 230, Failures: 0, Errors: 0,
+Criterion 1. PASS. .\mvnw.cmd -B verify in the repo: exit 0, BUILD SUCCESS, "Tests run: 240, Failures: 0, Errors: 0,
 Skipped: 1". The one skipped test is auctions.YieldFromPriceTest, the bisection drill.
 
-Criterion 2. FAIL. In a fresh clone, .\demo.cmd exits 0 with no Maven run: its first run compiled the main sources
-with the JDK's own compiler into target\demo-classes. It prints four lines: the result sentence, a blank line, the
-disclaimer line "No link to the US Treasury or its Fiscal Data service, and no investment advice. It reads a dated
-copy of public auction results, not a live feed." and the hint "more: check, counts". It has no title line, no line
-starting with two spaces and P, and not the hint "more: example II.D, check". Timing, from section 9.4 of
-docs/evidence/timings.txt (a fresh clone of d11967a; git diff --stat d11967a bd688ad names only DECISIONS.md and
-docs/evidence/timings.txt): first run 2.205 s, which compiles; median of the next three runs 0.629 s, against a
-java Hello.java baseline median of 0.405 s. Those figures meet the timing rule, for the demo as it is, which is not
-the demo this criterion asks for.
+Criterion 2. PASS. In a fresh clone with no target folder, .\demo.cmd: exit 0, 20 lines, 1566 bytes, nothing on the
+error stream. Its output has the title line "29-Year 10-Month bond, reopening, auctioned 2026-10-08, issued
+2026-10-15, due 2056-08-15"; two lines that start with two spaces, the letter P and two more spaces; the result
+sentence "Of 1521 auctions priced from 2004-09-29 on, 1346 match the price rounded once, 174 more match only when
+the price with interest and the interest are each rounded to six places first, and 1 more only with the published
+interest figure."; the disclaimer line "No link to the US Treasury or its Fiscal Data service, and no investment
+advice. It reads a dated copy of public auction results, not a live feed."; and the hint "more: example II.D,
+check". No Maven ran: the script compiled the main sources with the JDK's own compiler, and afterwards target held
+only demo-classes (23 class files) and demo-sources. Read in full, neither demo script calls the Maven Wrapper or
+opens a network address. Timing, from section 10.4 of docs/evidence/timings.txt (a fresh clone of eae4538; git diff
+--stat eae4538 9ddb3c1 names only DECISIONS.md, README.md and docs/evidence/timings.txt): first run 1.177 s, which
+compiles; median of the next three runs 0.346 s, against a java Hello.java baseline median of 0.250 s. So the first
+run is under 2 minutes and the median is under 30 seconds. In this step the demo was run for its exit code and
+output and was not timed by that rule again; a stopwatch around its first run here showed 1.2 s.
 
-Criterion 3. PASS. In the same clone, a second .\demo.cmd left target\demo-classes\auctions\Main.class at
-LastWriteTimeUtc 2026-11-30T17:32:20.9192043Z, the same as after the first run, so it did not compile again. In Git
-Bash, bash ./demo.sh exit 0; its output and the output of .\demo.cmd, each with carriage returns removed, compared
-with cmp: no difference, 403 bytes each.
+Criterion 3. PASS. In the same clone, a second .\demo.cmd: exit 0, the same 1566 bytes, and
+target\demo-classes\auctions\Main.class kept LastWriteTimeUtc 2026-12-01T18:59:01.9262463Z, its value after the
+first run, so it did not compile again. In Git Bash, bash ./demo.sh: exit 0; its output and the output of
+.\demo.cmd, each with carriage returns removed, compared with cmp: no difference, 1566 bytes each.
 
-Criterion 4. PASS. git status --porcelain in that clone, after the demo runs, the Git Bash build of criterion 19, the
-five verify runs and the cold-cache run of criterion 21, printed nothing. docs/evidence/timings.txt records no output
-after its timed runs too.
+Criterion 4. PASS. git status --porcelain in that clone printed nothing after the demo runs above, and nothing again
+after the demo commands of criteria 5, 16, 17 and 34, the five verify runs and the cold-cache run of criterion 21.
+Section 10.6 of docs/evidence/timings.txt records no output after its timed runs too.
 
-Criterion 5. FAIL. .\demo.cmd example II.D: exit 2, the usage line "usage: [demo] | check [csv] | counts", so there
-is no output to compare with cases/II.D/trace.txt. .\demo.cmd example II.Z: exit 2. .\demo.cmd check: exit 0, the
-price and accrued interest class totals, then the result sentence. .\demo.cmd check
-src\test\resources\bad\header-renamed\auctions.csv: exit 2, "auctions.csv line 1: line 1 is not the header of the 19
-column names in docs/FORMAT.md". .\demo.cmd example oracle: exit 2. The exit codes of 2 for example II.Z and example
-oracle come from the usage error, as the command line has no example command.
+Criterion 5. PASS. .\demo.cmd example II.D: exit 0, 1123 bytes; with carriage returns removed, cmp against
+cases/II.D/trace.txt: no difference. .\demo.cmd example II.Z: exit 2, the usage line "usage: [demo] | check [csv] |
+example II.D | sample | counts". .\demo.cmd check: exit 0, the price and accrued interest class totals, then the
+result sentence of criterion 2. .\demo.cmd check src\test\resources\bad\header-renamed\auctions.csv: exit 2,
+"auctions.csv line 1: line 1 is not the header of the 19 column names in docs/FORMAT.md". .\demo.cmd example oracle:
+exit 2, the usage line.
 
-Criterion 6. PASS. .\mvnw.cmd -B "-Dtest=*GoldenTest" test: exit 0, BUILD SUCCESS, 141 tests, 0 failures, 0 errors
-(ScheduleGoldenTest 78, AccruedInterestGoldenTest 35, PriceGoldenTest 27, TraceGoldenTest 1). Expected lines per
+Criterion 6. PASS. .\mvnw.cmd -B "-Dtest=*GoldenTest" test: exit 0, BUILD SUCCESS, 142 tests, 0 failures, 0 errors
+(ScheduleGoldenTest 78, AccruedInterestGoldenTest 35, PriceGoldenTest 27, TraceGoldenTest 2). Expected lines per
 case: table1 48, table2 24, I.D-1 4, I.D-2 7, II.A 8, II.D 10, month-end 30, i-zero 9, 140 in all, one test each in
-the first three classes. In Git Bash, git ls-files cases/oracle printed cases/oracle/oracle-output.txt and
-cases/oracle/oracle.py and nothing else.
+the first three classes. The golden case reader holds the keys of each expected line equal to the keys of the tool's
+line and fails on a tool line with no expected line. It leaves out the one folder named oracle and fails on any
+other folder without expected.txt; GoldenCasesTest, which ran in criterion 1, checks that. In Git Bash, git ls-files
+cases/oracle printed cases/oracle/oracle-output.txt and cases/oracle/oracle.py and nothing else.
 
 Criterion 7. PASS. .\mvnw.cmd -B -Dtest=FractionTest test: exit 0, 11 tests, 0 failures. It printed "FractionTest: no
 disagreement found in 600 seeded runs against BigDecimal at 200 digits; all 600 of them used randomness (seed
@@ -64,58 +76,62 @@ lowest terms after every operation, pow(0), division by zero refused and parseDe
 Criterion 8. PASS. .\mvnw.cmd -B -Dtest=WholeSliceTest test: exit 0, 1 test, 0 failures. The test gives each record
 of the data file one outcome with one price class and one interest class, checks that the keys of the rarer classes
 equal the 11 pinned after the first run, and checks that docs/NUMBERS.md holds the six-place boundary line and the
-class totals as this run gives them.
+class totals as this run gives them. DECISIONS.md holds the first-run output with those 11 keys.
 
-Criterion 9. PASS. .\mvnw.cmd -B -Dtest=CrossFieldTest test: exit 0, 1 test, 0 failures.
+Criterion 9. PASS. .\mvnw.cmd -B -Dtest=CrossFieldTest test: exit 0, 1 test, 0 failures. The test fails on an empty
+class; .\demo.cmd check shows 1 record of the class PUBLISHED_INTEREST and 1 of TIE_LOWER_NEIGHBOUR.
 
 Criterion 10. PASS. .\mvnw.cmd -B -Dtest=ContrastTest test: exit 0, 4 tests, 0 failures.
-Read: each of the four contrast tests asserts named keys with the value its contrast gives on each (the double version 2 keys with the published and double price, rounded once only 2 keys with 92.889130 for the headline record and 97.927844, no end-of-month rule 6 keys with their prev, next, r and s, half to even 12 keys with their class change and two values), and two of them also assert counts (174 and 1 by class, and the records by maturity day), which name no key.
+Read: ContrastTest, all four tests: each asserts named keys with the value its contrast gives on each (the double version 2 keys with the published and the double price; rounded once only 2 keys, with 92.889130 for the headline record and 97.927844 for the published interest record; no end-of-month rule 6 keys with their prev, next, r and s; half to even 12 keys with their class change and two values), and two of them also assert counts that name no key (174 and 1 by class, and the records by maturity day).
 
 Criterion 11. PASS. .\mvnw.cmd -B -Dtest=ExactNumbersRuleTest test: exit 0, 3 tests, 0 failures, its self-test on
 made-up lines among them.
 
 Criterion 12. PASS. .\mvnw.cmd -B -Dtest=DeterminismRulesTest test: exit 0, 2 tests, 0 failures.
 
-Criterion 13. PASS. .\mvnw.cmd -B "-Dtest=RefusalCaseTest,AuctionCsvReaderTest" test: exit 0, 35 tests, 0 failures
-(RefusalCaseTest 27, one for each of the 27 folders under src/test/resources/bad/, found by listing;
-AuctionCsvReaderTest 8).
-Read: set against the refusals listed in docs/FORMAT.md sections 1 and 2, the six whole-file refusals and the row limit are in AuctionCsvReaderTest and every line refusal has a folder, except that back_dated has none of its own and shares its Yes-or-No rule with reopening-not-yes-or-no; on this machine the test made no symbolic link, so its link case took the folder check and was not skipped.
+Criterion 13. PASS. .\mvnw.cmd -B "-Dtest=RefusalCaseTest,AuctionCsvReaderTest" test: exit 0, 37 tests, 0 failures
+(RefusalCaseTest 29, one for each of the 29 folders under src/test/resources/bad/, found by listing;
+AuctionCsvReaderTest 8). RefusalCaseTest compares the whole refusal line of each folder: file name, line and message.
+Read: the refusals of docs/FORMAT.md sections 1 and 2, set against the 29 folder names and the cases of AuctionCsvReaderTest: the six whole-file refusals and the row limit are in AuctionCsvReaderTest and every line refusal has a folder, except that back_dated has none of its own and shares its Yes-or-No rule with the folder reopening-not-yes-or-no; on this machine the test made no symbolic link, so its link case took the folder check and was not skipped.
 
 Criterion 14. PASS. .\mvnw.cmd -B -Dtest=DataFileTest test: exit 0, 3 tests, 0 failures. The SHA-256 and the row
 count of the CSV equal docs/SOURCES.md, the header equals the one in docs/FORMAT.md, no column name holds the dropped
 identifier column's name, and no whole field has the 9-character identifier shape, tested with matches().
 
-Criterion 15. FAIL. .\mvnw.cmd -B -Dtest=TraceGoldenTest test: exit 0, 1 test, 0 failures; it compares each figure of
-cases/II.D/trace.txt with the figure the code gives. .\mvnw.cmd -B -Dtest=TracePrinterTest test: exit 1, BUILD
-FAILURE, no tests matching the name were executed. That class does not exist, as nothing prints a record's trace yet.
+Criterion 15. PASS. .\mvnw.cmd -B -Dtest=TraceGoldenTest test: exit 0, 2 tests, 0 failures. .\mvnw.cmd -B
+-Dtest=TracePrinterTest test: exit 0, 2 tests, 0 failures. The second lays out the calculation of every record of
+the data file that has one and checks 15 lines, none over 100 characters and none ending in a space; it first checks
+that those records are as many as the records whose price class is neither NOT_PUBLISHED nor OUTSIDE_MODEL.
 
 Criterion 16. PASS. .\demo.cmd counts: exit 0; its output, with carriage returns removed, compared with cmp against
-docs/NUMBERS.md: no difference. It holds "(cap 3000)", "Drill headroom: 200", "Size slack: 150", "Build limit: 2800"
-and "Stop line: 2650", with 2635 counted lines in 49 files, a longest line of 120 characters and a largest class of
-163 lines. .\mvnw.cmd -B -Dtest=StructureTest test: exit 0, 1 test, 0 failures.
+the committed docs/NUMBERS.md: no difference, 2363 bytes. It holds "(cap 3350)", "Drill headroom: 200", "Size slack:
+150", "Build limit: 3150" and "Stop line: 3000", with 2999 counted lines in 53 files, a longest line of 120
+characters and a largest class of 163 lines. .\mvnw.cmd -B -Dtest=StructureTest test: exit 0, 1 test, 0 failures. A
+separate awk count by the same rule over the 53 tracked Java files gave 2999 lines too. One counted line is left
+under the stop line.
 
-Criterion 17. FAIL. .\demo.cmd sample: exit 2, the usage line. .\mvnw.cmd -B -Dtest=ReadmeBlocksTest test: exit 0, 1
-test; it checks that README.md holds the result sentence the demo prints, on a line of its own, that the disclaimer
-and the role line are above the first heading, and that docs/NUMBERS.md is what counts prints. README.md has no
-block between sample:start and sample:end, because nothing prints one. .\mvnw.cmd -B -Dtest=ReadmeFirstScreenTest
-test: exit 1, BUILD FAILURE, no tests matching the name were executed; that class does not exist.
+Criterion 17. PASS. .\demo.cmd sample: exit 0, 17 lines: the 15 lines of the README block, a blank line and the
+result sentence. The 15 lines compared with cmp against the lines between sample:start and sample:end of the
+committed README.md, its two fence lines left out: no difference. The result sentence is line 25 of the README.
+.\mvnw.cmd -B -Dtest=ReadmeBlocksTest test: exit 0, 1 test, 0 failures. .\mvnw.cmd -B -Dtest=ReadmeFirstScreenTest
+test: exit 0, 1 test, 0 failures.
 
-Criterion 18. PASS. .\mvnw.cmd -B "-Dtest=Ascii*Test" test: exit 0, 2 tests, 0 failures, both in AsciiSourceTest;
-there is no AsciiOutputTest, so only one class was run (MainTest checks that each command that exists prints ASCII
-only). .\mvnw.cmd -B -Dtest=FixturePathCaseTest test: exit 0, 2 tests, 0 failures.
+Criterion 18. PASS. .\mvnw.cmd -B "-Dtest=Ascii*Test" test: exit 0, 3 tests, 0 failures (AsciiOutputTest 1,
+AsciiSourceTest 2). .\mvnw.cmd -B -Dtest=FixturePathCaseTest test: exit 0, 2 tests, 0 failures.
 
-Criterion 19. PASS. In Git Bash, in the same fresh clone: bash ./mvnw -B "-DargLine=-Xmx512m" verify exit 0, BUILD
-SUCCESS, 230 tests, 0 failures, 0 errors, 1 skipped; then bash ./demo.sh exit 0, the same 403 bytes as before.
+Criterion 19. PASS. In Git Bash, in a second fresh clone: bash ./mvnw -B "-DargLine=-Xmx512m" verify exit 0, BUILD
+SUCCESS, 240 tests, 0 failures, 0 errors, 1 skipped, no download; then bash ./demo.sh exit 0, the same 1566 bytes as
+in criterion 2. git status --porcelain in that clone printed nothing afterwards.
 
 Criterion 20. PASS. git ls-files -s mvnw demo.sh: mode 100755 for both. git ls-files --eol mvnw demo.sh data cases:
 27 files, every one i/lf w/lf. git ls-files --eol demo.cmd mvnw.cmd: i/lf w/crlf for both.
 
-Criterion 21. PASS. In the same clone, five runs of .\mvnw.cmd -B verify in a row: each exit 0, BUILD SUCCESS, 230
-tests, 0 failures, 0 errors, 1 skipped, no download; wall times 7.3, 8.0, 7.1, 7.2 and 7.1 s. Then
+Criterion 21. PASS. In the first clone, five runs of .\mvnw.cmd -B verify in a row: each exit 0, BUILD SUCCESS, 240
+tests, 0 failures, 0 errors, 1 skipped, no download; wall times 6.5, 5.4, 5.3, 5.4 and 5.3 s. Then
 .\mvnw.cmd -B "-Dmaven.repo.local=C:\scratch\bond-auction-recompute-cold-repo" verify, with that folder new and
-holding 0 items: exit 0, BUILD SUCCESS, the same test totals, 24.2 s, 193 "Downloaded from" lines, every one from
+holding 0 items: exit 0, BUILD SUCCESS, the same test totals, 15.2 s, 193 "Downloaded from" lines, every one from
 central at https://repo.maven.apache.org, 523 files in the folder after. docs/evidence/timings.txt holds the free
-memory before each of its runs and the demo timing figures; it is ASCII text.
+memory before each of its runs and the demo timing figures; it is ASCII text with line feeds only.
 
 Criterion 22. PASS. The dash search over the working tree, with .git and target left out, printed nothing.
 
@@ -137,17 +153,22 @@ name is 0 in demo.cmd and 0 in demo.sh.
 Criterion 28. PASS. The sibling project's .github/workflows/ci.yml at commit 57cb35e, read with git show and compared
 with diff against this repo's file: no output, exit 0. 3 action lines, all 3 pinned to a 40-character commit id with
 a version comment. The persist-credentials, contents and timeout-minutes lines of this criterion appear once each.
+The workflow has not run.
 
-Criterion 29. PASS. java tools\JavaCheck.java: exit 0. LICENSE, docs/MODEL.md, docs/FORMAT.md, docs/ASSUMPTIONS.md,
-docs/SOURCES.md, docs/NUMBERS.md, cases/NOTES.md, cases/oracle/oracle.py, cases/oracle/oracle-output.txt and
-.github/workflows/ci.yml exist. git ls-tree --name-only HEAD lists 17 entries: .gitattributes, .github, .gitignore,
-.mvn, DECISIONS.md, LICENSE, README.md, cases, data, demo.cmd, demo.sh, docs, mvnw, mvnw.cmd, pom.xml, src, tools.
-Read: DECISIONS.md holds the preparation record; the line count at the checkpoint (1749, then 1617 after unit tests were removed for size); the oracle step record from the folder given to the separate agent to the later commit of its program, with the method change, the four checks made before copy-back (three passed, the check of the recorded commands recorded as not passed, and the run accepted with that on record), both SHA-256, no logged change to the program and disagreement logs with nothing to add; the first-run output behind every pinned key of the whole slice and the contrasts; and a "Security review" section.
+Criterion 29. PASS. java tools\JavaCheck.java: exit 0, no output. LICENSE, docs/MODEL.md, docs/FORMAT.md,
+docs/ASSUMPTIONS.md, docs/SOURCES.md, docs/NUMBERS.md, cases/NOTES.md, cases/oracle/oracle.py,
+cases/oracle/oracle-output.txt and .github/workflows/ci.yml exist and are tracked. git ls-tree --name-only HEAD lists
+17 entries: .gitattributes, .github, .gitignore, .mvn, DECISIONS.md, LICENSE, README.md, cases, data, demo.cmd,
+demo.sh, docs, mvnw, mvnw.cmd, pom.xml, src, tools. git log -- cases names two commits only, 94d6517 and 0489444,
+the ones that added the files there, so no file under cases has changed since it was added.
+Read: DECISIONS.md holds the preparation record; the line count at the checkpoint (1749, then 1617 after unit tests were removed for size); the oracle step record from the folder given to the separate agent to the later commit of its program, with the method change, the four checks made before copy-back (three passed, the check of the recorded commands recorded as not passed, and the run accepted with that on record), both SHA-256, no logged change to the program, and disagreement logs with nothing to add; the first-run output with every pinned key of the whole slice and of the four contrasts; and a "Security review" section.
 
-Criterion 30. PASS. Starting commit bd688ad. The first commit that adds the security review heading to DECISIONS.md,
-by git log -S oldest first, is d3ab218, "docs: security review findings". git merge-base --is-ancestor d3ab218
-bd688ad: exit 0. The "Security review" section also holds a later review of the main code changed after the first
-one, committed in d11967a, an ancestor of the starting commit.
+Criterion 30. PASS. Starting commit 9ddb3c1. git log -S of the security review heading in DECISIONS.md, oldest first,
+prints d3ab218 ("docs: security review findings") and 7cf22d0. For the first, git merge-base --is-ancestor d3ab218
+9ddb3c1: exit 0. The "Security review" section also holds later reviews, the last of them of the output layer at
+fee6260. Its closing entry says that the main code changed in the step after that review has not been read by a
+separate security review. git log fee6260..9ddb3c1 names four commits that change files under src/main: 7b85a25,
+0252e8d, 269dd3e and c5402a1, six files in all.
 
 Criterion 31. PASS. The conversion was rerun from the saved copy (fiscaldata-auctions-notes-bonds-1998-2026.json.txt) in a new, empty scratch folder. Output SHA-256 bb2af6e7245650122e71ed330d8fb58c3effe2b75b259b3bf2ab8ce557c62b40, equal to the committed CSV and to docs/SOURCES.md. Rows 1693, equal. Sample field check: 18 records checked, differences 0. The converter's source is kept outside this repo.
 
@@ -157,7 +178,8 @@ cases/oracle/oracle-output.txt was added in 94d6517, an ancestor of 14d6c25: exi
 in 0489444; 14d6c25 (PriceFormula.java) and bac64d1 (AccruedInterest.java) are each its ancestor, exit 0, and 0489444
 differs from both. This shows the order of commits only.
 
-Criterion 34. CUT. The trace command is the first item of the cut order, recorded as cut in DECISIONS.md under "Size
-checkpoint" at 1749 counted lines. It is not built and was not run.
+Criterion 34. CUT. The trace command is the first item of the cut order. DECISIONS.md records it as cut under "Size
+checkpoint", and under "Output layer" it says the cut still holds. It is not built: .\demo.cmd trace with the
+headline record's auction date and term exits 2 with the usage line.
 
 Criterion 35. PASS. cases/oracle/oracle.py was copied alone into a new, empty scratch folder and run there with python -I (Python 3.12.10). Its output is byte for byte equal to cases/oracle/oracle-output.txt. Every expected line of the required cases has its line in that file, and so do the two figures of cases/II.D/trace.txt that the regulation does not print. The searches for barred number forms and for imports other than fractions and datetime printed nothing. The file has 334 lines, none over 100 characters. The SHA-256 of both files are the values recorded in DECISIONS.md. git status in the clone printed nothing.
