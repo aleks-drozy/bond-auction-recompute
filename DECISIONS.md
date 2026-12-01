@@ -2208,6 +2208,14 @@ On 2026-11-30 the person who commissioned this repo raised the line cap from 3,0
   own; the reader's dated date check is one date comparison (adversarial finding 1); and two short names stay in
   `TracePrinter` (code finding 9).
 - After this step: `.\mvnw.cmd -B verify`: BUILD SUCCESS, 240 tests, 0 failures, 0 errors, 1 skipped (the drill).
+- A quick check of the demo script, which is not the clean-clone pass: in a fresh `git clone` of `7cf22d0` in a
+  scratch folder, `.\demo.cmd`, `.\demo.cmd sample`, `.\demo.cmd example II.D`, `.\demo.cmd check` and
+  `.\demo.cmd counts` each exited 0, and `.\demo.cmd example II.Z` and `.\demo.cmd check` on the file of the folder
+  `price-seven-places` each exited 2 with one line. With carriage returns removed, the output of `example II.D`
+  was `cases/II.D/trace.txt`, the output of `counts` was `docs/NUMBERS.md`, and the output of `sample` was lines 7 to
+  21 and line 25 of the README (`cmp`). `git status --porcelain` in the clone printed nothing afterwards. Free memory
+  was read before each of the seven runs and was above the floor. The clone was deleted. This bullet was added in
+  the commit after `7cf22d0`.
 - Not done in this step, and waiting on steps this one cannot start: the clean-clone pass with the demo timing, the
   acceptance run (honesty finding 4, adversarial finding 5), and a security review of the main code changed here
   (S5).
