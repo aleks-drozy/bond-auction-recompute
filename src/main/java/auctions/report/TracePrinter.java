@@ -32,24 +32,28 @@ public final class TracePrinter {
     public static String auction(Outcome outcome) {
         Auction a = outcome.auction();
         PriceTrace t = outcome.trace().orElseThrow(() -> new IllegalArgumentException("no trace for " + a.key()));
+        String kind = a.isReopening() ? "reopening" : "new issue";
         StringBuilder out = new StringBuilder(String.format(Locale.ROOT, "%s %s, %s, auctioned %s, issued %s, due %s\n",
-                a.securityTerm(), a.securityType().toLowerCase(Locale.ROOT), a.isReopening() ? "reopening"
-                : "new issue", a.auctionDateText(), a.issueDateText(), a.maturityDateText()));
+                a.securityTerm(), a.securityType().toLowerCase(Locale.ROOT), kind, a.auctionDateText(),
+                a.issueDateText(), a.maturityDateText()));
         // i is the high yield over 100, which is exact at two places more than the published string shows
-        String i = t.yield().roundHalfUp(new BigDecimal(a.highYieldText()).scale() + 2).toPlainString();
-        figures(out, t, a.intRate(), i, 10);
-        boolean before = outcome.price() == PriceClass.THREE_PLACE || outcome.price() == PriceClass.THREE_PLACE_DIFFERS;
-        prices(out, t, "published", a.pricePer100(), before);
+        String yieldDecimal = t.yield().roundHalfUp(new BigDecimal(a.highYieldText()).scale() + 2).toPlainString();
+        figures(out, t, a.intRate(), yieldDecimal, 10);
+        boolean beforeBoundary = outcome.price() == PriceClass.THREE_PLACE
+                || outcome.price() == PriceClass.THREE_PLACE_DIFFERS;
+        prices(out, t, "published", a.pricePer100(), beforeBoundary);
         // exact if that order matches, else daily decimal if that one does, else exact: only DAILY_DECIMAL_ONLY differs
         boolean daily = outcome.interest() == InterestClass.DAILY_DECIMAL_ONLY;
+        String order = daily ? "daily decimal" : "exact";
         CouponSchedule schedule = CouponSchedule.fromMaturity(a.maturityDate());
         BigDecimal ai = daily ? AccruedInterest.dailyDecimalOrder(a.coupon(), a.datedDate(), a.issueDate(), schedule)
                 : AccruedInterest.exactOrder(a.coupon(), a.datedDate(), a.issueDate(), schedule);
         // shown with the zeros after its fifth place removed (A9); this setScale only puts back zeros up to the fifth
-        Optional<BigDecimal> shown = a.accruedPer1000().map(BigDecimal::stripTrailingZeros)
+        Optional<BigDecimal> publishedInterest = a.accruedPer1000().map(BigDecimal::stripTrailingZeros)
                 .map(p -> p.scale() < 5 ? p.setScale(5) : p);
-        compared(out, "", "accrued interest per $1,000, " + (daily ? "daily decimal" : "exact"), ai, "published",
-                shown.map(BigDecimal::toPlainString).orElse("none"), shown.map(p -> verdict(ai, p)).orElse(""));
+        String published = publishedInterest.map(BigDecimal::toPlainString).orElse("none");
+        String verdict = publishedInterest.map(p -> verdict(ai, p)).orElse("");
+        compared(out, "", "accrued interest per $1,000, " + order, ai, "published", published, verdict);
         return out.toString();
     }
 
@@ -91,15 +95,17 @@ public final class TracePrinter {
     }
 
     /**
-     * The two price lines, compared the way the price class compares (A8): at six places from the six-place boundary
-     * on; before it, the first line at three places, and the worked-example order not used.
+     * The two price lines for a published or printed price, given as its text. They compare the way the price class
+     * compares (A8): at six places from the six-place boundary on; before it, the first line at three places, and the
+     * worked-example order not used.
      */
-    private static void prices(StringBuilder out, PriceTrace t, String word, String shown, boolean before) {
-        BigDecimal once = before ? t.pPlusA().minus(t.accrued()).roundHalfUp(3) : t.roundedOnce();
-        compared(out, "P", "price, rounded once: (P+A) - A, " + once.scale() + " places", once, word, shown,
-                verdict(once, new BigDecimal(shown)));
-        compared(out, "P", "price, (P+A) and A rounded first", t.workedOrder(), word, shown,
-                before ? "not used" : verdict(t.workedOrder(), new BigDecimal(shown)));
+    private static void prices(StringBuilder out, PriceTrace t, String word, String price, boolean beforeBoundary) {
+        BigDecimal published = new BigDecimal(price);
+        BigDecimal once = beforeBoundary ? t.pPlusA().minus(t.accrued()).roundHalfUp(3) : t.roundedOnce();
+        compared(out, "P", "price, rounded once: (P+A) - A, " + once.scale() + " places", once, word, price,
+                verdict(once, published));
+        compared(out, "P", "price, (P+A) and A rounded first", t.workedOrder(), word, price,
+                beforeBoundary ? "not used" : verdict(t.workedOrder(), published));
     }
 
     /** The value padded to 13, the word, the published or printed figure padded to 13, then the verdict, if any. */
@@ -109,8 +115,11 @@ public final class TracePrinter {
                 verdict).stripTrailing());
     }
 
-    /** Two spaces, the symbol padded to 6, the label padded to 44 (no label is longer), then the value. */
+    /** Two spaces, the symbol padded to 6, the label padded to 44, then the value. A longer label is refused. */
     private static void line(StringBuilder out, String symbol, String label, String value) {
+        if (label.length() > 44) {
+            throw new IllegalArgumentException("a label longer than 44 characters: " + label);
+        }
         out.append(String.format(Locale.ROOT, "  %-6s%-44s%s\n", symbol, label, value));
     }
 
@@ -126,10 +135,10 @@ public final class TracePrinter {
     /** The key value pairs of a case file (docs/FORMAT.md section 3), read under the reader's whole-file rules. */
     private static Map<String, String> pairs(Path file) {
         Map<String, String> pairs = new TreeMap<>();
-        for (String[] w : AuctionCsvReader.text(file).lines().filter(l -> !l.startsWith("#")).map(l -> l.split(" "))
-                .toList()) {
-            for (int k = 0; k + 1 < w.length; k += 2) {
-                pairs.put(w[k], w[k + 1]);
+        for (String line : AuctionCsvReader.text(file).lines().filter(l -> !l.startsWith("#")).toList()) {
+            String[] words = line.split(" ");
+            for (int k = 0; k + 1 < words.length; k += 2) {
+                pairs.put(words[k], words[k + 1]);
             }
         }
         return pairs;

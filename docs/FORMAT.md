@@ -171,8 +171,8 @@ Rules:
 - **Lines.** 15 lines: the title, 13 calculation lines and the interest line. No line is longer than 100 characters,
   and no line ends in a space.
 - **Columns.** Two spaces, the symbol padded to 6, the label padded to 44, then the value. A label longer than 44
-  characters is not allowed. For the last three lines, the computed value is padded to 13, then `published ` and the
-  published value padded to 13, then `same` or `differs`.
+  characters is not allowed: the printer refuses it, and never wraps or cuts one. For the last three lines, the
+  computed value is padded to 13, then `published ` and the published value padded to 13, then `same` or `differs`.
 - **Title line.** The security term, the security type in lower case, `new issue` or `reopening`, then the auction,
   issue and maturity dates, ISO `yyyy-mm-dd`.
 - **Value formats.** C is printed as published. i is the published high yield with its decimal point moved two places
@@ -186,9 +186,10 @@ Rules:
   nine-place daily decimal order of `ASSUMPTIONS.md` A3(b); the short words keep the label inside its 44 columns.
 - **The verdict word compares the way the class does.** From the six-place boundary on, both P lines compare at six
   places, the published price zero-padded. Before the boundary, the first P line prints ((P + A) - A) rounded half up
-  to three places and compares at three places with the published price zero-padded to three, as `THREE_PLACE` does;
-  the second P line prints its six-place value and the words `not used` in place of a verdict, because the
-  worked-example order is not used before the boundary (A8).
+  to three places and compares at three places with the published price zero-padded to three, as `THREE_PLACE` does,
+  and its label ends in `3 places` where the layout above shows `6 places`; the second P line prints its six-place
+  value and the words `not used` in place of a verdict, because the worked-example order is not used before the
+  boundary (A8).
 - **A new issue** (A = 0) prints `0.0000000000` and `0.000000` on the A lines.
 - **No published accrued interest** prints `published none`, and the verdict word is left out.
 
