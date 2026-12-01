@@ -2178,6 +2178,38 @@ On 2026-11-30 the person who commissioned this repo raised the line cap from 3,0
 - `.\mvnw.cmd -B verify`: BUILD SUCCESS, 236 tests, 0 failures, 0 errors, 1 skipped (the drill). Counted lines: 2927
   in 53 files, stop line 3000 (`.\demo.cmd counts`).
 
+### L3. The clean-clone pass run again after the output layer (2026-12-01)
+
+- Written with Claude Fable 5.2, in a DevOps step after F2, F3 and S5. This step did not open the oracle step's
+  scratch folder or the copy made for its checks, and changed no file under `src`, `cases`, `data` or `tools`.
+- `Main` and the classes under `auctions/report` changed after `d11967a`, the commit FR4 timed, and the demo now
+  prints the worked calculation above the result sentence. So the whole pass of B13 was run again, in a fresh
+  `git clone` of `eae4538` in a scratch folder, with JDK 26.0.2.1: `bash ./mvnw -B verify` in Git Bash, a cold-cache
+  build with an empty local repository folder, five runs of `.\mvnw.cmd -B verify` in a row, the demo timing against
+  a `java Hello.java` baseline, `bash ./demo.sh` against `.\demo.cmd`, `git status --porcelain` and the
+  `git ls-files -s` and `--eol` checks.
+- Every build was green with 240 tests, 0 failures, 0 errors and 1 skipped (the drill). The first run of
+  `.\demo.cmd`, which compiles, took 1.177 s; the median of the next three was 0.346 s, against a median of 0.250 s
+  for `java Hello.java`. PASS by the rule of section 4 of `docs/evidence/timings.txt`. `bash ./demo.sh` and
+  `.\demo.cmd` gave the same 1566 bytes in 20 lines, `git status --porcelain` printed nothing after the runs, `mvnw`
+  and `demo.sh` have mode 100755, and the `--eol` listings are as criterion 20 asks. The figures and commands are in
+  section 10 of `docs/evidence/timings.txt`.
+- The README's timing line now quotes section 10.4 and no longer says that the timings were not taken again
+  (adversarial finding 5 of F2). Lines 13 to 15 of `docs/evidence/timings.txt` still describe the commit of its
+  sections 1 to 7 (honesty finding 4 of F2): the earlier sections of that file stay as written, and section 10.4
+  says what the demo prints now.
+- Nothing broke on the clean clone, so no file was changed to make it pass. No code was changed for a timing figure.
+- An earlier start of this pass, at 14:13 on the same day, did not finish and wrote nothing into this repo. This step
+  does not know why it stopped. The scratch folders it left were deleted before this pass began, and none of its
+  figures is used.
+- The workflow file has not been run. Its committed blob is still the same as route-reconcile's at `57cb35e`.
+- Free memory was read before every Maven, demo and java run of this step and was above the floor each time. Other
+  programs were open during the runs, as `timings.txt` says, and none was closed. The scratch folders were deleted
+  after the pass.
+- After the edits to the README, to this file and to `docs/evidence/timings.txt`, `.\mvnw.cmd -B verify` in the
+  working tree: BUILD SUCCESS, 240 tests, 0 failures, 0 errors, 1 skipped (the drill).
+- Not done in this step: the acceptance run, which is a separate step.
+
 ## Review findings (output layer)
 
 ### F2. The four reviews of the output layer, and what was done (2026-12-01)

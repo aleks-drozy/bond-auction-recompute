@@ -96,7 +96,7 @@ Accrued interest per $1,000:
 
 Exit codes: 0 on success, whatever the classes; 2, with one line, for bad usage (the usage line `usage: [demo] | check [csv] | example II.D | sample | counts`), a refused file (the line names the file, the line and the problem), a file name that is not a valid path, a data file in which no record qualifies as the headline, case files that `example II.D` cannot use, or `counts` run where there is no source tree; 3 from the demo scripts when the JDK check or the compile fails.
 
-Timings, from `docs/evidence/timings.txt`, were taken before the demo printed the worked calculation, and have not been taken again since. In the latest pass (section 9.4) the median of three demo runs was 0.629 s, beside 0.405 s for `java Hello.java` on the same machine, and the first run, which compiles the sources once, took 2.205 s. An earlier pass on the same code (section 8) gave 0.328 s beside 0.242 s, and 1.106 s for the first run.
+Timings, from `docs/evidence/timings.txt`: in the latest pass (section 10.4, on 2026-12-01, with the demo printing the worked calculation) the median of three demo runs was 0.346 s, beside 0.250 s for `java Hello.java` on the same machine, and the first run, which compiles the sources once, took 1.177 s. The earlier passes (sections 8 and 9.4) timed the demo before it printed the worked calculation.
 
 ## Limits
 
