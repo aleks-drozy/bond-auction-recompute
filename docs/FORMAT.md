@@ -40,9 +40,10 @@ converted to CSV (`SOURCES.md`).
 - Order checks: the issue date is after the auction date; the maturity date is at least 6 months and at most 31 years
   after the issue date; the dated date is on or before the issue date, and at most 31 years before the maturity date.
   (The last check was added after the review of the output layer. The coupon schedule is searched back 31 years and
-  one half-year from the maturity date. A record whose dated date lay further back was accepted before, and where it
-  published accrued interest it was given the class `NEITHER` though neither order had been worked out. No record of
-  the data file is affected: its longest gap from a dated date to the maturity date is 366 months.)
+  one half-year from the maturity date. A record whose dated date lay further back than that was accepted before, and
+  where it published accrued interest it was given the class `NEITHER` though neither order had been worked out. The
+  check is set at 31 years, inside the schedule's reach, so the schedule reaches every dated date the reader accepts.
+  No record of the data file is affected: its longest gap from a dated date to the maturity date is 366 months.)
 - The key (auction date, security term, issue date) is unique.
 
 ### What the fields hold

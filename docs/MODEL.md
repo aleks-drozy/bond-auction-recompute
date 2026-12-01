@@ -125,8 +125,8 @@ The six-place boundary is the earliest auction date in the file whose published 
 ### Accrued interest per $1,000
 
 Where it is published, it is compared with the two orders of section 6. Both orders are worked out for every such
-record: the reader refuses a dated date more than 31 years before the maturity date (`FORMAT.md` section 1), which is
-further back than the coupon schedule is searched. The classes:
+record: the reader refuses a dated date more than 31 years before the maturity date (`FORMAT.md` section 1), and the
+coupon schedule is searched half a year further back than that. The classes:
 
 - `BOTH_ORDERS` ("matches both orders");
 - `DAILY_DECIMAL_ONLY` ("matches only the nine-place daily decimal order");

@@ -14,9 +14,9 @@ import java.util.Optional;
 /**
  * Puts each record into one price class and one interest class (docs/MODEL.md section 7), with the orders of
  * docs/ASSUMPTIONS.md A2 and A3, tried in the order of the classes. A published figure is compared by value, so
- * zero-padding it changes nothing (A8, A9). The reader refuses a dated date more than 31 years before maturity, which
- * is further back than the coupon schedule is searched, so both accrued interest orders are worked out for every
- * record the reader makes (docs/FORMAT.md section 1).
+ * zero-padding it changes nothing (A8, A9). The reader refuses a dated date more than 31 years before maturity, and
+ * the coupon schedule is searched half a year further back than that, so both accrued interest orders are worked out
+ * for every record the reader makes (docs/FORMAT.md section 1).
  */
 public final class Classifier {
 
