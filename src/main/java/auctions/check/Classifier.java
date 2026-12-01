@@ -14,8 +14,9 @@ import java.util.Optional;
 /**
  * Puts each record into one price class and one interest class (docs/MODEL.md section 7), with the orders of
  * docs/ASSUMPTIONS.md A2 and A3, tried in the order of the classes. A published figure is compared by value, so
- * zero-padding it changes nothing (A8, A9). A record whose dated date the schedule cannot reach still gets its two
- * classes, and the run goes on (DECISIONS.md).
+ * zero-padding it changes nothing (A8, A9). The reader refuses a dated date more than 31 years before maturity, which
+ * is further back than the coupon schedule is searched, so both accrued interest orders are worked out for every
+ * record the reader makes (docs/FORMAT.md section 1).
  */
 public final class Classifier {
 
@@ -72,14 +73,8 @@ public final class Classifier {
             return none ? InterestClass.NOT_PUBLISHED_NONE_ACCRUED : InterestClass.NOT_PUBLISHED_BUT_ACCRUED;
         }
         BigDecimal figure = auction.accruedPer1000().get();
-        Fraction sum;
-        try {
-            sum = AccruedInterest.exactPer1000(coupon, from, to, schedule);
-        } catch (IllegalArgumentException e) {
-            // a dated date further back than the schedule reaches: neither order can be worked out (DECISIONS.md)
-            return InterestClass.NEITHER;
-        }
-        // the same period was split above, so the daily decimal order cannot fail here
+        // the schedule reaches every dated date the reader accepts, so neither order can fail here
+        Fraction sum = AccruedInterest.exactPer1000(coupon, from, to, schedule);
         boolean exact = sum.roundHalfUp(5).compareTo(figure) == 0;
         boolean daily = AccruedInterest.dailyDecimalOrder(coupon, from, to, schedule).compareTo(figure) == 0;
         return exact && daily ? InterestClass.BOTH_ORDERS

@@ -67,6 +67,11 @@ final class RowRules {
         if (value.equals(Auction.NOT_PUBLISHED)) {
             return NULLABLE.contains(name) ? null : name + " may not be null";
         }
+        // a price is compared at six places at most (A8), so a price string with more places is refused, even when
+        // the extra places are zeros; only digits and a point match here, so the value prints as it is
+        if (name.equals("price_per100") && value.matches("[0-9]+\\.[0-9]{7,}")) {
+            return name + " has more than 6 decimal places: " + value;
+        }
         return switch (name) {
             case "security_type" -> oneOf(name, value, "Note", "Bond");
             case "security_term" -> TERM.matcher(value).matches() ? null
@@ -116,6 +121,11 @@ final class RowRules {
         }
         if (a.datedDate().isAfter(issue)) {
             return "the dated date " + a.datedDate() + " is after the issue date " + issue;
+        }
+        // the coupon schedule is searched back 31 years and one half-year from maturity, so it reaches every dated
+        // date that passes this check, and both accrued interest orders can be worked out for the record
+        if (a.datedDate().isBefore(maturity.minusYears(31))) {
+            return "the dated date " + a.datedDate() + " is more than 31 years before the maturity date " + maturity;
         }
         return null;
     }

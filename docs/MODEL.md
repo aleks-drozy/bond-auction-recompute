@@ -118,9 +118,15 @@ The six-place boundary is the earliest auction date in the file whose published 
   figure, so it differs unless its extra places are zeros. On the copy read on 2026-11-26 no price string before the
   boundary has more than three places, and `WholeSliceTest` checks that.
 
+  The reader refuses a price string with more than six decimal places (`FORMAT.md` section 1). So no price is compared
+  at more than six places, and the boundary, which goes by the places a string shows, cannot miss a six-place value
+  written with more places.
+
 ### Accrued interest per $1,000
 
-Where it is published, it is compared with the two orders of section 6:
+Where it is published, it is compared with the two orders of section 6. Both orders are worked out for every such
+record: the reader refuses a dated date more than 31 years before the maturity date (`FORMAT.md` section 1), which is
+further back than the coupon schedule is searched. The classes:
 
 - `BOTH_ORDERS` ("matches both orders");
 - `DAILY_DECIMAL_ONLY` ("matches only the nine-place daily decimal order");

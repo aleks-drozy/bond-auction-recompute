@@ -22,6 +22,11 @@ converted to CSV (`SOURCES.md`).
   `original_issue_date`) are ISO `yyyy-mm-dd` and must be real calendar dates.
 - Decimals (`int_rate`, `high_yield`, `price_per100`, `accrued_int_per1000`, `accrued_int_per100`) match
   `[0-9]+(\.[0-9]+)?`: no sign, no exponent, at most 12 decimal places and at most 20 characters in all.
+- `price_per100` has at most six decimal places. A price is compared at six places at most (`ASSUMPTIONS.md` A8), so
+  a price string with a seventh place is refused, even when its extra places are zeros. (Added after the review of the
+  output layer: a price written with seven to twelve places was accepted before, and the six-place boundary, which
+  goes by the places a string shows, could then disagree with the comparison, which goes by value. No record of the
+  data file is affected: its price strings have one to six places.)
 - `null` is allowed only in `high_yield`, `price_per100`, `accrued_int_per1000`, `accrued_int_per100` and
   `original_issue_date`. It means the figure is not published (`ASSUMPTIONS.md` A10).
 - Allowed values: `security_type` is `Note` or `Bond`; `reopening` and `back_dated` are `Yes` or `No`;
@@ -33,7 +38,11 @@ converted to CSV (`SOURCES.md`).
   `[0-9]{1,2}-Year( [0-9]{1,2}-Month)?`, let `02-Year` and `2-Year` stand for the same term under two keys. No record
   of the data file is affected.)
 - Order checks: the issue date is after the auction date; the maturity date is at least 6 months and at most 31 years
-  after the issue date; the dated date is on or before the issue date.
+  after the issue date; the dated date is on or before the issue date, and at most 31 years before the maturity date.
+  (The last check was added after the review of the output layer. The coupon schedule is searched back 31 years and
+  one half-year from the maturity date. A record whose dated date lay further back was accepted before, and where it
+  published accrued interest it was given the class `NEITHER` though neither order had been worked out. No record of
+  the data file is affected: its longest gap from a dated date to the maturity date is 366 months.)
 - The key (auction date, security term, issue date) is unique.
 
 ### What the fields hold
@@ -83,7 +92,7 @@ any character outside printable ASCII written as `?`. Every other refusal names 
 - more than 5,000 data rows: the first line past the limit;
 - a line without exactly 19 fields, an empty field or a field longer than 32 characters;
 - a date that is not ISO `yyyy-mm-dd` or not a real calendar date;
-- a decimal that breaks the decimal rule;
+- a decimal that breaks the decimal rule, or a `price_per100` with more than six decimal places;
 - `null` in a field that does not allow it;
 - a value outside its allowed values, or a `security_term` that does not match its pattern;
 - a broken order check;
