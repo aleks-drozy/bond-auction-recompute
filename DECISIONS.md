@@ -2414,3 +2414,11 @@ On 2026-11-30 the person who commissioned this repo raised the line cap from 3,0
   with no name, since `example II.D` now runs, and the demo case now expects the 20-line output with the hint
   `more: example II.D, check`.
 - 2026-12-01: Final review after the output layer: five reviewers, average 7.9, 5 of 5 approve; approved.
+
+## Published (2026-12-02)
+
+- The person who commissioned this repo decided on 2026-11-30 to publish each finished repo. This one went to
+  github.com/aleks-drozy as a private copy first, with `main` only: no tags and no other branch. History and the
+  author fields are left as they are.
+- The workflow's first run on GitHub Actions passed on both legs, Ubuntu and Windows, at e34a79e, and the repo was
+  then made public. The README line that said the workflow had not run now says so.

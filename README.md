@@ -112,7 +112,7 @@ Timings, from `docs/evidence/timings.txt`: in the latest pass (section 10.4, on 
 - The computed expected figures come from a second program, written by a separate AI agent from the same model documents. Both programs were written by AI agents that may share one underlying model. A misreading of the regulation shared by both programs, or a slip written into the model documents both were built from, would pass unnoticed.
 - The regulation's printed examples and tables, transcribed as printed, are the check that depends on neither program. `month-end` and `i-zero` have no printed figure behind them. For a printed figure that the regulation computed from rounded figures (an `agree` line), the number of places asserted comes from a bound that the program computed.
 - That bound carries half a unit of the last printed place of each rounded figure through one step of the calculation only. Where the regulation worked such a figure in turn from another rounded figure, as a_n comes from the rounded v^n, a bound carried through both steps would be wider.
-- The workflow file has not run.
+- The workflow file first ran on GitHub Actions on 2026-12-02 and passed on Ubuntu and Windows.
 
 ## Next step (not built)
 
